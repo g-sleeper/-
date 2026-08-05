@@ -1,0 +1,110 @@
+{
+  "config": {
+    "methods": [
+      "model"
+    ],
+    "seeds": [
+      66501,
+      66502,
+      66503,
+      66504,
+      66505,
+      66506,
+      66507,
+      66508
+    ],
+    "duration_s": 300,
+    "intersections": [
+      "demo_1",
+      "demo_2",
+      "demo_3",
+      "demo_4",
+      "demo_5",
+      "demo_6",
+      "demo_7",
+      "demo_8",
+      "demo_9",
+      "demo_10",
+      "demo_11",
+      "demo_12",
+      "demo_13",
+      "demo_14",
+      "demo_15",
+      "demo_16",
+      "demo_17",
+      "demo_18",
+      "demo_19",
+      "demo_20"
+    ],
+    "period": "off_peak",
+    "action_interval": 15.0,
+    "checkpoint": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-ippo-next/algorithms/ippo/models/ippo_v8_20tls_ep160.pt"
+  },
+  "summary": {},
+  "runs": [
+    {
+      "status": "failed",
+      "method": "model",
+      "seed": 66501,
+      "session_id": "9c00d5a3-92c1-4be1-a808-5a14b5dc7121",
+      "elapsed_s": 558.232016643,
+      "error": "RuntimeError: missing official metrics: emergency_braking_exposure_per_1000, severe_conflict_exposure_per_10000"
+    },
+    {
+      "status": "failed",
+      "method": "model",
+      "seed": 66502,
+      "session_id": "a35f073a-8a54-46ff-9a58-3ef7d4ccc977",
+      "elapsed_s": 558.8218785810022,
+      "error": "RuntimeError: missing official metrics: emergency_braking_exposure_per_1000, severe_conflict_exposure_per_10000"
+    },
+    {
+      "status": "failed",
+      "method": "model",
+      "seed": 66503,
+      "session_id": "9868d544-c0a4-46ce-846c-7dfec0f2fd16",
+      "elapsed_s": 554.5225369780019,
+      "error": "RuntimeError: missing official metrics: emergency_braking_exposure_per_1000, severe_conflict_exposure_per_10000"
+    },
+    {
+      "status": "failed",
+      "method": "model",
+      "seed": 66504,
+      "session_id": "5f4839eb-6ac0-4457-afa4-2abc852a25b8",
+      "elapsed_s": 558.2271394820054,
+      "error": "RuntimeError: missing official metrics: emergency_braking_exposure_per_1000, severe_conflict_exposure_per_10000"
+    },
+    {
+      "status": "failed",
+      "method": "model",
+      "seed": 66505,
+      "session_id": "3fe58a76-9819-4c21-b296-693797f61865",
+      "elapsed_s": 554.2980100979985,
+      "error": "RuntimeError: missing official metrics: emergency_braking_exposure_per_1000, severe_conflict_exposure_per_10000"
+    },
+    {
+      "status": "failed",
+      "method": "model",
+      "seed": 66506,
+      "session_id": "96355f47-7173-4ff9-8f00-e1cc9c13a33d",
+      "elapsed_s": 558.3988508479961,
+      "error": "RuntimeError: missing official metrics: emergency_braking_exposure_per_1000, severe_conflict_exposure_per_10000"
+    },
+    {
+      "status": "failed",
+      "method": "model",
+      "seed": 66507,
+      "session_id": "eedb0f2c-a56c-40a8-8887-ed84c2e3518f",
+      "elapsed_s": 554.313620819994,
+      "error": "RuntimeError: missing official metrics: emergency_braking_exposure_per_1000, severe_conflict_exposure_per_10000"
+    },
+    {
+      "status": "failed",
+      "method": "model",
+      "seed": 66508,
+      "session_id": "8c817884-1513-4334-93f1-577c53d5846c",
+      "elapsed_s": 556.1458997730006,
+      "error": "RuntimeError: missing official metrics: emergency_braking_exposure_per_1000, severe_conflict_exposure_per_10000"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+# Reproduction commands for the final validated reports.
+# Frozen evaluation: 20 TLS, off_peak, 300 s, held-out seeds 66501..66508.
+
+# 1a. Fixed baseline (validated rows are retained in fixed_maxpressure.json)
+cd /home/kemove/devdata1/gsb/citypulse-v2x-sim-ippo-next
+python3 -m algorithms.maxpressure_benchmark.evaluate --methods fixed --seeds 66501 66502 66503 66504 66505 66506 66507 66508 --workers 8 --duration 300 --intersections 20 --period off_peak --output /home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/cooperative_mappo_v1/final_five_algorithm_eval_seed66501_66508/fixed_only.json
+
+# 1b. Historical CoSLight + senior movement MaxPressure (validated output: maxpressure_rerun.json)
+cd /home/kemove/devdata1/gsb/citypulse-v2x-sim-ippo-next
+python3 -m algorithms.maxpressure_benchmark.evaluate --methods ours senior --seeds 66501 66502 66503 66504 66505 66506 66507 66508 --workers 8 --duration 300 --intersections 20 --period off_peak --output /home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/cooperative_mappo_v1/final_five_algorithm_eval_seed66501_66508/maxpressure_rerun.json
+
+# 2. IPPO-v8 ep160. The CLI maps base seed 66500 + episodes 8 to seeds 66501..66508.
+cd /home/kemove/devdata1/gsb/citypulse-v2x-sim-ippo-next
+python3 -m algorithms.ippo.evaluate_paired --methods model --episodes 8 --workers 8 --duration 300 --intersections 20 --period off_peak --seed 66500 --checkpoint algorithms/ippo/models/ippo_v8_20tls_ep160.pt --output /home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/cooperative_mappo_v1/final_five_algorithm_eval_seed66501_66508/ippo_v8_ep160_rerun.json
+
+# 3. Cooperative MAPPO ep160
+cd /home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo
+python3 -m algorithms.mappo.evaluate_checkpoint --checkpoint algorithms/mappo/runs/cooperative_mappo_v1/full_baseline_20tls_ep160_seed95501/global/cooperative_mappo_ep160.pt --seeds 66501 66502 66503 66504 66505 66506 66507 66508 --workers 8 --duration 300 --period off_peak --label cooperative_mappo_ep160 --output algorithms/mappo/runs/cooperative_mappo_v1/final_five_algorithm_eval_seed66501_66508/cooperative_mappo_ep160.json

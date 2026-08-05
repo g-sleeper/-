@@ -1,0 +1,1112 @@
+{
+  "seeds": [
+    63101,
+    63102,
+    63103,
+    63104,
+    63105,
+    63106,
+    63107,
+    63108
+  ],
+  "training_seed_ranges": {
+    "IPPO-local-ep20": [
+      93101,
+      93120
+    ],
+    "MAPPO-global-ep20": [
+      93101,
+      93120
+    ]
+  },
+  "raw": {
+    "IPPO-local-ep20": {
+      "63101": {
+        "avg_travel_time_s": 99.1,
+        "avg_waiting_time_s": 8.61,
+        "avg_queue_length_veh": 0.1,
+        "throughput_veh_per_h": 864.0,
+        "avg_decision_latency_ms": 8.76,
+        "fuel_intensity_L_per_100km": 13.96,
+        "departed": 837.0,
+        "arrived": 72.0,
+        "remaining": 765.0,
+        "waiting": 513.0500000000001,
+        "halting": 22.0,
+        "mean_speed": 11.284603392027915,
+        "hard_braking": 8326.0,
+        "fuel_mg": 178456.69675544038,
+        "completed_trips": 72.0,
+        "unfinished_trips": 765.0,
+        "completion_rate": 0.08602150537634409,
+        "completed_duration_mean_s": 99.10277777777777,
+        "completed_waiting_mean_s": 8.606944444444444,
+        "completed_time_loss_mean_s": 15.217916666666667,
+        "unfinished_waiting_total_s": 15420.599999999993,
+        "all_waiting_total_s": 16040.299999999996,
+        "all_time_loss_total_s": 24918.069999999978
+      },
+      "63102": {
+        "avg_travel_time_s": 100.58,
+        "avg_waiting_time_s": 8.52,
+        "avg_queue_length_veh": 0.1,
+        "throughput_veh_per_h": 876.0,
+        "avg_decision_latency_ms": 9.516,
+        "fuel_intensity_L_per_100km": 13.96,
+        "departed": 837.0,
+        "arrived": 73.0,
+        "remaining": 764.0,
+        "waiting": 448.3,
+        "halting": 21.0,
+        "mean_speed": 11.313223279298866,
+        "hard_braking": 8124.0,
+        "fuel_mg": 178145.4162722232,
+        "completed_trips": 73.0,
+        "unfinished_trips": 764.0,
+        "completion_rate": 0.08721624850657109,
+        "completed_duration_mean_s": 100.57602739726028,
+        "completed_waiting_mean_s": 8.516438356164384,
+        "completed_time_loss_mean_s": 15.248767123287672,
+        "unfinished_waiting_total_s": 15447.050000000007,
+        "all_waiting_total_s": 16068.750000000004,
+        "all_time_loss_total_s": 25009.510000000013
+      },
+      "63103": {
+        "avg_travel_time_s": 99.11,
+        "avg_waiting_time_s": 8.67,
+        "avg_queue_length_veh": 0.1,
+        "throughput_veh_per_h": 864.0,
+        "avg_decision_latency_ms": 9.68,
+        "fuel_intensity_L_per_100km": 13.93,
+        "departed": 837.0,
+        "arrived": 72.0,
+        "remaining": 765.0,
+        "waiting": 500.50000000000006,
+        "halting": 22.0,
+        "mean_speed": 11.2428332927473,
+        "hard_braking": 8360.0,
+        "fuel_mg": 177613.00378480132,
+        "completed_trips": 72.0,
+        "unfinished_trips": 765.0,
+        "completion_rate": 0.08602150537634409,
+        "completed_duration_mean_s": 99.10902777777778,
+        "completed_waiting_mean_s": 8.667361111111111,
+        "completed_time_loss_mean_s": 15.39722222222222,
+        "unfinished_waiting_total_s": 15526.950000000003,
+        "all_waiting_total_s": 16151.0,
+        "all_time_loss_total_s": 25111.32999999998
+      },
+      "63104": {
+        "avg_travel_time_s": 100.61,
+        "avg_waiting_time_s": 8.42,
+        "avg_queue_length_veh": 0.09,
+        "throughput_veh_per_h": 876.0,
+        "avg_decision_latency_ms": 9.863,
+        "fuel_intensity_L_per_100km": 13.93,
+        "departed": 837.0,
+        "arrived": 73.0,
+        "remaining": 764.0,
+        "waiting": 451.15,
+        "halting": 21.0,
+        "mean_speed": 11.348772369233359,
+        "hard_braking": 8277.0,
+        "fuel_mg": 177930.21198707886,
+        "completed_trips": 73.0,
+        "unfinished_trips": 764.0,
+        "completion_rate": 0.08721624850657109,
+        "completed_duration_mean_s": 100.60616438356165,
+        "completed_waiting_mean_s": 8.41986301369863,
+        "completed_time_loss_mean_s": 15.173972602739727,
+        "unfinished_waiting_total_s": 15203.500000000005,
+        "all_waiting_total_s": 15818.150000000007,
+        "all_time_loss_total_s": 24932.84999999995
+      },
+      "63105": {
+        "avg_travel_time_s": 100.57,
+        "avg_waiting_time_s": 8.47,
+        "avg_queue_length_veh": 0.09,
+        "throughput_veh_per_h": 876.0,
+        "avg_decision_latency_ms": 9.116,
+        "fuel_intensity_L_per_100km": 13.94,
+        "departed": 837.0,
+        "arrived": 73.0,
+        "remaining": 764.0,
+        "waiting": 450.19999999999993,
+        "halting": 21.0,
+        "mean_speed": 11.288678883486044,
+        "hard_braking": 8336.0,
+        "fuel_mg": 178408.6271412482,
+        "completed_trips": 73.0,
+        "unfinished_trips": 764.0,
+        "completion_rate": 0.08721624850657109,
+        "completed_duration_mean_s": 100.56849315068493,
+        "completed_waiting_mean_s": 8.469178082191782,
+        "completed_time_loss_mean_s": 15.106301369863013,
+        "unfinished_waiting_total_s": 15277.54999999999,
+        "all_waiting_total_s": 15895.799999999992,
+        "all_time_loss_total_s": 24747.58000000002
+      },
+      "63106": {
+        "avg_travel_time_s": 100.93,
+        "avg_waiting_time_s": 8.45,
+        "avg_queue_length_veh": 0.1,
+        "throughput_veh_per_h": 876.0,
+        "avg_decision_latency_ms": 9.529,
+        "fuel_intensity_L_per_100km": 13.96,
+        "departed": 837.0,
+        "arrived": 73.0,
+        "remaining": 764.0,
+        "waiting": 372.5,
+        "halting": 20.0,
+        "mean_speed": 11.339403539906353,
+        "hard_braking": 8295.0,
+        "fuel_mg": 178052.86726101665,
+        "completed_trips": 73.0,
+        "unfinished_trips": 764.0,
+        "completion_rate": 0.08721624850657109,
+        "completed_duration_mean_s": 100.92945205479452,
+        "completed_waiting_mean_s": 8.44931506849315,
+        "completed_time_loss_mean_s": 15.368630136986303,
+        "unfinished_waiting_total_s": 15409.84999999999,
+        "all_waiting_total_s": 16026.649999999989,
+        "all_time_loss_total_s": 25131.25999999999
+      },
+      "63107": {
+        "avg_travel_time_s": 100.66,
+        "avg_waiting_time_s": 8.62,
+        "avg_queue_length_veh": 0.1,
+        "throughput_veh_per_h": 876.0,
+        "avg_decision_latency_ms": 9.521,
+        "fuel_intensity_L_per_100km": 13.93,
+        "departed": 837.0,
+        "arrived": 73.0,
+        "remaining": 764.0,
+        "waiting": 365.40000000000003,
+        "halting": 20.0,
+        "mean_speed": 11.38041965940703,
+        "hard_braking": 8336.0,
+        "fuel_mg": 177721.56637541504,
+        "completed_trips": 73.0,
+        "unfinished_trips": 764.0,
+        "completion_rate": 0.08721624850657109,
+        "completed_duration_mean_s": 100.65616438356165,
+        "completed_waiting_mean_s": 8.624657534246575,
+        "completed_time_loss_mean_s": 15.364109589041094,
+        "unfinished_waiting_total_s": 15490.900000000007,
+        "all_waiting_total_s": 16120.500000000002,
+        "all_time_loss_total_s": 25072.189999999995
+      },
+      "63108": {
+        "avg_travel_time_s": 100.64,
+        "avg_waiting_time_s": 8.58,
+        "avg_queue_length_veh": 0.09,
+        "throughput_veh_per_h": 876.0,
+        "avg_decision_latency_ms": 9.863,
+        "fuel_intensity_L_per_100km": 13.94,
+        "departed": 837.0,
+        "arrived": 73.0,
+        "remaining": 764.0,
+        "waiting": 452.4,
+        "halting": 22.0,
+        "mean_speed": 11.293799384027693,
+        "hard_braking": 8292.0,
+        "fuel_mg": 178093.25170209352,
+        "completed_trips": 73.0,
+        "unfinished_trips": 764.0,
+        "completion_rate": 0.08721624850657109,
+        "completed_duration_mean_s": 100.64383561643835,
+        "completed_waiting_mean_s": 8.582876712328767,
+        "completed_time_loss_mean_s": 15.246986301369862,
+        "unfinished_waiting_total_s": 15228.599999999997,
+        "all_waiting_total_s": 15855.149999999998,
+        "all_time_loss_total_s": 24943.979999999992
+      }
+    },
+    "MAPPO-global-ep20": {
+      "63101": {
+        "avg_travel_time_s": 101.13,
+        "avg_waiting_time_s": 11.82,
+        "avg_queue_length_veh": 0.1,
+        "throughput_veh_per_h": 852.0,
+        "avg_decision_latency_ms": 10.914,
+        "fuel_intensity_L_per_100km": 13.98,
+        "departed": 837.0,
+        "arrived": 71.0,
+        "remaining": 766.0,
+        "waiting": 554.8499999999999,
+        "halting": 29.0,
+        "mean_speed": 11.155229153720256,
+        "hard_braking": 8435.0,
+        "fuel_mg": 178184.5191792872,
+        "completed_trips": 71.0,
+        "unfinished_trips": 766.0,
+        "completion_rate": 0.08482676224611709,
+        "completed_duration_mean_s": 101.1330985915493,
+        "completed_waiting_mean_s": 11.821830985915494,
+        "completed_time_loss_mean_s": 18.544647887323944,
+        "unfinished_waiting_total_s": 15683.850000000006,
+        "all_waiting_total_s": 16523.200000000008,
+        "all_time_loss_total_s": 25523.71999999999
+      },
+      "63102": {
+        "avg_travel_time_s": 101.07,
+        "avg_waiting_time_s": 11.87,
+        "avg_queue_length_veh": 0.1,
+        "throughput_veh_per_h": 852.0,
+        "avg_decision_latency_ms": 10.557,
+        "fuel_intensity_L_per_100km": 13.97,
+        "departed": 837.0,
+        "arrived": 71.0,
+        "remaining": 766.0,
+        "waiting": 412.65000000000003,
+        "halting": 24.0,
+        "mean_speed": 11.241525657905857,
+        "hard_braking": 8400.0,
+        "fuel_mg": 178021.34277317068,
+        "completed_trips": 71.0,
+        "unfinished_trips": 766.0,
+        "completion_rate": 0.08482676224611709,
+        "completed_duration_mean_s": 101.07323943661972,
+        "completed_waiting_mean_s": 11.867605633802818,
+        "completed_time_loss_mean_s": 18.68943661971831,
+        "unfinished_waiting_total_s": 15672.6,
+        "all_waiting_total_s": 16515.200000000004,
+        "all_time_loss_total_s": 25502.49999999999
+      },
+      "63103": {
+        "avg_travel_time_s": 101.13,
+        "avg_waiting_time_s": 11.89,
+        "avg_queue_length_veh": 0.11,
+        "throughput_veh_per_h": 852.0,
+        "avg_decision_latency_ms": 10.309,
+        "fuel_intensity_L_per_100km": 13.94,
+        "departed": 837.0,
+        "arrived": 71.0,
+        "remaining": 766.0,
+        "waiting": 571.1999999999999,
+        "halting": 30.0,
+        "mean_speed": 11.176663968680945,
+        "hard_braking": 8375.0,
+        "fuel_mg": 177530.17964507875,
+        "completed_trips": 71.0,
+        "unfinished_trips": 766.0,
+        "completion_rate": 0.08482676224611709,
+        "completed_duration_mean_s": 101.1274647887324,
+        "completed_waiting_mean_s": 11.887323943661972,
+        "completed_time_loss_mean_s": 18.71619718309859,
+        "unfinished_waiting_total_s": 15703.700000000003,
+        "all_waiting_total_s": 16547.700000000004,
+        "all_time_loss_total_s": 25562.26999999999
+      },
+      "63104": {
+        "avg_travel_time_s": 101.14,
+        "avg_waiting_time_s": 11.75,
+        "avg_queue_length_veh": 0.1,
+        "throughput_veh_per_h": 852.0,
+        "avg_decision_latency_ms": 11.147,
+        "fuel_intensity_L_per_100km": 13.94,
+        "departed": 837.0,
+        "arrived": 71.0,
+        "remaining": 766.0,
+        "waiting": 567.8499999999999,
+        "halting": 29.0,
+        "mean_speed": 11.215324988923667,
+        "hard_braking": 8320.0,
+        "fuel_mg": 177653.8335914864,
+        "completed_trips": 71.0,
+        "unfinished_trips": 766.0,
+        "completion_rate": 0.08482676224611709,
+        "completed_duration_mean_s": 101.13591549295774,
+        "completed_waiting_mean_s": 11.749295774647887,
+        "completed_time_loss_mean_s": 18.632253521126763,
+        "unfinished_waiting_total_s": 15479.349999999988,
+        "all_waiting_total_s": 16313.549999999987,
+        "all_time_loss_total_s": 25500.57999999999
+      },
+      "63105": {
+        "avg_travel_time_s": 101.16,
+        "avg_waiting_time_s": 11.79,
+        "avg_queue_length_veh": 0.1,
+        "throughput_veh_per_h": 864.0,
+        "avg_decision_latency_ms": 10.671,
+        "fuel_intensity_L_per_100km": 13.93,
+        "departed": 837.0,
+        "arrived": 72.0,
+        "remaining": 765.0,
+        "waiting": 589.3,
+        "halting": 31.0,
+        "mean_speed": 11.099579985904734,
+        "hard_braking": 8218.0,
+        "fuel_mg": 177869.10659482246,
+        "completed_trips": 72.0,
+        "unfinished_trips": 765.0,
+        "completion_rate": 0.08602150537634409,
+        "completed_duration_mean_s": 101.1625,
+        "completed_waiting_mean_s": 11.788194444444445,
+        "completed_time_loss_mean_s": 18.435277777777777,
+        "unfinished_waiting_total_s": 15397.400000000012,
+        "all_waiting_total_s": 16246.15000000001,
+        "all_time_loss_total_s": 25338.47999999998
+      },
+      "63106": {
+        "avg_travel_time_s": 101.43,
+        "avg_waiting_time_s": 11.84,
+        "avg_queue_length_veh": 0.1,
+        "throughput_veh_per_h": 852.0,
+        "avg_decision_latency_ms": 10.788,
+        "fuel_intensity_L_per_100km": 13.97,
+        "departed": 837.0,
+        "arrived": 71.0,
+        "remaining": 766.0,
+        "waiting": 413.95,
+        "halting": 24.0,
+        "mean_speed": 11.159114049580632,
+        "hard_braking": 8437.0,
+        "fuel_mg": 178022.247813828,
+        "completed_trips": 71.0,
+        "unfinished_trips": 766.0,
+        "completion_rate": 0.08482676224611709,
+        "completed_duration_mean_s": 101.42535211267605,
+        "completed_waiting_mean_s": 11.840845070422535,
+        "completed_time_loss_mean_s": 18.814225352112675,
+        "unfinished_waiting_total_s": 15594.449999999999,
+        "all_waiting_total_s": 16435.15,
+        "all_time_loss_total_s": 25575.109999999993
+      },
+      "63107": {
+        "avg_travel_time_s": 101.04,
+        "avg_waiting_time_s": 11.92,
+        "avg_queue_length_veh": 0.1,
+        "throughput_veh_per_h": 852.0,
+        "avg_decision_latency_ms": 10.543,
+        "fuel_intensity_L_per_100km": 13.97,
+        "departed": 837.0,
+        "arrived": 71.0,
+        "remaining": 766.0,
+        "waiting": 417.04999999999995,
+        "halting": 24.0,
+        "mean_speed": 11.252137166855622,
+        "hard_braking": 8383.0,
+        "fuel_mg": 178211.47423211503,
+        "completed_trips": 71.0,
+        "unfinished_trips": 766.0,
+        "completion_rate": 0.08482676224611709,
+        "completed_duration_mean_s": 101.03661971830986,
+        "completed_waiting_mean_s": 11.920422535211268,
+        "completed_time_loss_mean_s": 18.726338028169014,
+        "unfinished_waiting_total_s": 15581.550000000008,
+        "all_waiting_total_s": 16427.900000000005,
+        "all_time_loss_total_s": 25398.22000000004
+      },
+      "63108": {
+        "avg_travel_time_s": 101.18,
+        "avg_waiting_time_s": 11.92,
+        "avg_queue_length_veh": 0.1,
+        "throughput_veh_per_h": 852.0,
+        "avg_decision_latency_ms": 10.411,
+        "fuel_intensity_L_per_100km": 13.95,
+        "departed": 837.0,
+        "arrived": 71.0,
+        "remaining": 766.0,
+        "waiting": 417.6000000000001,
+        "halting": 24.0,
+        "mean_speed": 11.152228934242011,
+        "hard_braking": 8453.0,
+        "fuel_mg": 177799.29209656978,
+        "completed_trips": 71.0,
+        "unfinished_trips": 766.0,
+        "completion_rate": 0.08482676224611709,
+        "completed_duration_mean_s": 101.17887323943661,
+        "completed_waiting_mean_s": 11.919014084507042,
+        "completed_time_loss_mean_s": 18.70830985915493,
+        "unfinished_waiting_total_s": 15497.449999999997,
+        "all_waiting_total_s": 16343.699999999999,
+        "all_time_loss_total_s": 25462.94000000001
+      }
+    }
+  },
+  "metrics": {
+    "all_time_loss_total_s": {
+      "delta_definition": "MAPPO-global-ep20 - IPPO-local-ep20",
+      "per_seed_delta": {
+        "63101": 605.6500000000124,
+        "63102": 492.98999999997613,
+        "63103": 450.9400000000096,
+        "63104": 567.7300000000396,
+        "63105": 590.8999999999614,
+        "63106": 443.8500000000022,
+        "63107": 326.03000000004613,
+        "63108": 518.9600000000173
+      },
+      "summary": {
+        "count": 8,
+        "mean": 499.6312500000081,
+        "std": 86.77909187088555,
+        "median": 505.9749999999967,
+        "min": 326.03000000004613,
+        "max": 605.6500000000124,
+        "bootstrap_ci_95": [
+          436.8262500000187,
+          556.6064687500174
+        ]
+      }
+    },
+    "all_waiting_total_s": {
+      "delta_definition": "MAPPO-global-ep20 - IPPO-local-ep20",
+      "per_seed_delta": {
+        "63101": 482.90000000001237,
+        "63102": 446.4500000000007,
+        "63103": 396.70000000000437,
+        "63104": 495.3999999999796,
+        "63105": 350.35000000001855,
+        "63106": 408.50000000001273,
+        "63107": 307.4000000000033,
+        "63108": 488.5500000000011
+      },
+      "summary": {
+        "count": 8,
+        "mean": 422.0312500000041,
+        "std": 64.4324158396753,
+        "median": 427.47500000000673,
+        "min": 307.4000000000033,
+        "max": 495.3999999999796,
+        "bootstrap_ci_95": [
+          375.88703125000717,
+          464.28125
+        ]
+      }
+    },
+    "arrived": {
+      "delta_definition": "MAPPO-global-ep20 - IPPO-local-ep20",
+      "per_seed_delta": {
+        "63101": -1.0,
+        "63102": -2.0,
+        "63103": -1.0,
+        "63104": -2.0,
+        "63105": -1.0,
+        "63106": -2.0,
+        "63107": -2.0,
+        "63108": -2.0
+      },
+      "summary": {
+        "count": 8,
+        "mean": -1.625,
+        "std": 0.4841229182759271,
+        "median": -2.0,
+        "min": -2.0,
+        "max": -1.0,
+        "bootstrap_ci_95": [
+          -1.875,
+          -1.25
+        ]
+      }
+    },
+    "avg_decision_latency_ms": {
+      "delta_definition": "MAPPO-global-ep20 - IPPO-local-ep20",
+      "per_seed_delta": {
+        "63101": 2.154,
+        "63102": 1.0410000000000004,
+        "63103": 0.6289999999999996,
+        "63104": 1.2840000000000007,
+        "63105": 1.5549999999999997,
+        "63106": 1.2590000000000003,
+        "63107": 1.0219999999999985,
+        "63108": 0.548
+      },
+      "summary": {
+        "count": 8,
+        "mean": 1.1864999999999999,
+        "std": 0.48131720309999315,
+        "median": 1.1500000000000004,
+        "min": 0.548,
+        "max": 2.154,
+        "bootstrap_ci_95": [
+          0.8648750000000001,
+          1.536171874999999
+        ]
+      }
+    },
+    "avg_queue_length_veh": {
+      "delta_definition": "MAPPO-global-ep20 - IPPO-local-ep20",
+      "per_seed_delta": {
+        "63101": 0.0,
+        "63102": 0.0,
+        "63103": 0.009999999999999995,
+        "63104": 0.010000000000000009,
+        "63105": 0.010000000000000009,
+        "63106": 0.0,
+        "63107": 0.0,
+        "63108": 0.010000000000000009
+      },
+      "summary": {
+        "count": 8,
+        "mean": 0.005000000000000003,
+        "std": 0.005000000000000003,
+        "median": 0.0049999999999999975,
+        "min": 0.0,
+        "max": 0.010000000000000009,
+        "bootstrap_ci_95": [
+          0.0012500000000000011,
+          0.008750000000000004
+        ]
+      }
+    },
+    "avg_travel_time_s": {
+      "delta_definition": "MAPPO-global-ep20 - IPPO-local-ep20",
+      "per_seed_delta": {
+        "63101": 2.030000000000001,
+        "63102": 0.4899999999999949,
+        "63103": 2.019999999999996,
+        "63104": 0.5300000000000011,
+        "63105": 0.5900000000000034,
+        "63106": 0.5,
+        "63107": 0.38000000000000966,
+        "63108": 0.5400000000000063
+      },
+      "summary": {
+        "count": 8,
+        "mean": 0.8850000000000016,
+        "std": 0.6605490140784388,
+        "median": 0.5350000000000037,
+        "min": 0.38000000000000966,
+        "max": 2.030000000000001,
+        "bootstrap_ci_95": [
+          0.49250000000000327,
+          1.4412500000000001
+        ]
+      }
+    },
+    "avg_waiting_time_s": {
+      "delta_definition": "MAPPO-global-ep20 - IPPO-local-ep20",
+      "per_seed_delta": {
+        "63101": 3.210000000000001,
+        "63102": 3.3499999999999996,
+        "63103": 3.2200000000000006,
+        "63104": 3.33,
+        "63105": 3.3199999999999985,
+        "63106": 3.3900000000000006,
+        "63107": 3.3000000000000007,
+        "63108": 3.34
+      },
+      "summary": {
+        "count": 8,
+        "mean": 3.3075,
+        "std": 0.05868347297152723,
+        "median": 3.3249999999999993,
+        "min": 3.210000000000001,
+        "max": 3.3900000000000006,
+        "bootstrap_ci_95": [
+          3.2650000000000006,
+          3.3462499999999995
+        ]
+      }
+    },
+    "completed_duration_mean_s": {
+      "delta_definition": "MAPPO-global-ep20 - IPPO-local-ep20",
+      "per_seed_delta": {
+        "63101": 2.0303208137715245,
+        "63102": 0.4972120393594395,
+        "63103": 2.0184370109546137,
+        "63104": 0.5297511093960878,
+        "63105": 0.5940068493150648,
+        "63106": 0.4959000578815278,
+        "63107": 0.3804553347482198,
+        "63108": 0.5350376229982601
+      },
+      "summary": {
+        "count": 8,
+        "mean": 0.8851401048030922,
+        "std": 0.6601264184960244,
+        "median": 0.532394366197174,
+        "min": 0.3804553347482198,
+        "max": 2.0303208137715245,
+        "bootstrap_ci_95": [
+          0.4887537984757824,
+          1.433875816555058
+        ]
+      }
+    },
+    "completed_time_loss_mean_s": {
+      "delta_definition": "MAPPO-global-ep20 - IPPO-local-ep20",
+      "per_seed_delta": {
+        "63101": 3.326731220657276,
+        "63102": 3.4406694964306386,
+        "63103": 3.3189749608763695,
+        "63104": 3.458280918387036,
+        "63105": 3.328976407914764,
+        "63106": 3.4455952151263727,
+        "63107": 3.36222843912792,
+        "63108": 3.461323557785068
+      },
+      "summary": {
+        "count": 8,
+        "mean": 3.392847527038181,
+        "std": 0.06008881473369468,
+        "median": 3.401448967779279,
+        "min": 3.3189749608763695,
+        "max": 3.461323557785068,
+        "bootstrap_ci_95": [
+          3.351894999695184,
+          3.434790460801338
+        ]
+      }
+    },
+    "completed_trips": {
+      "delta_definition": "MAPPO-global-ep20 - IPPO-local-ep20",
+      "per_seed_delta": {
+        "63101": -1.0,
+        "63102": -2.0,
+        "63103": -1.0,
+        "63104": -2.0,
+        "63105": -1.0,
+        "63106": -2.0,
+        "63107": -2.0,
+        "63108": -2.0
+      },
+      "summary": {
+        "count": 8,
+        "mean": -1.625,
+        "std": 0.4841229182759271,
+        "median": -2.0,
+        "min": -2.0,
+        "max": -1.0,
+        "bootstrap_ci_95": [
+          -1.875,
+          -1.25
+        ]
+      }
+    },
+    "completed_waiting_mean_s": {
+      "delta_definition": "MAPPO-global-ep20 - IPPO-local-ep20",
+      "per_seed_delta": {
+        "63101": 3.2148865414710492,
+        "63102": 3.3511672776384334,
+        "63103": 3.219962832550861,
+        "63104": 3.329432760949258,
+        "63105": 3.319016362252663,
+        "63106": 3.391530001929386,
+        "63107": 3.2957650009646926,
+        "63108": 3.3361373721782748
+      },
+      "summary": {
+        "count": 8,
+        "mean": 3.307237268741827,
+        "std": 0.05785629872217059,
+        "median": 3.3242245616009605,
+        "min": 3.2148865414710492,
+        "max": 3.391530001929386,
+        "bootstrap_ci_95": [
+          3.2664837749982585,
+          3.3457170812163706
+        ]
+      }
+    },
+    "completion_rate": {
+      "delta_definition": "MAPPO-global-ep20 - IPPO-local-ep20",
+      "per_seed_delta": {
+        "63101": -0.0011947431302270078,
+        "63102": -0.002389486260454002,
+        "63103": -0.0011947431302270078,
+        "63104": -0.002389486260454002,
+        "63105": -0.001194743130226994,
+        "63106": -0.002389486260454002,
+        "63107": -0.002389486260454002,
+        "63108": -0.002389486260454002
+      },
+      "summary": {
+        "count": 8,
+        "mean": -0.0019414575866188773,
+        "std": 0.0005784025307956106,
+        "median": -0.002389486260454002,
+        "min": -0.002389486260454002,
+        "max": -0.001194743130226994,
+        "bootstrap_ci_95": [
+          -0.0022401433691756276,
+          -0.0014934289127837546
+        ]
+      }
+    },
+    "departed": {
+      "delta_definition": "MAPPO-global-ep20 - IPPO-local-ep20",
+      "per_seed_delta": {
+        "63101": 0.0,
+        "63102": 0.0,
+        "63103": 0.0,
+        "63104": 0.0,
+        "63105": 0.0,
+        "63106": 0.0,
+        "63107": 0.0,
+        "63108": 0.0
+      },
+      "summary": {
+        "count": 8,
+        "mean": 0.0,
+        "std": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "bootstrap_ci_95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "fuel_intensity_L_per_100km": {
+      "delta_definition": "MAPPO-global-ep20 - IPPO-local-ep20",
+      "per_seed_delta": {
+        "63101": 0.019999999999999574,
+        "63102": 0.009999999999999787,
+        "63103": 0.009999999999999787,
+        "63104": 0.009999999999999787,
+        "63105": -0.009999999999999787,
+        "63106": 0.009999999999999787,
+        "63107": 0.040000000000000924,
+        "63108": 0.009999999999999787
+      },
+      "summary": {
+        "count": 8,
+        "mean": 0.012499999999999956,
+        "std": 0.012990381056766772,
+        "median": 0.009999999999999787,
+        "min": -0.009999999999999787,
+        "max": 0.040000000000000924,
+        "bootstrap_ci_95": [
+          0.00374999999999992,
+          0.021250000000000213
+        ]
+      }
+    },
+    "fuel_mg": {
+      "delta_definition": "MAPPO-global-ep20 - IPPO-local-ep20",
+      "per_seed_delta": {
+        "63101": -272.1775761531899,
+        "63102": -124.0734990525234,
+        "63103": -82.82413972256472,
+        "63104": -276.3783955924737,
+        "63105": -539.5205464257451,
+        "63106": -30.619447188655613,
+        "63107": 489.9078566999815,
+        "63108": -293.95960552373435
+      },
+      "summary": {
+        "count": 8,
+        "mean": -141.20566911986316,
+        "std": 280.99139714674124,
+        "median": -198.12553760285664,
+        "min": -539.5205464257451,
+        "max": 489.9078566999815,
+        "bootstrap_ci_95": [
+          -317.5366669823525,
+          64.75634871130981
+        ]
+      }
+    },
+    "halting": {
+      "delta_definition": "MAPPO-global-ep20 - IPPO-local-ep20",
+      "per_seed_delta": {
+        "63101": 7.0,
+        "63102": 3.0,
+        "63103": 8.0,
+        "63104": 8.0,
+        "63105": 10.0,
+        "63106": 4.0,
+        "63107": 4.0,
+        "63108": 2.0
+      },
+      "summary": {
+        "count": 8,
+        "mean": 5.75,
+        "std": 2.680951323690902,
+        "median": 5.5,
+        "min": 2.0,
+        "max": 10.0,
+        "bootstrap_ci_95": [
+          4.0,
+          7.625
+        ]
+      }
+    },
+    "hard_braking": {
+      "delta_definition": "MAPPO-global-ep20 - IPPO-local-ep20",
+      "per_seed_delta": {
+        "63101": 109.0,
+        "63102": 276.0,
+        "63103": 15.0,
+        "63104": 43.0,
+        "63105": -118.0,
+        "63106": 142.0,
+        "63107": 47.0,
+        "63108": 161.0
+      },
+      "summary": {
+        "count": 8,
+        "mean": 84.375,
+        "std": 109.19928742899378,
+        "median": 78.0,
+        "min": -118.0,
+        "max": 276.0,
+        "bootstrap_ci_95": [
+          8.0,
+          160.25
+        ]
+      }
+    },
+    "mean_speed": {
+      "delta_definition": "MAPPO-global-ep20 - IPPO-local-ep20",
+      "per_seed_delta": {
+        "63101": -0.12937423830765837,
+        "63102": -0.0716976213930085,
+        "63103": -0.06616932406635456,
+        "63104": -0.1334473803096916,
+        "63105": -0.18909889758131015,
+        "63106": -0.1802894903257215,
+        "63107": -0.1282824925514081,
+        "63108": -0.14157044978568223
+      },
+      "summary": {
+        "count": 8,
+        "mean": -0.12999123679010438,
+        "std": 0.04129820760085948,
+        "median": -0.131410809308675,
+        "min": -0.18909889758131015,
+        "max": -0.06616932406635456,
+        "bootstrap_ci_95": [
+          -0.15811859213837423,
+          -0.10026897729482909
+        ]
+      }
+    },
+    "remaining": {
+      "delta_definition": "MAPPO-global-ep20 - IPPO-local-ep20",
+      "per_seed_delta": {
+        "63101": 1.0,
+        "63102": 2.0,
+        "63103": 1.0,
+        "63104": 2.0,
+        "63105": 1.0,
+        "63106": 2.0,
+        "63107": 2.0,
+        "63108": 2.0
+      },
+      "summary": {
+        "count": 8,
+        "mean": 1.625,
+        "std": 0.4841229182759271,
+        "median": 2.0,
+        "min": 1.0,
+        "max": 2.0,
+        "bootstrap_ci_95": [
+          1.25,
+          1.875
+        ]
+      }
+    },
+    "throughput_veh_per_h": {
+      "delta_definition": "MAPPO-global-ep20 - IPPO-local-ep20",
+      "per_seed_delta": {
+        "63101": -12.0,
+        "63102": -24.0,
+        "63103": -12.0,
+        "63104": -24.0,
+        "63105": -12.0,
+        "63106": -24.0,
+        "63107": -24.0,
+        "63108": -24.0
+      },
+      "summary": {
+        "count": 8,
+        "mean": -19.5,
+        "std": 5.809475019311125,
+        "median": -24.0,
+        "min": -24.0,
+        "max": -12.0,
+        "bootstrap_ci_95": [
+          -24.0,
+          -15.0
+        ]
+      }
+    },
+    "unfinished_trips": {
+      "delta_definition": "MAPPO-global-ep20 - IPPO-local-ep20",
+      "per_seed_delta": {
+        "63101": 1.0,
+        "63102": 2.0,
+        "63103": 1.0,
+        "63104": 2.0,
+        "63105": 1.0,
+        "63106": 2.0,
+        "63107": 2.0,
+        "63108": 2.0
+      },
+      "summary": {
+        "count": 8,
+        "mean": 1.625,
+        "std": 0.4841229182759271,
+        "median": 2.0,
+        "min": 1.0,
+        "max": 2.0,
+        "bootstrap_ci_95": [
+          1.25,
+          1.875
+        ]
+      }
+    },
+    "unfinished_waiting_total_s": {
+      "delta_definition": "MAPPO-global-ep20 - IPPO-local-ep20",
+      "per_seed_delta": {
+        "63101": 263.25000000001273,
+        "63102": 225.54999999999382,
+        "63103": 176.75,
+        "63104": 275.8499999999822,
+        "63105": 119.85000000002219,
+        "63106": 184.60000000000946,
+        "63107": 90.65000000000146,
+        "63108": 268.85000000000036
+      },
+      "summary": {
+        "count": 8,
+        "mean": 200.66875000000277,
+        "std": 65.48139018787556,
+        "median": 205.07500000000164,
+        "min": 90.65000000000146,
+        "max": 275.8499999999822,
+        "bootstrap_ci_95": [
+          154.3673437500049,
+          244.58906250000263
+        ]
+      }
+    },
+    "waiting": {
+      "delta_definition": "MAPPO-global-ep20 - IPPO-local-ep20",
+      "per_seed_delta": {
+        "63101": 41.79999999999984,
+        "63102": -35.64999999999998,
+        "63103": 70.69999999999987,
+        "63104": 116.69999999999993,
+        "63105": 139.10000000000002,
+        "63106": 41.44999999999999,
+        "63107": 51.64999999999992,
+        "63108": -34.7999999999999
+      },
+      "summary": {
+        "count": 8,
+        "mean": 48.86874999999996,
+        "std": 58.604585664754055,
+        "median": 46.72499999999988,
+        "min": -35.64999999999998,
+        "max": 139.10000000000002,
+        "bootstrap_ci_95": [
+          6.8932812499999985,
+          88.83749999999995
+        ]
+      }
+    }
+  },
+  "evaluation_config": {
+    "seeds": [
+      63101,
+      63102,
+      63103,
+      63104,
+      63105,
+      63106,
+      63107,
+      63108
+    ],
+    "duration_s": 300,
+    "intersections": [
+      "demo_1",
+      "demo_2",
+      "demo_3",
+      "demo_4",
+      "demo_5",
+      "demo_6",
+      "demo_7",
+      "demo_8",
+      "demo_9",
+      "demo_10",
+      "demo_11",
+      "demo_12",
+      "demo_13",
+      "demo_14",
+      "demo_15",
+      "demo_16",
+      "demo_17",
+      "demo_18",
+      "demo_19",
+      "demo_20"
+    ],
+    "period": "off_peak",
+    "deterministic": true,
+    "action_interval_s": 15.0,
+    "parallel_workers": 8
+  },
+  "source_reports": {
+    "IPPO-local-ep20": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/paired_medium_20tls_32ep_seed93101/local/checkpoints/ippo_v8_scratch_ep32_ep000020.pt",
+    "MAPPO-global-ep20": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/paired_medium_20tls_32ep_seed93101/global/checkpoints/mappo_v1_scratch_ep32_ep000020.pt"
+  },
+  "paired_checkpoint_metadata": {
+    "shared_except_critic_scope": {
+      "model_version": "mappo_v1",
+      "episode": 20,
+      "policy_generation": 5,
+      "intersection_ids": [
+        "demo_1",
+        "demo_2",
+        "demo_3",
+        "demo_4",
+        "demo_5",
+        "demo_6",
+        "demo_7",
+        "demo_8",
+        "demo_9",
+        "demo_10",
+        "demo_11",
+        "demo_12",
+        "demo_13",
+        "demo_14",
+        "demo_15",
+        "demo_16",
+        "demo_17",
+        "demo_18",
+        "demo_19",
+        "demo_20"
+      ],
+      "obs_dim": 132,
+      "phase_feature_dim": 11,
+      "max_action_dim": 4,
+      "hidden_dim": 128,
+      "phase_feature_schema": "connection_pressure_service_age_eta_demand_v2",
+      "centralized_state_schema": "centralized_local_obs_pool_v1",
+      "local_observation_schema": "ippo_v8_local_obs_112_plus_identity_v1",
+      "action_interval_s": 15.0,
+      "max_green_factor": 2.0,
+      "effective_demand_enabled": true,
+      "actor_lr": 0.0003,
+      "critic_lr": 0.0001,
+      "gamma": 0.99,
+      "gae_lambda": 0.95,
+      "ppo_clip": 0.2,
+      "entropy_coef": 0.01,
+      "ppo_epochs": 4,
+      "minibatch_size": 128,
+      "max_grad_norm": 0.5,
+      "huber_delta": 10.0,
+      "reward_definition": "v5a:-0.60D+0.20F_safe-0.15B+0.05H;clip[-3,1]",
+      "actor_init_seed": 42,
+      "critic_init_seed": 43,
+      "training_seed_start": 93101,
+      "training_seed_end": 93120,
+      "training_periods": [
+        "off_peak"
+      ],
+      "transfer_source_sha256": null,
+      "training_workers": 4,
+      "episode_duration_s": 300.0
+    },
+    "critic_scopes": {
+      "IPPO-local-ep20": "local",
+      "MAPPO-global-ep20": "global"
+    }
+  }
+}

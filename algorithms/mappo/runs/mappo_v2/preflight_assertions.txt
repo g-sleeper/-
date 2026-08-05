@@ -1,0 +1,46 @@
+MAPPO-v2 preflight assertions
+Date: 2026-08-03 Asia/Shanghai
+Workspace: /home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo
+Branch: codex/mappo-v1
+
+Model identity and parameter evidence (20 TLS, hidden_dim=128):
+- Shared Actor parameters: 51,585
+- Residual Actor parameters: 144,385
+- Local-context Critic parameters: 69,121
+- Global-context Critic parameters: 69,121
+- Local/Global Critic state_dict keys: exactly equal
+- Local/Global Critic tensor shapes and initialized values: exactly equal
+- Shared Local/Global base Actor tensors: exactly equal
+- Residual tensors: W1=(20,32,143), b1=(20,32), W2=(20,1,32)
+- Residual W2 is exactly zero at initialization: true
+- Residual output bias exists: false
+
+Behavioral assertions covered by algorithms/mappo/test_models.py:
+- Residual-v2 initial logits/probabilities/actions equal the unchanged shared base Actor.
+- Residual identity input rejects non-binary, zero-hot, and multi-hot identities.
+- First backward/update reaches W2 while W1/b1 remain blocked by zero W2.
+- Second backward/update reaches W1/b1 after W2 becomes non-zero.
+- Only the selected owner parameter slice receives residual gradients.
+- Candidate residual output is not a state-independent scalar or a softmax-cancelled bias.
+- Local-context Critic is invariant to non-owner observations.
+- Global-context Critic is sensitive to non-owner observations.
+- All four S-L/S-G/R-L/R-G initializations preserve registered pairing.
+
+Verification evidence:
+- python -m compileall -q algorithms/mappo: PASS
+- git diff --check: PASS
+- python -m pytest algorithms/mappo -q: 133 passed in 2.81s
+- python -m pytest -q: 344 passed, 703 subtests passed in 10.88s
+
+Post-implementation review fixes:
+- Guarded experiment execution now reuses sys.executable instead of resolving a
+  potentially different bare `python` from PATH.
+- The primary gate now requires throughput and completed-trip waiting wins to
+  occur together in at least two of the same three lineages.
+- The factorial validator recomputes the checkpoint policy-state digest and
+  rejects any mismatch with immutable training diagnostics.
+- Focused review regression: 31 passed in 2.44s.
+- Final MAPPO regression: 136 passed in 2.84s.
+- Final repository regression: 347 passed, 703 subtests passed in 10.78s.
+
+No SUMO training was started before these checks passed.

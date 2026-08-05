@@ -1,0 +1,1196 @@
+{
+  "seeds": [
+    66911,
+    66912,
+    66913,
+    66914,
+    66915,
+    66916,
+    66917,
+    66918
+  ],
+  "training_seed_ranges": {
+    "cooperative_mappo_v1": [
+      95911,
+      95942
+    ],
+    "cooperative_mappo_v1_1_as": [
+      95911,
+      95942
+    ]
+  },
+  "raw": {
+    "cooperative_mappo_v1": {
+      "66911": {
+        "avg_travel_time_s": 99.74,
+        "avg_waiting_time_s": 12.07,
+        "avg_queue_length_veh": 0.11,
+        "throughput_veh_per_h": 828.0,
+        "avg_decision_latency_ms": 17.618,
+        "fuel_intensity_L_per_100km": 13.97,
+        "departed": 837.0,
+        "arrived": 69.0,
+        "remaining": 768.0,
+        "waiting": 563.6999999999998,
+        "halting": 29.0,
+        "mean_speed": 11.167505318581215,
+        "hard_braking": 8442.0,
+        "fuel_mg": 177794.6695565338,
+        "completed_trips": 69.0,
+        "unfinished_trips": 768.0,
+        "completion_rate": 0.08243727598566308,
+        "completed_duration_mean_s": 99.74130434782609,
+        "completed_waiting_mean_s": 12.07463768115942,
+        "completed_time_loss_mean_s": 19.25159420289855,
+        "unfinished_waiting_total_s": 15684.75,
+        "all_waiting_total_s": 16517.9,
+        "all_time_loss_total_s": 25615.99999999999
+      },
+      "66912": {
+        "avg_travel_time_s": 99.46,
+        "avg_waiting_time_s": 11.47,
+        "avg_queue_length_veh": 0.11,
+        "throughput_veh_per_h": 828.0,
+        "avg_decision_latency_ms": 18.264,
+        "fuel_intensity_L_per_100km": 13.96,
+        "departed": 837.0,
+        "arrived": 69.0,
+        "remaining": 768.0,
+        "waiting": 557.25,
+        "halting": 28.0,
+        "mean_speed": 11.256699297936166,
+        "hard_braking": 8534.0,
+        "fuel_mg": 177596.18412016216,
+        "completed_trips": 69.0,
+        "unfinished_trips": 768.0,
+        "completion_rate": 0.08243727598566308,
+        "completed_duration_mean_s": 99.4608695652174,
+        "completed_waiting_mean_s": 11.473188405797101,
+        "completed_time_loss_mean_s": 18.59173913043478,
+        "unfinished_waiting_total_s": 15769.949999999999,
+        "all_waiting_total_s": 16561.6,
+        "all_time_loss_total_s": 25667.269999999997
+      },
+      "66913": {
+        "avg_travel_time_s": 98.97,
+        "avg_waiting_time_s": 11.4,
+        "avg_queue_length_veh": 0.11,
+        "throughput_veh_per_h": 828.0,
+        "avg_decision_latency_ms": 17.576,
+        "fuel_intensity_L_per_100km": 13.96,
+        "departed": 837.0,
+        "arrived": 69.0,
+        "remaining": 768.0,
+        "waiting": 557.65,
+        "halting": 28.0,
+        "mean_speed": 11.232725966350364,
+        "hard_braking": 8559.0,
+        "fuel_mg": 177651.0631250716,
+        "completed_trips": 69.0,
+        "unfinished_trips": 768.0,
+        "completion_rate": 0.08243727598566308,
+        "completed_duration_mean_s": 98.97173913043478,
+        "completed_waiting_mean_s": 11.404347826086957,
+        "completed_time_loss_mean_s": 18.479999999999997,
+        "unfinished_waiting_total_s": 15663.850000000006,
+        "all_waiting_total_s": 16450.750000000007,
+        "all_time_loss_total_s": 25488.81999999999
+      },
+      "66914": {
+        "avg_travel_time_s": 98.8,
+        "avg_waiting_time_s": 11.54,
+        "avg_queue_length_veh": 0.1,
+        "throughput_veh_per_h": 828.0,
+        "avg_decision_latency_ms": 15.691,
+        "fuel_intensity_L_per_100km": 13.99,
+        "departed": 837.0,
+        "arrived": 69.0,
+        "remaining": 768.0,
+        "waiting": 549.8,
+        "halting": 28.0,
+        "mean_speed": 11.203105683341043,
+        "hard_braking": 8502.0,
+        "fuel_mg": 178285.80645760064,
+        "completed_trips": 69.0,
+        "unfinished_trips": 768.0,
+        "completion_rate": 0.08243727598566308,
+        "completed_duration_mean_s": 98.79565217391304,
+        "completed_waiting_mean_s": 11.542753623188405,
+        "completed_time_loss_mean_s": 18.53231884057971,
+        "unfinished_waiting_total_s": 15616.449999999997,
+        "all_waiting_total_s": 16412.899999999998,
+        "all_time_loss_total_s": 25425.939999999995
+      },
+      "66915": {
+        "avg_travel_time_s": 98.83,
+        "avg_waiting_time_s": 11.35,
+        "avg_queue_length_veh": 0.1,
+        "throughput_veh_per_h": 828.0,
+        "avg_decision_latency_ms": 17.184,
+        "fuel_intensity_L_per_100km": 13.97,
+        "departed": 837.0,
+        "arrived": 69.0,
+        "remaining": 768.0,
+        "waiting": 563.75,
+        "halting": 29.0,
+        "mean_speed": 11.224697772269593,
+        "hard_braking": 8436.0,
+        "fuel_mg": 178029.78603579118,
+        "completed_trips": 69.0,
+        "unfinished_trips": 768.0,
+        "completion_rate": 0.08243727598566308,
+        "completed_duration_mean_s": 98.83333333333333,
+        "completed_waiting_mean_s": 11.352898550724637,
+        "completed_time_loss_mean_s": 18.554782608695653,
+        "unfinished_waiting_total_s": 15328.4,
+        "all_waiting_total_s": 16111.75,
+        "all_time_loss_total_s": 25367.390000000007
+      },
+      "66916": {
+        "avg_travel_time_s": 98.82,
+        "avg_waiting_time_s": 11.65,
+        "avg_queue_length_veh": 0.1,
+        "throughput_veh_per_h": 828.0,
+        "avg_decision_latency_ms": 15.073,
+        "fuel_intensity_L_per_100km": 13.96,
+        "departed": 837.0,
+        "arrived": 69.0,
+        "remaining": 768.0,
+        "waiting": 556.75,
+        "halting": 28.0,
+        "mean_speed": 11.166692420988104,
+        "hard_braking": 8620.0,
+        "fuel_mg": 177736.3512135758,
+        "completed_trips": 69.0,
+        "unfinished_trips": 768.0,
+        "completion_rate": 0.08243727598566308,
+        "completed_duration_mean_s": 98.81521739130434,
+        "completed_waiting_mean_s": 11.646376811594203,
+        "completed_time_loss_mean_s": 18.70898550724638,
+        "unfinished_waiting_total_s": 15546.15000000002,
+        "all_waiting_total_s": 16349.75000000002,
+        "all_time_loss_total_s": 25572.47999999996
+      },
+      "66917": {
+        "avg_travel_time_s": 98.91,
+        "avg_waiting_time_s": 11.52,
+        "avg_queue_length_veh": 0.11,
+        "throughput_veh_per_h": 828.0,
+        "avg_decision_latency_ms": 15.908,
+        "fuel_intensity_L_per_100km": 13.94,
+        "departed": 837.0,
+        "arrived": 69.0,
+        "remaining": 768.0,
+        "waiting": 565.45,
+        "halting": 30.0,
+        "mean_speed": 11.1352952856089,
+        "hard_braking": 8343.0,
+        "fuel_mg": 177498.3974310943,
+        "completed_trips": 69.0,
+        "unfinished_trips": 768.0,
+        "completion_rate": 0.08243727598566308,
+        "completed_duration_mean_s": 98.91304347826087,
+        "completed_waiting_mean_s": 11.516666666666666,
+        "completed_time_loss_mean_s": 18.58217391304348,
+        "unfinished_waiting_total_s": 15727.750000000013,
+        "all_waiting_total_s": 16522.400000000016,
+        "all_time_loss_total_s": 25544.44000000001
+      },
+      "66918": {
+        "avg_travel_time_s": 98.85,
+        "avg_waiting_time_s": 11.5,
+        "avg_queue_length_veh": 0.11,
+        "throughput_veh_per_h": 828.0,
+        "avg_decision_latency_ms": 15.079,
+        "fuel_intensity_L_per_100km": 13.99,
+        "departed": 837.0,
+        "arrived": 69.0,
+        "remaining": 768.0,
+        "waiting": 562.5000000000001,
+        "halting": 30.0,
+        "mean_speed": 11.120797929340597,
+        "hard_braking": 8531.0,
+        "fuel_mg": 177803.06455381194,
+        "completed_trips": 69.0,
+        "unfinished_trips": 768.0,
+        "completion_rate": 0.08243727598566308,
+        "completed_duration_mean_s": 98.85434782608695,
+        "completed_waiting_mean_s": 11.501449275362319,
+        "completed_time_loss_mean_s": 18.573913043478264,
+        "unfinished_waiting_total_s": 15786.5,
+        "all_waiting_total_s": 16580.1,
+        "all_time_loss_total_s": 25680.389999999978
+      }
+    },
+    "cooperative_mappo_v1_1_as": {
+      "66911": {
+        "avg_travel_time_s": 95.69,
+        "avg_waiting_time_s": 11.18,
+        "avg_queue_length_veh": 0.26,
+        "throughput_veh_per_h": 852.0,
+        "avg_decision_latency_ms": 16.861,
+        "fuel_intensity_L_per_100km": 15.03,
+        "departed": 837.0,
+        "arrived": 71.0,
+        "remaining": 766.0,
+        "waiting": 5661.949999999998,
+        "halting": 80.0,
+        "mean_speed": 10.522145530839133,
+        "hard_braking": 8273.0,
+        "fuel_mg": 174165.6411745216,
+        "completed_trips": 71.0,
+        "unfinished_trips": 766.0,
+        "completion_rate": 0.08482676224611709,
+        "completed_duration_mean_s": 95.69014084507042,
+        "completed_waiting_mean_s": 11.183802816901407,
+        "completed_time_loss_mean_s": 18.29098591549296,
+        "unfinished_waiting_total_s": 24378.050000000017,
+        "all_waiting_total_s": 25172.100000000024,
+        "all_time_loss_total_s": 34064.46000000001
+      },
+      "66912": {
+        "avg_travel_time_s": 95.67,
+        "avg_waiting_time_s": 11.31,
+        "avg_queue_length_veh": 0.25,
+        "throughput_veh_per_h": 852.0,
+        "avg_decision_latency_ms": 16.044,
+        "fuel_intensity_L_per_100km": 15.02,
+        "departed": 837.0,
+        "arrived": 71.0,
+        "remaining": 766.0,
+        "waiting": 5705.949999999999,
+        "halting": 79.0,
+        "mean_speed": 10.574297525354304,
+        "hard_braking": 8586.0,
+        "fuel_mg": 174423.52182518377,
+        "completed_trips": 71.0,
+        "unfinished_trips": 766.0,
+        "completion_rate": 0.08482676224611709,
+        "completed_duration_mean_s": 95.66760563380281,
+        "completed_waiting_mean_s": 11.30774647887324,
+        "completed_time_loss_mean_s": 17.96676056338028,
+        "unfinished_waiting_total_s": 24243.80000000001,
+        "all_waiting_total_s": 25046.650000000005,
+        "all_time_loss_total_s": 33895.07000000001
+      },
+      "66913": {
+        "avg_travel_time_s": 95.14,
+        "avg_waiting_time_s": 11.2,
+        "avg_queue_length_veh": 0.25,
+        "throughput_veh_per_h": 852.0,
+        "avg_decision_latency_ms": 16.657,
+        "fuel_intensity_L_per_100km": 14.98,
+        "departed": 837.0,
+        "arrived": 71.0,
+        "remaining": 766.0,
+        "waiting": 5440.85,
+        "halting": 76.0,
+        "mean_speed": 10.614385138977084,
+        "hard_braking": 8443.0,
+        "fuel_mg": 174249.7472027851,
+        "completed_trips": 71.0,
+        "unfinished_trips": 766.0,
+        "completion_rate": 0.08482676224611709,
+        "completed_duration_mean_s": 95.13802816901409,
+        "completed_waiting_mean_s": 11.200000000000001,
+        "completed_time_loss_mean_s": 17.751408450704226,
+        "unfinished_waiting_total_s": 24011.750000000015,
+        "all_waiting_total_s": 24806.950000000015,
+        "all_time_loss_total_s": 33636.65999999997
+      },
+      "66914": {
+        "avg_travel_time_s": 95.08,
+        "avg_waiting_time_s": 11.17,
+        "avg_queue_length_veh": 0.26,
+        "throughput_veh_per_h": 852.0,
+        "avg_decision_latency_ms": 18.224,
+        "fuel_intensity_L_per_100km": 15.01,
+        "departed": 837.0,
+        "arrived": 71.0,
+        "remaining": 766.0,
+        "waiting": 5792.700000000001,
+        "halting": 85.0,
+        "mean_speed": 10.451962251882186,
+        "hard_braking": 8430.0,
+        "fuel_mg": 174072.46695165633,
+        "completed_trips": 71.0,
+        "unfinished_trips": 766.0,
+        "completion_rate": 0.08482676224611709,
+        "completed_duration_mean_s": 95.07816901408451,
+        "completed_waiting_mean_s": 11.169014084507042,
+        "completed_time_loss_mean_s": 17.930845070422535,
+        "unfinished_waiting_total_s": 24387.699999999997,
+        "all_waiting_total_s": 25180.699999999993,
+        "all_time_loss_total_s": 34006.50999999992
+      },
+      "66915": {
+        "avg_travel_time_s": 95.25,
+        "avg_waiting_time_s": 10.96,
+        "avg_queue_length_veh": 0.25,
+        "throughput_veh_per_h": 864.0,
+        "avg_decision_latency_ms": 15.273,
+        "fuel_intensity_L_per_100km": 15.01,
+        "departed": 837.0,
+        "arrived": 72.0,
+        "remaining": 765.0,
+        "waiting": 5659.500000000002,
+        "halting": 81.0,
+        "mean_speed": 10.489667740250312,
+        "hard_braking": 8555.0,
+        "fuel_mg": 174230.40255609844,
+        "completed_trips": 72.0,
+        "unfinished_trips": 765.0,
+        "completion_rate": 0.08602150537634409,
+        "completed_duration_mean_s": 95.2513888888889,
+        "completed_waiting_mean_s": 10.959722222222222,
+        "completed_time_loss_mean_s": 17.8175,
+        "unfinished_waiting_total_s": 24144.95000000001,
+        "all_waiting_total_s": 24934.050000000017,
+        "all_time_loss_total_s": 33794.58999999994
+      },
+      "66916": {
+        "avg_travel_time_s": 95.22,
+        "avg_waiting_time_s": 11.33,
+        "avg_queue_length_veh": 0.25,
+        "throughput_veh_per_h": 852.0,
+        "avg_decision_latency_ms": 19.469,
+        "fuel_intensity_L_per_100km": 15.04,
+        "departed": 837.0,
+        "arrived": 71.0,
+        "remaining": 766.0,
+        "waiting": 5611.399999999999,
+        "halting": 77.0,
+        "mean_speed": 10.586330187027302,
+        "hard_braking": 8492.0,
+        "fuel_mg": 174141.83902875718,
+        "completed_trips": 71.0,
+        "unfinished_trips": 766.0,
+        "completion_rate": 0.08482676224611709,
+        "completed_duration_mean_s": 95.2169014084507,
+        "completed_waiting_mean_s": 11.333098591549296,
+        "completed_time_loss_mean_s": 18.268591549295774,
+        "unfinished_waiting_total_s": 24347.350000000002,
+        "all_waiting_total_s": 25152.0,
+        "all_time_loss_total_s": 34080.03999999997
+      },
+      "66917": {
+        "avg_travel_time_s": 95.16,
+        "avg_waiting_time_s": 11.27,
+        "avg_queue_length_veh": 0.26,
+        "throughput_veh_per_h": 852.0,
+        "avg_decision_latency_ms": 17.501,
+        "fuel_intensity_L_per_100km": 15.02,
+        "departed": 837.0,
+        "arrived": 71.0,
+        "remaining": 766.0,
+        "waiting": 5719.649999999998,
+        "halting": 81.0,
+        "mean_speed": 10.542025484105144,
+        "hard_braking": 8413.0,
+        "fuel_mg": 174318.91102234347,
+        "completed_trips": 71.0,
+        "unfinished_trips": 766.0,
+        "completion_rate": 0.08482676224611709,
+        "completed_duration_mean_s": 95.15985915492958,
+        "completed_waiting_mean_s": 11.270422535211269,
+        "completed_time_loss_mean_s": 17.997605633802817,
+        "unfinished_waiting_total_s": 24233.800000000007,
+        "all_waiting_total_s": 25034.000000000004,
+        "all_time_loss_total_s": 33910.94999999994
+      },
+      "66918": {
+        "avg_travel_time_s": 93.82,
+        "avg_waiting_time_s": 10.45,
+        "avg_queue_length_veh": 0.26,
+        "throughput_veh_per_h": 840.0,
+        "avg_decision_latency_ms": 16.705,
+        "fuel_intensity_L_per_100km": 15.09,
+        "departed": 836.0,
+        "arrived": 70.0,
+        "remaining": 767.0,
+        "waiting": 6527.900000000002,
+        "halting": 88.0,
+        "mean_speed": 10.38507706993807,
+        "hard_braking": 8497.0,
+        "fuel_mg": 174186.15229250016,
+        "completed_trips": 70.0,
+        "unfinished_trips": 766.0,
+        "completion_rate": 0.08373205741626795,
+        "completed_duration_mean_s": 93.81714285714285,
+        "completed_waiting_mean_s": 10.448571428571428,
+        "completed_time_loss_mean_s": 17.07714285714286,
+        "unfinished_waiting_total_s": 24817.550000000003,
+        "all_waiting_total_s": 25548.95,
+        "all_time_loss_total_s": 34389.36999999995
+      }
+    }
+  },
+  "metrics": {
+    "all_time_loss_total_s": {
+      "delta_definition": "cooperative_mappo_v1_1_as - cooperative_mappo_v1",
+      "per_seed_delta": {
+        "66911": 8448.460000000017,
+        "66912": 8227.80000000001,
+        "66913": 8147.839999999978,
+        "66914": 8580.569999999927,
+        "66915": 8427.199999999932,
+        "66916": 8507.560000000012,
+        "66917": 8366.50999999993,
+        "66918": 8708.979999999974
+      },
+      "summary": {
+        "count": 8,
+        "mean": 8426.864999999972,
+        "std": 170.04293222594632,
+        "median": 8437.829999999974,
+        "min": 8147.839999999978,
+        "max": 8708.979999999974,
+        "bootstrap_ci_95": [
+          8310.269999999984,
+          8542.070343749956
+        ]
+      }
+    },
+    "all_waiting_total_s": {
+      "delta_definition": "cooperative_mappo_v1_1_as - cooperative_mappo_v1",
+      "per_seed_delta": {
+        "66911": 8654.200000000023,
+        "66912": 8485.050000000007,
+        "66913": 8356.200000000008,
+        "66914": 8767.799999999996,
+        "66915": 8822.300000000017,
+        "66916": 8802.24999999998,
+        "66917": 8511.599999999988,
+        "66918": 8968.850000000002
+      },
+      "summary": {
+        "count": 8,
+        "mean": 8671.031250000002,
+        "std": 192.86334206099673,
+        "median": 8711.00000000001,
+        "min": 8356.200000000008,
+        "max": 8968.850000000002,
+        "bootstrap_ci_95": [
+          8537.102968750005,
+          8800.968750000002
+        ]
+      }
+    },
+    "arrived": {
+      "delta_definition": "cooperative_mappo_v1_1_as - cooperative_mappo_v1",
+      "per_seed_delta": {
+        "66911": 2.0,
+        "66912": 2.0,
+        "66913": 2.0,
+        "66914": 2.0,
+        "66915": 3.0,
+        "66916": 2.0,
+        "66917": 2.0,
+        "66918": 1.0
+      },
+      "summary": {
+        "count": 8,
+        "mean": 2.0,
+        "std": 0.5,
+        "median": 2.0,
+        "min": 1.0,
+        "max": 3.0,
+        "bootstrap_ci_95": [
+          1.625,
+          2.375
+        ]
+      }
+    },
+    "avg_decision_latency_ms": {
+      "delta_definition": "cooperative_mappo_v1_1_as - cooperative_mappo_v1",
+      "per_seed_delta": {
+        "66911": -0.7569999999999979,
+        "66912": -2.219999999999999,
+        "66913": -0.9190000000000005,
+        "66914": 2.5329999999999995,
+        "66915": -1.9110000000000014,
+        "66916": 4.396000000000001,
+        "66917": 1.5930000000000017,
+        "66918": 1.6259999999999977
+      },
+      "summary": {
+        "count": 8,
+        "mean": 0.5426250000000001,
+        "std": 2.19558721857616,
+        "median": 0.4180000000000019,
+        "min": -2.219999999999999,
+        "max": 4.396000000000001,
+        "bootstrap_ci_95": [
+          -0.9261656250000002,
+          2.0990593749999986
+        ]
+      }
+    },
+    "avg_queue_length_veh": {
+      "delta_definition": "cooperative_mappo_v1_1_as - cooperative_mappo_v1",
+      "per_seed_delta": {
+        "66911": 0.15000000000000002,
+        "66912": 0.14,
+        "66913": 0.14,
+        "66914": 0.16,
+        "66915": 0.15,
+        "66916": 0.15,
+        "66917": 0.15000000000000002,
+        "66918": 0.15000000000000002
+      },
+      "summary": {
+        "count": 8,
+        "mean": 0.14875000000000002,
+        "std": 0.0059947894041408965,
+        "median": 0.15000000000000002,
+        "min": 0.14,
+        "max": 0.16,
+        "bootstrap_ci_95": [
+          0.14500000000000002,
+          0.15250000000000002
+        ]
+      }
+    },
+    "avg_travel_time_s": {
+      "delta_definition": "cooperative_mappo_v1_1_as - cooperative_mappo_v1",
+      "per_seed_delta": {
+        "66911": -4.049999999999997,
+        "66912": -3.789999999999992,
+        "66913": -3.8299999999999983,
+        "66914": -3.719999999999999,
+        "66915": -3.5799999999999983,
+        "66916": -3.5999999999999943,
+        "66917": -3.75,
+        "66918": -5.030000000000001
+      },
+      "summary": {
+        "count": 8,
+        "mean": -3.9187499999999975,
+        "std": 0.4417136374394628,
+        "median": -3.769999999999996,
+        "min": -5.030000000000001,
+        "max": -3.5799999999999983,
+        "bootstrap_ci_95": [
+          -4.258781249999999,
+          -3.686249999999996
+        ]
+      }
+    },
+    "avg_waiting_time_s": {
+      "delta_definition": "cooperative_mappo_v1_1_as - cooperative_mappo_v1",
+      "per_seed_delta": {
+        "66911": -0.8900000000000006,
+        "66912": -0.16000000000000014,
+        "66913": -0.20000000000000107,
+        "66914": -0.3699999999999992,
+        "66915": -0.3899999999999988,
+        "66916": -0.3200000000000003,
+        "66917": -0.25,
+        "66918": -1.0500000000000007
+      },
+      "summary": {
+        "count": 8,
+        "mean": -0.4537500000000001,
+        "std": 0.309634360980819,
+        "median": -0.34499999999999975,
+        "min": -1.0500000000000007,
+        "max": -0.16000000000000014,
+        "bootstrap_ci_95": [
+          -0.6850000000000003,
+          -0.25875000000000004
+        ]
+      }
+    },
+    "completed_duration_mean_s": {
+      "delta_definition": "cooperative_mappo_v1_1_as - cooperative_mappo_v1",
+      "per_seed_delta": {
+        "66911": -4.051163502755671,
+        "66912": -3.793263931414586,
+        "66913": -3.8337109614206923,
+        "66914": -3.7174831598285323,
+        "66915": -3.5819444444444315,
+        "66916": -3.5983159828536486,
+        "66917": -3.753184323331297,
+        "66918": -5.037204968944096
+      },
+      "summary": {
+        "count": 8,
+        "mean": -3.9207839093741192,
+        "std": 0.4437702708470847,
+        "median": -3.7732241273729414,
+        "min": -5.037204968944096,
+        "max": -3.5819444444444315,
+        "bootstrap_ci_95": [
+          -4.265620180548872,
+          -3.6871004711845945
+        ]
+      }
+    },
+    "completed_time_loss_mean_s": {
+      "delta_definition": "cooperative_mappo_v1_1_as - cooperative_mappo_v1",
+      "per_seed_delta": {
+        "66911": -0.9606082874055879,
+        "66912": -0.6249785670545016,
+        "66913": -0.7285915492957713,
+        "66914": -0.601473770157174,
+        "66915": -0.7372826086956543,
+        "66916": -0.44039395795060443,
+        "66917": -0.5845682792406635,
+        "66918": -1.4967701863354037
+      },
+      "summary": {
+        "count": 8,
+        "mean": -0.7718334007669201,
+        "std": 0.30816837762983507,
+        "median": -0.6767850581751365,
+        "min": -1.4967701863354037,
+        "max": -0.44039395795060443,
+        "bootstrap_ci_95": [
+          -1.0078032324381043,
+          -0.5917133981424789
+        ]
+      }
+    },
+    "completed_trips": {
+      "delta_definition": "cooperative_mappo_v1_1_as - cooperative_mappo_v1",
+      "per_seed_delta": {
+        "66911": 2.0,
+        "66912": 2.0,
+        "66913": 2.0,
+        "66914": 2.0,
+        "66915": 3.0,
+        "66916": 2.0,
+        "66917": 2.0,
+        "66918": 1.0
+      },
+      "summary": {
+        "count": 8,
+        "mean": 2.0,
+        "std": 0.5,
+        "median": 2.0,
+        "min": 1.0,
+        "max": 3.0,
+        "bootstrap_ci_95": [
+          1.625,
+          2.375
+        ]
+      }
+    },
+    "completed_waiting_mean_s": {
+      "delta_definition": "cooperative_mappo_v1_1_as - cooperative_mappo_v1",
+      "per_seed_delta": {
+        "66911": -0.8908348642580126,
+        "66912": -0.16544192692386162,
+        "66913": -0.20434782608695556,
+        "66914": -0.3737395386813631,
+        "66915": -0.393176328502415,
+        "66916": -0.31327822004490713,
+        "66917": -0.2462441314553967,
+        "66918": -1.0528778467908904
+      },
+      "summary": {
+        "count": 8,
+        "mean": -0.45499258534297526,
+        "std": 0.3098729260950782,
+        "median": -0.3435088793631351,
+        "min": -1.0528778467908904,
+        "max": -0.16544192692386162,
+        "bootstrap_ci_95": [
+          -0.6791574834726959,
+          -0.2610528907897862
+        ]
+      }
+    },
+    "completion_rate": {
+      "delta_definition": "cooperative_mappo_v1_1_as - cooperative_mappo_v1",
+      "per_seed_delta": {
+        "66911": 0.002389486260454002,
+        "66912": 0.002389486260454002,
+        "66913": 0.002389486260454002,
+        "66914": 0.002389486260454002,
+        "66915": 0.0035842293906810097,
+        "66916": 0.002389486260454002,
+        "66917": 0.002389486260454002,
+        "66918": 0.001294781430604866
+      },
+      "summary": {
+        "count": 8,
+        "mean": 0.002401991048001236,
+        "std": 0.0005727716445088351,
+        "median": 0.002389486260454002,
+        "min": 0.001294781430604866,
+        "max": 0.0035842293906810097,
+        "bootstrap_ci_95": [
+          0.001978971949260576,
+          0.0028375149342891298
+        ]
+      }
+    },
+    "departed": {
+      "delta_definition": "cooperative_mappo_v1_1_as - cooperative_mappo_v1",
+      "per_seed_delta": {
+        "66911": 0.0,
+        "66912": 0.0,
+        "66913": 0.0,
+        "66914": 0.0,
+        "66915": 0.0,
+        "66916": 0.0,
+        "66917": 0.0,
+        "66918": -1.0
+      },
+      "summary": {
+        "count": 8,
+        "mean": -0.125,
+        "std": 0.33071891388307384,
+        "median": 0.0,
+        "min": -1.0,
+        "max": 0.0,
+        "bootstrap_ci_95": [
+          -0.375,
+          0.0
+        ]
+      }
+    },
+    "fuel_intensity_L_per_100km": {
+      "delta_definition": "cooperative_mappo_v1_1_as - cooperative_mappo_v1",
+      "per_seed_delta": {
+        "66911": 1.0599999999999987,
+        "66912": 1.0599999999999987,
+        "66913": 1.0199999999999996,
+        "66914": 1.0199999999999996,
+        "66915": 1.0399999999999991,
+        "66916": 1.0799999999999983,
+        "66917": 1.08,
+        "66918": 1.0999999999999996
+      },
+      "summary": {
+        "count": 8,
+        "mean": 1.0574999999999992,
+        "std": 0.027271780286589234,
+        "median": 1.0599999999999987,
+        "min": 1.0199999999999996,
+        "max": 1.0999999999999996,
+        "bootstrap_ci_95": [
+          1.0374999999999994,
+          1.0749999999999995
+        ]
+      }
+    },
+    "fuel_mg": {
+      "delta_definition": "cooperative_mappo_v1_1_as - cooperative_mappo_v1",
+      "per_seed_delta": {
+        "66911": -3629.028382012213,
+        "66912": -3172.6622949783923,
+        "66913": -3401.315922286507,
+        "66914": -4213.339505944314,
+        "66915": -3799.3834796927404,
+        "66916": -3594.5121848186245,
+        "66917": -3179.4864087508176,
+        "66918": -3616.9122613117797
+      },
+      "summary": {
+        "count": 8,
+        "mean": -3575.8300549744235,
+        "std": 318.4629053244968,
+        "median": -3605.712223065202,
+        "min": -4213.339505944314,
+        "max": -3172.6622949783923,
+        "bootstrap_ci_95": [
+          -3802.254434981453,
+          -3366.1384924032463
+        ]
+      }
+    },
+    "halting": {
+      "delta_definition": "cooperative_mappo_v1_1_as - cooperative_mappo_v1",
+      "per_seed_delta": {
+        "66911": 51.0,
+        "66912": 51.0,
+        "66913": 48.0,
+        "66914": 57.0,
+        "66915": 52.0,
+        "66916": 49.0,
+        "66917": 51.0,
+        "66918": 58.0
+      },
+      "summary": {
+        "count": 8,
+        "mean": 52.125,
+        "std": 3.3330729064933458,
+        "median": 51.0,
+        "min": 48.0,
+        "max": 58.0,
+        "bootstrap_ci_95": [
+          50.0,
+          54.625
+        ]
+      }
+    },
+    "hard_braking": {
+      "delta_definition": "cooperative_mappo_v1_1_as - cooperative_mappo_v1",
+      "per_seed_delta": {
+        "66911": -169.0,
+        "66912": 52.0,
+        "66913": -116.0,
+        "66914": -72.0,
+        "66915": 119.0,
+        "66916": -128.0,
+        "66917": 70.0,
+        "66918": -34.0
+      },
+      "summary": {
+        "count": 8,
+        "mean": -34.75,
+        "std": 98.00860931571266,
+        "median": -53.0,
+        "min": -169.0,
+        "max": 119.0,
+        "bootstrap_ci_95": [
+          -101.003125,
+          33.875
+        ]
+      }
+    },
+    "mean_speed": {
+      "delta_definition": "cooperative_mappo_v1_1_as - cooperative_mappo_v1",
+      "per_seed_delta": {
+        "66911": -0.6453597877420822,
+        "66912": -0.6824017725818621,
+        "66913": -0.6183408273732791,
+        "66914": -0.751143431458857,
+        "66915": -0.7350300320192815,
+        "66916": -0.5803622339608019,
+        "66917": -0.5932698015037552,
+        "66918": -0.7357208594025266
+      },
+      "summary": {
+        "count": 8,
+        "mean": -0.6677035932553057,
+        "std": 0.06368111143030661,
+        "median": -0.6638807801619722,
+        "min": -0.751143431458857,
+        "max": -0.5803622339608019,
+        "bootstrap_ci_95": [
+          -0.7121442241918571,
+          -0.6223126262971665
+        ]
+      }
+    },
+    "remaining": {
+      "delta_definition": "cooperative_mappo_v1_1_as - cooperative_mappo_v1",
+      "per_seed_delta": {
+        "66911": -2.0,
+        "66912": -2.0,
+        "66913": -2.0,
+        "66914": -2.0,
+        "66915": -3.0,
+        "66916": -2.0,
+        "66917": -2.0,
+        "66918": -1.0
+      },
+      "summary": {
+        "count": 8,
+        "mean": -2.0,
+        "std": 0.5,
+        "median": -2.0,
+        "min": -3.0,
+        "max": -1.0,
+        "bootstrap_ci_95": [
+          -2.375,
+          -1.625
+        ]
+      }
+    },
+    "throughput_veh_per_h": {
+      "delta_definition": "cooperative_mappo_v1_1_as - cooperative_mappo_v1",
+      "per_seed_delta": {
+        "66911": 24.0,
+        "66912": 24.0,
+        "66913": 24.0,
+        "66914": 24.0,
+        "66915": 36.0,
+        "66916": 24.0,
+        "66917": 24.0,
+        "66918": 12.0
+      },
+      "summary": {
+        "count": 8,
+        "mean": 24.0,
+        "std": 6.0,
+        "median": 24.0,
+        "min": 12.0,
+        "max": 36.0,
+        "bootstrap_ci_95": [
+          19.5,
+          28.5
+        ]
+      }
+    },
+    "unfinished_trips": {
+      "delta_definition": "cooperative_mappo_v1_1_as - cooperative_mappo_v1",
+      "per_seed_delta": {
+        "66911": -2.0,
+        "66912": -2.0,
+        "66913": -2.0,
+        "66914": -2.0,
+        "66915": -3.0,
+        "66916": -2.0,
+        "66917": -2.0,
+        "66918": -2.0
+      },
+      "summary": {
+        "count": 8,
+        "mean": -2.125,
+        "std": 0.33071891388307384,
+        "median": -2.0,
+        "min": -3.0,
+        "max": -2.0,
+        "bootstrap_ci_95": [
+          -2.375,
+          -2.0
+        ]
+      }
+    },
+    "unfinished_waiting_total_s": {
+      "delta_definition": "cooperative_mappo_v1_1_as - cooperative_mappo_v1",
+      "per_seed_delta": {
+        "66911": 8693.300000000017,
+        "66912": 8473.850000000011,
+        "66913": 8347.900000000009,
+        "66914": 8771.25,
+        "66915": 8816.550000000012,
+        "66916": 8801.199999999983,
+        "66917": 8506.049999999994,
+        "66918": 9031.050000000003
+      },
+      "summary": {
+        "count": 8,
+        "mean": 8680.143750000003,
+        "std": 208.6029623433873,
+        "median": 8732.275000000009,
+        "min": 8347.900000000009,
+        "max": 9031.050000000003,
+        "bootstrap_ci_95": [
+          8534.168750000003,
+          8823.337500000009
+        ]
+      }
+    },
+    "waiting": {
+      "delta_definition": "cooperative_mappo_v1_1_as - cooperative_mappo_v1",
+      "per_seed_delta": {
+        "66911": 5098.249999999998,
+        "66912": 5148.699999999999,
+        "66913": 4883.200000000001,
+        "66914": 5242.900000000001,
+        "66915": 5095.750000000002,
+        "66916": 5054.649999999999,
+        "66917": 5154.199999999998,
+        "66918": 5965.400000000002
+      },
+      "summary": {
+        "count": 8,
+        "mean": 5205.38125,
+        "std": 303.08522413000935,
+        "median": 5123.4749999999985,
+        "min": 4883.200000000001,
+        "max": 5965.400000000002,
+        "bootstrap_ci_95": [
+          5041.98921875,
+          5449.3625
+        ]
+      }
+    }
+  },
+  "evaluation_config": {
+    "seeds": [
+      66911,
+      66912,
+      66913,
+      66914,
+      66915,
+      66916,
+      66917,
+      66918
+    ],
+    "duration_s": 300,
+    "intersections": [
+      "demo_1",
+      "demo_2",
+      "demo_3",
+      "demo_4",
+      "demo_5",
+      "demo_6",
+      "demo_7",
+      "demo_8",
+      "demo_9",
+      "demo_10",
+      "demo_11",
+      "demo_12",
+      "demo_13",
+      "demo_14",
+      "demo_15",
+      "demo_16",
+      "demo_17",
+      "demo_18",
+      "demo_19",
+      "demo_20"
+    ],
+    "period": "off_peak",
+    "deterministic": true,
+    "action_interval_s": 15.0,
+    "parallel_workers": 8
+  },
+  "source_reports": {
+    "cooperative_mappo_v1": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/cooperative_mappo_v1_1_as/paired_short_20tls_3seeds/seed95911/v1/cooperative_mappo_v1_ep32.pt",
+    "cooperative_mappo_v1_1_as": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/cooperative_mappo_v1_1_as/paired_short_20tls_3seeds/seed95911/v1_1_as/cooperative_mappo_v1_1_as_ep32.pt"
+  },
+  "paired_checkpoint_metadata": {
+    "shared_training_metadata": {
+      "episode": 32,
+      "policy_generation": 4,
+      "intersection_ids": [
+        "demo_1",
+        "demo_2",
+        "demo_3",
+        "demo_4",
+        "demo_5",
+        "demo_6",
+        "demo_7",
+        "demo_8",
+        "demo_9",
+        "demo_10",
+        "demo_11",
+        "demo_12",
+        "demo_13",
+        "demo_14",
+        "demo_15",
+        "demo_16",
+        "demo_17",
+        "demo_18",
+        "demo_19",
+        "demo_20"
+      ],
+      "obs_dim": 132,
+      "phase_feature_dim": 11,
+      "max_action_dim": 4,
+      "hidden_dim": 128,
+      "phase_feature_schema": "connection_pressure_service_age_eta_demand_v2",
+      "centralized_state_schema": "centralized_local_obs_pool_v1",
+      "local_observation_schema": "ippo_v8_local_obs_112_plus_identity_v1",
+      "action_interval_s": 15.0,
+      "max_green_factor": 2.0,
+      "effective_demand_enabled": true,
+      "actor_lr": 0.0003,
+      "critic_lr": 0.0001,
+      "gamma": 0.99,
+      "gae_lambda": 0.95,
+      "ppo_clip": 0.2,
+      "entropy_coef": 0.01,
+      "ppo_epochs": 4,
+      "minibatch_size": 128,
+      "max_grad_norm": 0.5,
+      "huber_delta": 10.0,
+      "reward_definition": "v5a:-0.60D+0.20F_safe-0.15B+0.05H;clip[-3,1]",
+      "actor_init_seed": 42,
+      "critic_init_seed": 43,
+      "training_seed_start": 95911,
+      "training_seed_end": 95942,
+      "training_periods": [
+        "off_peak"
+      ],
+      "reward_scope": "shared_team",
+      "team_reward_schema": "v5a_team_mean_raw_then_clip_v1",
+      "reward_aggregation": "mean_raw_then_clip",
+      "reward_clip_stage": "after_team_aggregation",
+      "critic_target_scope": "team_return",
+      "joint_step_schema": "synchronized_all_intersections_v1",
+      "transfer_source_sha256": null,
+      "training_workers": 8,
+      "episode_duration_s": 300.0,
+      "actor_variant": "shared",
+      "residual_hidden_dim": 32,
+      "identity_offset": 9,
+      "residual_init_seed": null
+    },
+    "shared_except_critic_scope": {
+      "episode": 32,
+      "policy_generation": 4,
+      "intersection_ids": [
+        "demo_1",
+        "demo_2",
+        "demo_3",
+        "demo_4",
+        "demo_5",
+        "demo_6",
+        "demo_7",
+        "demo_8",
+        "demo_9",
+        "demo_10",
+        "demo_11",
+        "demo_12",
+        "demo_13",
+        "demo_14",
+        "demo_15",
+        "demo_16",
+        "demo_17",
+        "demo_18",
+        "demo_19",
+        "demo_20"
+      ],
+      "obs_dim": 132,
+      "phase_feature_dim": 11,
+      "max_action_dim": 4,
+      "hidden_dim": 128,
+      "phase_feature_schema": "connection_pressure_service_age_eta_demand_v2",
+      "centralized_state_schema": "centralized_local_obs_pool_v1",
+      "local_observation_schema": "ippo_v8_local_obs_112_plus_identity_v1",
+      "action_interval_s": 15.0,
+      "max_green_factor": 2.0,
+      "effective_demand_enabled": true,
+      "actor_lr": 0.0003,
+      "critic_lr": 0.0001,
+      "gamma": 0.99,
+      "gae_lambda": 0.95,
+      "ppo_clip": 0.2,
+      "entropy_coef": 0.01,
+      "ppo_epochs": 4,
+      "minibatch_size": 128,
+      "max_grad_norm": 0.5,
+      "huber_delta": 10.0,
+      "reward_definition": "v5a:-0.60D+0.20F_safe-0.15B+0.05H;clip[-3,1]",
+      "actor_init_seed": 42,
+      "critic_init_seed": 43,
+      "training_seed_start": 95911,
+      "training_seed_end": 95942,
+      "training_periods": [
+        "off_peak"
+      ],
+      "reward_scope": "shared_team",
+      "team_reward_schema": "v5a_team_mean_raw_then_clip_v1",
+      "reward_aggregation": "mean_raw_then_clip",
+      "reward_clip_stage": "after_team_aggregation",
+      "critic_target_scope": "team_return",
+      "joint_step_schema": "synchronized_all_intersections_v1",
+      "transfer_source_sha256": null,
+      "training_workers": 8,
+      "episode_duration_s": 300.0,
+      "actor_variant": "shared",
+      "residual_hidden_dim": 32,
+      "identity_offset": 9,
+      "residual_init_seed": null
+    },
+    "algorithm_variants": {
+      "cooperative_mappo_v1": "cooperative_mappo",
+      "cooperative_mappo_v1_1_as": "cooperative_mappo"
+    },
+    "critic_scopes": {
+      "cooperative_mappo_v1": "global",
+      "cooperative_mappo_v1_1_as": "global"
+    },
+    "model_versions": {
+      "cooperative_mappo_v1": "cooperative_joint_v1",
+      "cooperative_mappo_v1_1_as": "cooperative_joint_owner_conditioned_v1"
+    }
+  }
+}

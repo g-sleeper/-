@@ -1,0 +1,1112 @@
+{
+  "seeds": [
+    64201,
+    64202,
+    64203,
+    64204,
+    64205,
+    64206,
+    64207,
+    64208
+  ],
+  "training_seed_ranges": {
+    "IPPO-local-control-8w-smoke": [
+      94101,
+      94116
+    ],
+    "MAPPO-v1-global-8w-smoke": [
+      94101,
+      94116
+    ]
+  },
+  "raw": {
+    "IPPO-local-control-8w-smoke": {
+      "64201": {
+        "avg_travel_time_s": 100.18,
+        "avg_waiting_time_s": 6.56,
+        "avg_queue_length_veh": 0.1,
+        "throughput_veh_per_h": 924.0,
+        "avg_decision_latency_ms": 8.18,
+        "fuel_intensity_L_per_100km": 13.9,
+        "departed": 837.0,
+        "arrived": 77.0,
+        "remaining": 760.0,
+        "waiting": 465.59999999999997,
+        "halting": 28.0,
+        "mean_speed": 11.349833825992363,
+        "hard_braking": 8071.0,
+        "fuel_mg": 176878.08491258763,
+        "completed_trips": 77.0,
+        "unfinished_trips": 760.0,
+        "completion_rate": 0.09199522102747909,
+        "completed_duration_mean_s": 100.18441558441558,
+        "completed_waiting_mean_s": 6.564285714285714,
+        "completed_time_loss_mean_s": 12.138961038961039,
+        "unfinished_waiting_total_s": 15623.050000000016,
+        "all_waiting_total_s": 16128.500000000015,
+        "all_time_loss_total_s": 24874.460000000006
+      },
+      "64202": {
+        "avg_travel_time_s": 102.91,
+        "avg_waiting_time_s": 7.18,
+        "avg_queue_length_veh": 0.09,
+        "throughput_veh_per_h": 972.0,
+        "avg_decision_latency_ms": 8.225,
+        "fuel_intensity_L_per_100km": 13.85,
+        "departed": 837.0,
+        "arrived": 81.0,
+        "remaining": 756.0,
+        "waiting": 624.4499999999999,
+        "halting": 28.0,
+        "mean_speed": 11.220778572725125,
+        "hard_braking": 7973.0,
+        "fuel_mg": 177068.0237416112,
+        "completed_trips": 81.0,
+        "unfinished_trips": 756.0,
+        "completion_rate": 0.0967741935483871,
+        "completed_duration_mean_s": 102.91481481481482,
+        "completed_waiting_mean_s": 7.182716049382716,
+        "completed_time_loss_mean_s": 13.029876543209877,
+        "unfinished_waiting_total_s": 14911.900000000007,
+        "all_waiting_total_s": 15493.700000000004,
+        "all_time_loss_total_s": 24369.569999999996
+      },
+      "64203": {
+        "avg_travel_time_s": 100.29,
+        "avg_waiting_time_s": 6.32,
+        "avg_queue_length_veh": 0.1,
+        "throughput_veh_per_h": 924.0,
+        "avg_decision_latency_ms": 8.335,
+        "fuel_intensity_L_per_100km": 13.88,
+        "departed": 837.0,
+        "arrived": 77.0,
+        "remaining": 760.0,
+        "waiting": 398.00000000000006,
+        "halting": 25.0,
+        "mean_speed": 11.173161026546984,
+        "hard_braking": 7983.0,
+        "fuel_mg": 176296.49934596516,
+        "completed_trips": 77.0,
+        "unfinished_trips": 760.0,
+        "completion_rate": 0.09199522102747909,
+        "completed_duration_mean_s": 100.28831168831168,
+        "completed_waiting_mean_s": 6.316233766233767,
+        "completed_time_loss_mean_s": 12.047272727272727,
+        "unfinished_waiting_total_s": 15503.850000000011,
+        "all_waiting_total_s": 15990.200000000015,
+        "all_time_loss_total_s": 24998.270000000026
+      },
+      "64204": {
+        "avg_travel_time_s": 100.47,
+        "avg_waiting_time_s": 6.43,
+        "avg_queue_length_veh": 0.1,
+        "throughput_veh_per_h": 924.0,
+        "avg_decision_latency_ms": 7.902,
+        "fuel_intensity_L_per_100km": 13.88,
+        "departed": 837.0,
+        "arrived": 77.0,
+        "remaining": 760.0,
+        "waiting": 457.05,
+        "halting": 28.0,
+        "mean_speed": 11.352164034277585,
+        "hard_braking": 7986.0,
+        "fuel_mg": 176809.84303259125,
+        "completed_trips": 77.0,
+        "unfinished_trips": 760.0,
+        "completion_rate": 0.09199522102747909,
+        "completed_duration_mean_s": 100.46818181818182,
+        "completed_waiting_mean_s": 6.426623376623376,
+        "completed_time_loss_mean_s": 11.846233766233766,
+        "unfinished_waiting_total_s": 15483.750000000005,
+        "all_waiting_total_s": 15978.600000000006,
+        "all_time_loss_total_s": 24763.92999999997
+      },
+      "64205": {
+        "avg_travel_time_s": 99.97,
+        "avg_waiting_time_s": 6.24,
+        "avg_queue_length_veh": 0.1,
+        "throughput_veh_per_h": 924.0,
+        "avg_decision_latency_ms": 8.284,
+        "fuel_intensity_L_per_100km": 13.87,
+        "departed": 837.0,
+        "arrived": 77.0,
+        "remaining": 760.0,
+        "waiting": 456.2999999999999,
+        "halting": 28.0,
+        "mean_speed": 11.194117025086754,
+        "hard_braking": 7884.0,
+        "fuel_mg": 176565.9948006952,
+        "completed_trips": 77.0,
+        "unfinished_trips": 760.0,
+        "completion_rate": 0.09199522102747909,
+        "completed_duration_mean_s": 99.97077922077922,
+        "completed_waiting_mean_s": 6.242857142857143,
+        "completed_time_loss_mean_s": 11.48103896103896,
+        "unfinished_waiting_total_s": 15458.599999999993,
+        "all_waiting_total_s": 15939.299999999996,
+        "all_time_loss_total_s": 24823.15999999999
+      },
+      "64206": {
+        "avg_travel_time_s": 104.55,
+        "avg_waiting_time_s": 7.34,
+        "avg_queue_length_veh": 0.09,
+        "throughput_veh_per_h": 960.0,
+        "avg_decision_latency_ms": 8.513,
+        "fuel_intensity_L_per_100km": 13.83,
+        "departed": 834.0,
+        "arrived": 80.0,
+        "remaining": 757.0,
+        "waiting": 669.3,
+        "halting": 31.0,
+        "mean_speed": 11.215075506107636,
+        "hard_braking": 7845.0,
+        "fuel_mg": 176402.66143000472,
+        "completed_trips": 80.0,
+        "unfinished_trips": 754.0,
+        "completion_rate": 0.09592326139088729,
+        "completed_duration_mean_s": 104.551875,
+        "completed_waiting_mean_s": 7.335625,
+        "completed_time_loss_mean_s": 13.331999999999999,
+        "unfinished_waiting_total_s": 15159.900000000001,
+        "all_waiting_total_s": 15746.750000000002,
+        "all_time_loss_total_s": 24507.460000000017
+      },
+      "64207": {
+        "avg_travel_time_s": 100.21,
+        "avg_waiting_time_s": 6.24,
+        "avg_queue_length_veh": 0.1,
+        "throughput_veh_per_h": 924.0,
+        "avg_decision_latency_ms": 8.892,
+        "fuel_intensity_L_per_100km": 13.9,
+        "departed": 837.0,
+        "arrived": 77.0,
+        "remaining": 760.0,
+        "waiting": 463.35,
+        "halting": 28.0,
+        "mean_speed": 11.176543341442944,
+        "hard_braking": 7983.0,
+        "fuel_mg": 176616.48302482843,
+        "completed_trips": 77.0,
+        "unfinished_trips": 760.0,
+        "completion_rate": 0.09199522102747909,
+        "completed_duration_mean_s": 100.21428571428571,
+        "completed_waiting_mean_s": 6.2376623376623375,
+        "completed_time_loss_mean_s": 11.56987012987013,
+        "unfinished_waiting_total_s": 15592.700000000004,
+        "all_waiting_total_s": 16073.000000000002,
+        "all_time_loss_total_s": 24997.699999999975
+      },
+      "64208": {
+        "avg_travel_time_s": 100.82,
+        "avg_waiting_time_s": 6.77,
+        "avg_queue_length_veh": 0.1,
+        "throughput_veh_per_h": 924.0,
+        "avg_decision_latency_ms": 8.705,
+        "fuel_intensity_L_per_100km": 13.87,
+        "departed": 837.0,
+        "arrived": 77.0,
+        "remaining": 760.0,
+        "waiting": 431.00000000000006,
+        "halting": 26.0,
+        "mean_speed": 11.334006295084643,
+        "hard_braking": 7865.0,
+        "fuel_mg": 176725.89771414924,
+        "completed_trips": 77.0,
+        "unfinished_trips": 760.0,
+        "completion_rate": 0.09199522102747909,
+        "completed_duration_mean_s": 100.82467532467533,
+        "completed_waiting_mean_s": 6.7740259740259745,
+        "completed_time_loss_mean_s": 12.332597402597402,
+        "unfinished_waiting_total_s": 15415.050000000025,
+        "all_waiting_total_s": 15936.65000000002,
+        "all_time_loss_total_s": 24754.32999999998
+      }
+    },
+    "MAPPO-v1-global-8w-smoke": {
+      "64201": {
+        "avg_travel_time_s": 98.36,
+        "avg_waiting_time_s": 10.95,
+        "avg_queue_length_veh": 0.1,
+        "throughput_veh_per_h": 840.0,
+        "avg_decision_latency_ms": 7.886,
+        "fuel_intensity_L_per_100km": 13.95,
+        "departed": 837.0,
+        "arrived": 70.0,
+        "remaining": 767.0,
+        "waiting": 444.0499999999999,
+        "halting": 26.0,
+        "mean_speed": 11.207493575548233,
+        "hard_braking": 8653.0,
+        "fuel_mg": 177808.9776293798,
+        "completed_trips": 70.0,
+        "unfinished_trips": 767.0,
+        "completion_rate": 0.08363201911589008,
+        "completed_duration_mean_s": 98.35571428571428,
+        "completed_waiting_mean_s": 10.947142857142856,
+        "completed_time_loss_mean_s": 18.113285714285716,
+        "unfinished_waiting_total_s": 15619.200000000012,
+        "all_waiting_total_s": 16385.50000000001,
+        "all_time_loss_total_s": 25463.81000000003
+      },
+      "64202": {
+        "avg_travel_time_s": 98.39,
+        "avg_waiting_time_s": 11.12,
+        "avg_queue_length_veh": 0.1,
+        "throughput_veh_per_h": 840.0,
+        "avg_decision_latency_ms": 8.186,
+        "fuel_intensity_L_per_100km": 13.9,
+        "departed": 837.0,
+        "arrived": 70.0,
+        "remaining": 767.0,
+        "waiting": 449.9,
+        "halting": 27.0,
+        "mean_speed": 11.248061955017587,
+        "hard_braking": 8467.0,
+        "fuel_mg": 178011.4682410778,
+        "completed_trips": 70.0,
+        "unfinished_trips": 767.0,
+        "completion_rate": 0.08363201911589008,
+        "completed_duration_mean_s": 98.38499999999999,
+        "completed_waiting_mean_s": 11.117142857142857,
+        "completed_time_loss_mean_s": 18.064857142857143,
+        "unfinished_waiting_total_s": 15298.850000000006,
+        "all_waiting_total_s": 16077.050000000007,
+        "all_time_loss_total_s": 25083.71000000003
+      },
+      "64203": {
+        "avg_travel_time_s": 96.13,
+        "avg_waiting_time_s": 8.42,
+        "avg_queue_length_veh": 0.11,
+        "throughput_veh_per_h": 792.0,
+        "avg_decision_latency_ms": 7.944,
+        "fuel_intensity_L_per_100km": 14.02,
+        "departed": 837.0,
+        "arrived": 66.0,
+        "remaining": 771.0,
+        "waiting": 282.25,
+        "halting": 28.0,
+        "mean_speed": 11.212708590997575,
+        "hard_braking": 8405.0,
+        "fuel_mg": 177833.4277978557,
+        "completed_trips": 66.0,
+        "unfinished_trips": 771.0,
+        "completion_rate": 0.07885304659498207,
+        "completed_duration_mean_s": 96.13030303030304,
+        "completed_waiting_mean_s": 8.42121212121212,
+        "completed_time_loss_mean_s": 15.13060606060606,
+        "unfinished_waiting_total_s": 16478.500000000007,
+        "all_waiting_total_s": 17034.300000000007,
+        "all_time_loss_total_s": 26208.629999999976
+      },
+      "64204": {
+        "avg_travel_time_s": 96.39,
+        "avg_waiting_time_s": 8.48,
+        "avg_queue_length_veh": 0.12,
+        "throughput_veh_per_h": 792.0,
+        "avg_decision_latency_ms": 8.277,
+        "fuel_intensity_L_per_100km": 14.01,
+        "departed": 837.0,
+        "arrived": 66.0,
+        "remaining": 771.0,
+        "waiting": 284.40000000000003,
+        "halting": 29.0,
+        "mean_speed": 11.240054067792602,
+        "hard_braking": 8341.0,
+        "fuel_mg": 177634.9343537656,
+        "completed_trips": 66.0,
+        "unfinished_trips": 771.0,
+        "completion_rate": 0.07885304659498207,
+        "completed_duration_mean_s": 96.39469696969697,
+        "completed_waiting_mean_s": 8.477272727272727,
+        "completed_time_loss_mean_s": 15.11590909090909,
+        "unfinished_waiting_total_s": 16571.749999999993,
+        "all_waiting_total_s": 17131.25,
+        "all_time_loss_total_s": 26280.750000000015
+      },
+      "64205": {
+        "avg_travel_time_s": 98.48,
+        "avg_waiting_time_s": 10.97,
+        "avg_queue_length_veh": 0.1,
+        "throughput_veh_per_h": 840.0,
+        "avg_decision_latency_ms": 8.315,
+        "fuel_intensity_L_per_100km": 13.9,
+        "departed": 837.0,
+        "arrived": 70.0,
+        "remaining": 767.0,
+        "waiting": 444.44999999999993,
+        "halting": 27.0,
+        "mean_speed": 11.25620751880597,
+        "hard_braking": 8235.0,
+        "fuel_mg": 177726.41303704042,
+        "completed_trips": 70.0,
+        "unfinished_trips": 767.0,
+        "completion_rate": 0.08363201911589008,
+        "completed_duration_mean_s": 98.47928571428572,
+        "completed_waiting_mean_s": 10.971428571428572,
+        "completed_time_loss_mean_s": 18.037,
+        "unfinished_waiting_total_s": 15285.300000000016,
+        "all_waiting_total_s": 16053.30000000002,
+        "all_time_loss_total_s": 25208.880000000005
+      },
+      "64206": {
+        "avg_travel_time_s": 100.05,
+        "avg_waiting_time_s": 12.46,
+        "avg_queue_length_veh": 0.11,
+        "throughput_veh_per_h": 840.0,
+        "avg_decision_latency_ms": 8.508,
+        "fuel_intensity_L_per_100km": 13.93,
+        "departed": 837.0,
+        "arrived": 70.0,
+        "remaining": 767.0,
+        "waiting": 448.65,
+        "halting": 27.0,
+        "mean_speed": 11.24777889381124,
+        "hard_braking": 8328.0,
+        "fuel_mg": 177444.8850934287,
+        "completed_trips": 70.0,
+        "unfinished_trips": 767.0,
+        "completion_rate": 0.08363201911589008,
+        "completed_duration_mean_s": 100.04928571428572,
+        "completed_waiting_mean_s": 12.46142857142857,
+        "completed_time_loss_mean_s": 19.387285714285714,
+        "unfinished_waiting_total_s": 15738.600000000006,
+        "all_waiting_total_s": 16610.900000000016,
+        "all_time_loss_total_s": 25670.89999999999
+      },
+      "64207": {
+        "avg_travel_time_s": 98.47,
+        "avg_waiting_time_s": 10.66,
+        "avg_queue_length_veh": 0.1,
+        "throughput_veh_per_h": 840.0,
+        "avg_decision_latency_ms": 7.923,
+        "fuel_intensity_L_per_100km": 13.88,
+        "departed": 837.0,
+        "arrived": 70.0,
+        "remaining": 767.0,
+        "waiting": 446.69999999999993,
+        "halting": 27.0,
+        "mean_speed": 11.216181654713171,
+        "hard_braking": 8315.0,
+        "fuel_mg": 177591.72169201233,
+        "completed_trips": 70.0,
+        "unfinished_trips": 767.0,
+        "completion_rate": 0.08363201911589008,
+        "completed_duration_mean_s": 98.46928571428572,
+        "completed_waiting_mean_s": 10.659285714285714,
+        "completed_time_loss_mean_s": 17.76757142857143,
+        "unfinished_waiting_total_s": 15256.999999999989,
+        "all_waiting_total_s": 16003.14999999999,
+        "all_time_loss_total_s": 25116.679999999968
+      },
+      "64208": {
+        "avg_travel_time_s": 96.23,
+        "avg_waiting_time_s": 8.45,
+        "avg_queue_length_veh": 0.11,
+        "throughput_veh_per_h": 792.0,
+        "avg_decision_latency_ms": 8.287,
+        "fuel_intensity_L_per_100km": 14.0,
+        "departed": 837.0,
+        "arrived": 66.0,
+        "remaining": 771.0,
+        "waiting": 280.95000000000005,
+        "halting": 29.0,
+        "mean_speed": 11.192478154035609,
+        "hard_braking": 8463.0,
+        "fuel_mg": 177772.90737149358,
+        "completed_trips": 66.0,
+        "unfinished_trips": 771.0,
+        "completion_rate": 0.07885304659498207,
+        "completed_duration_mean_s": 96.23484848484848,
+        "completed_waiting_mean_s": 8.445454545454545,
+        "completed_time_loss_mean_s": 15.132121212121213,
+        "unfinished_waiting_total_s": 16294.500000000004,
+        "all_waiting_total_s": 16851.900000000016,
+        "all_time_loss_total_s": 26157.299999999977
+      }
+    }
+  },
+  "metrics": {
+    "all_time_loss_total_s": {
+      "delta_definition": "MAPPO-v1-global-8w-smoke - IPPO-local-control-8w-smoke",
+      "per_seed_delta": {
+        "64201": 589.350000000024,
+        "64202": 714.1400000000322,
+        "64203": 1210.3599999999497,
+        "64204": 1516.8200000000434,
+        "64205": 385.7200000000157,
+        "64206": 1163.4399999999732,
+        "64207": 118.97999999999229,
+        "64208": 1402.9699999999975
+      },
+      "summary": {
+        "count": 8,
+        "mean": 887.7225000000035,
+        "std": 474.80092161741527,
+        "median": 938.7900000000027,
+        "min": 118.97999999999229,
+        "max": 1516.8200000000434,
+        "bootstrap_ci_95": [
+          552.3825000000174,
+          1206.0862499999935
+        ]
+      }
+    },
+    "all_waiting_total_s": {
+      "delta_definition": "MAPPO-v1-global-8w-smoke - IPPO-local-control-8w-smoke",
+      "per_seed_delta": {
+        "64201": 256.99999999999636,
+        "64202": 583.3500000000022,
+        "64203": 1044.0999999999913,
+        "64204": 1152.6499999999942,
+        "64205": 114.00000000002365,
+        "64206": 864.1500000000142,
+        "64207": -69.85000000001128,
+        "64208": 915.2499999999964
+      },
+      "summary": {
+        "count": 8,
+        "mean": 607.5812500000009,
+        "std": 429.2676990654383,
+        "median": 723.7500000000082,
+        "min": -69.85000000001128,
+        "max": 1152.6499999999942,
+        "bootstrap_ci_95": [
+          308.6481249999953,
+          893.2048437500001
+        ]
+      }
+    },
+    "arrived": {
+      "delta_definition": "MAPPO-v1-global-8w-smoke - IPPO-local-control-8w-smoke",
+      "per_seed_delta": {
+        "64201": -7.0,
+        "64202": -11.0,
+        "64203": -11.0,
+        "64204": -11.0,
+        "64205": -7.0,
+        "64206": -10.0,
+        "64207": -7.0,
+        "64208": -11.0
+      },
+      "summary": {
+        "count": 8,
+        "mean": -9.375,
+        "std": 1.8666480653835098,
+        "median": -10.5,
+        "min": -11.0,
+        "max": -7.0,
+        "bootstrap_ci_95": [
+          -10.5,
+          -8.0
+        ]
+      }
+    },
+    "avg_decision_latency_ms": {
+      "delta_definition": "MAPPO-v1-global-8w-smoke - IPPO-local-control-8w-smoke",
+      "per_seed_delta": {
+        "64201": -0.2939999999999996,
+        "64202": -0.0389999999999997,
+        "64203": -0.3910000000000009,
+        "64204": 0.3749999999999991,
+        "64205": 0.030999999999998806,
+        "64206": -0.005000000000000782,
+        "64207": -0.9689999999999994,
+        "64208": -0.41799999999999926
+      },
+      "summary": {
+        "count": 8,
+        "mean": -0.21375000000000022,
+        "std": 0.3759357491646673,
+        "median": -0.16649999999999965,
+        "min": -0.9689999999999994,
+        "max": 0.3749999999999991,
+        "bootstrap_ci_95": [
+          -0.4827625,
+          0.03787499999999944
+        ]
+      }
+    },
+    "avg_queue_length_veh": {
+      "delta_definition": "MAPPO-v1-global-8w-smoke - IPPO-local-control-8w-smoke",
+      "per_seed_delta": {
+        "64201": 0.0,
+        "64202": 0.010000000000000009,
+        "64203": 0.009999999999999995,
+        "64204": 0.01999999999999999,
+        "64205": 0.0,
+        "64206": 0.020000000000000004,
+        "64207": 0.0,
+        "64208": 0.009999999999999995
+      },
+      "summary": {
+        "count": 8,
+        "mean": 0.008749999999999999,
+        "std": 0.007806247497997997,
+        "median": 0.009999999999999995,
+        "min": 0.0,
+        "max": 0.020000000000000004,
+        "bootstrap_ci_95": [
+          0.003749999999999998,
+          0.01375
+        ]
+      }
+    },
+    "avg_travel_time_s": {
+      "delta_definition": "MAPPO-v1-global-8w-smoke - IPPO-local-control-8w-smoke",
+      "per_seed_delta": {
+        "64201": -1.8200000000000074,
+        "64202": -4.519999999999996,
+        "64203": -4.160000000000011,
+        "64204": -4.079999999999998,
+        "64205": -1.4899999999999949,
+        "64206": -4.5,
+        "64207": -1.7399999999999949,
+        "64208": -4.589999999999989
+      },
+      "summary": {
+        "count": 8,
+        "mean": -3.362499999999999,
+        "std": 1.3138374138378002,
+        "median": -4.1200000000000045,
+        "min": -4.589999999999989,
+        "max": -1.4899999999999949,
+        "bootstrap_ci_95": [
+          -4.226312500000002,
+          -2.3924999999999983
+        ]
+      }
+    },
+    "avg_waiting_time_s": {
+      "delta_definition": "MAPPO-v1-global-8w-smoke - IPPO-local-control-8w-smoke",
+      "per_seed_delta": {
+        "64201": 4.39,
+        "64202": 3.9399999999999995,
+        "64203": 2.0999999999999996,
+        "64204": 2.0500000000000007,
+        "64205": 4.73,
+        "64206": 5.120000000000001,
+        "64207": 4.42,
+        "64208": 1.6799999999999997
+      },
+      "summary": {
+        "count": 8,
+        "mean": 3.55375,
+        "std": 1.2904063071374072,
+        "median": 4.164999999999999,
+        "min": 1.6799999999999997,
+        "max": 5.120000000000001,
+        "bootstrap_ci_95": [
+          2.64,
+          4.41128125
+        ]
+      }
+    },
+    "completed_duration_mean_s": {
+      "delta_definition": "MAPPO-v1-global-8w-smoke - IPPO-local-control-8w-smoke",
+      "per_seed_delta": {
+        "64201": -1.82870129870129,
+        "64202": -4.529814814814827,
+        "64203": -4.15800865800864,
+        "64204": -4.073484848484853,
+        "64205": -1.491493506493498,
+        "64206": -4.502589285714279,
+        "64207": -1.7449999999999903,
+        "64208": -4.589826839826841
+      },
+      "summary": {
+        "count": 8,
+        "mean": -3.3648649065055274,
+        "std": 1.3122765224208008,
+        "median": -4.115746753246746,
+        "min": -4.589826839826841,
+        "max": -1.491493506493498,
+        "bootstrap_ci_95": [
+          -4.18659147558171,
+          -2.385024716096977
+        ]
+      }
+    },
+    "completed_time_loss_mean_s": {
+      "delta_definition": "MAPPO-v1-global-8w-smoke - IPPO-local-control-8w-smoke",
+      "per_seed_delta": {
+        "64201": 5.974324675324677,
+        "64202": 5.034980599647266,
+        "64203": 3.083333333333334,
+        "64204": 3.2696753246753243,
+        "64205": 6.555961038961039,
+        "64206": 6.055285714285715,
+        "64207": 6.197701298701299,
+        "64208": 2.7995238095238104
+      },
+      "summary": {
+        "count": 8,
+        "mean": 4.8713482243065584,
+        "std": 1.4704158906852585,
+        "median": 5.504652637485972,
+        "min": 2.7995238095238104,
+        "max": 6.555961038961039,
+        "bootstrap_ci_95": [
+          3.805701211519962,
+          5.837629494849286
+        ]
+      }
+    },
+    "completed_trips": {
+      "delta_definition": "MAPPO-v1-global-8w-smoke - IPPO-local-control-8w-smoke",
+      "per_seed_delta": {
+        "64201": -7.0,
+        "64202": -11.0,
+        "64203": -11.0,
+        "64204": -11.0,
+        "64205": -7.0,
+        "64206": -10.0,
+        "64207": -7.0,
+        "64208": -11.0
+      },
+      "summary": {
+        "count": 8,
+        "mean": -9.375,
+        "std": 1.8666480653835098,
+        "median": -10.5,
+        "min": -11.0,
+        "max": -7.0,
+        "bootstrap_ci_95": [
+          -10.5,
+          -8.0
+        ]
+      }
+    },
+    "completed_waiting_mean_s": {
+      "delta_definition": "MAPPO-v1-global-8w-smoke - IPPO-local-control-8w-smoke",
+      "per_seed_delta": {
+        "64201": 4.382857142857142,
+        "64202": 3.9344268077601416,
+        "64203": 2.1049783549783534,
+        "64204": 2.0506493506493504,
+        "64205": 4.728571428571429,
+        "64206": 5.12580357142857,
+        "64207": 4.421623376623376,
+        "64208": 1.6714285714285708
+      },
+      "summary": {
+        "count": 8,
+        "mean": 3.5525423255371167,
+        "std": 1.2912430367073704,
+        "median": 4.158641975308642,
+        "min": 1.6714285714285708,
+        "max": 5.12580357142857,
+        "bootstrap_ci_95": [
+          2.59569264069264,
+          4.373187905844155
+        ]
+      }
+    },
+    "completion_rate": {
+      "delta_definition": "MAPPO-v1-global-8w-smoke - IPPO-local-control-8w-smoke",
+      "per_seed_delta": {
+        "64201": -0.008363201911589013,
+        "64202": -0.013142174432497017,
+        "64203": -0.013142174432497017,
+        "64204": -0.013142174432497017,
+        "64205": -0.008363201911589013,
+        "64206": -0.012291242274997213,
+        "64207": -0.008363201911589013,
+        "64208": -0.013142174432497017
+      },
+      "summary": {
+        "count": 8,
+        "mean": -0.01124369321746904,
+        "std": 0.002247386627088668,
+        "median": -0.012716708353747115,
+        "min": -0.013142174432497017,
+        "max": -0.008363201911589013,
+        "bootstrap_ci_95": [
+          -0.012544802867383516,
+          -0.009557945041816014
+        ]
+      }
+    },
+    "departed": {
+      "delta_definition": "MAPPO-v1-global-8w-smoke - IPPO-local-control-8w-smoke",
+      "per_seed_delta": {
+        "64201": 0.0,
+        "64202": 0.0,
+        "64203": 0.0,
+        "64204": 0.0,
+        "64205": 0.0,
+        "64206": 3.0,
+        "64207": 0.0,
+        "64208": 0.0
+      },
+      "summary": {
+        "count": 8,
+        "mean": 0.375,
+        "std": 0.9921567416492215,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 3.0,
+        "bootstrap_ci_95": [
+          0.0,
+          1.125
+        ]
+      }
+    },
+    "fuel_intensity_L_per_100km": {
+      "delta_definition": "MAPPO-v1-global-8w-smoke - IPPO-local-control-8w-smoke",
+      "per_seed_delta": {
+        "64201": 0.049999999999998934,
+        "64202": 0.05000000000000071,
+        "64203": 0.1399999999999988,
+        "64204": 0.129999999999999,
+        "64205": 0.030000000000001137,
+        "64206": 0.09999999999999964,
+        "64207": -0.019999999999999574,
+        "64208": 0.13000000000000078
+      },
+      "summary": {
+        "count": 8,
+        "mean": 0.07624999999999993,
+        "std": 0.05383713866839465,
+        "median": 0.07500000000000018,
+        "min": -0.019999999999999574,
+        "max": 0.1399999999999988,
+        "bootstrap_ci_95": [
+          0.038750000000000284,
+          0.11125000000000007
+        ]
+      }
+    },
+    "fuel_mg": {
+      "delta_definition": "MAPPO-v1-global-8w-smoke - IPPO-local-control-8w-smoke",
+      "per_seed_delta": {
+        "64201": 930.8927167921793,
+        "64202": 943.4444994665973,
+        "64203": 1536.9284518905333,
+        "64204": 825.0913211743464,
+        "64205": 1160.4182363452273,
+        "64206": 1042.223663423967,
+        "64207": 975.2386671839049,
+        "64208": 1047.0096573443443
+      },
+      "summary": {
+        "count": 8,
+        "mean": 1057.6559017026375,
+        "std": 203.28729835918557,
+        "median": 1008.731165303936,
+        "min": 825.0913211743464,
+        "max": 1536.9284518905333,
+        "bootstrap_ci_95": [
+          937.8399763347588,
+          1216.629095420928
+        ]
+      }
+    },
+    "halting": {
+      "delta_definition": "MAPPO-v1-global-8w-smoke - IPPO-local-control-8w-smoke",
+      "per_seed_delta": {
+        "64201": -2.0,
+        "64202": -1.0,
+        "64203": 3.0,
+        "64204": 1.0,
+        "64205": -1.0,
+        "64206": -4.0,
+        "64207": -1.0,
+        "64208": 3.0
+      },
+      "summary": {
+        "count": 8,
+        "mean": -0.25,
+        "std": 2.277608394786075,
+        "median": -1.0,
+        "min": -4.0,
+        "max": 3.0,
+        "bootstrap_ci_95": [
+          -1.75,
+          1.375
+        ]
+      }
+    },
+    "hard_braking": {
+      "delta_definition": "MAPPO-v1-global-8w-smoke - IPPO-local-control-8w-smoke",
+      "per_seed_delta": {
+        "64201": 582.0,
+        "64202": 494.0,
+        "64203": 422.0,
+        "64204": 355.0,
+        "64205": 351.0,
+        "64206": 483.0,
+        "64207": 332.0,
+        "64208": 598.0
+      },
+      "summary": {
+        "count": 8,
+        "mean": 452.125,
+        "std": 97.37227210556402,
+        "median": 452.5,
+        "min": 332.0,
+        "max": 598.0,
+        "bootstrap_ci_95": [
+          385.996875,
+          521.25
+        ]
+      }
+    },
+    "mean_speed": {
+      "delta_definition": "MAPPO-v1-global-8w-smoke - IPPO-local-control-8w-smoke",
+      "per_seed_delta": {
+        "64201": -0.14234025044413023,
+        "64202": 0.02728338229246141,
+        "64203": 0.03954756445059182,
+        "64204": -0.11210996648498295,
+        "64205": 0.062090493719216155,
+        "64206": 0.03270338770360404,
+        "64207": 0.0396383132702276,
+        "64208": -0.14152814104903477
+      },
+      "summary": {
+        "count": 8,
+        "mean": -0.024339402067755866,
+        "std": 0.08435392989231255,
+        "median": 0.029993384998032724,
+        "min": -0.14234025044413023,
+        "max": 0.062090493719216155,
+        "bootstrap_ci_95": [
+          -0.0877174577501354,
+          0.026692132896922977
+        ]
+      }
+    },
+    "remaining": {
+      "delta_definition": "MAPPO-v1-global-8w-smoke - IPPO-local-control-8w-smoke",
+      "per_seed_delta": {
+        "64201": 7.0,
+        "64202": 11.0,
+        "64203": 11.0,
+        "64204": 11.0,
+        "64205": 7.0,
+        "64206": 10.0,
+        "64207": 7.0,
+        "64208": 11.0
+      },
+      "summary": {
+        "count": 8,
+        "mean": 9.375,
+        "std": 1.8666480653835098,
+        "median": 10.5,
+        "min": 7.0,
+        "max": 11.0,
+        "bootstrap_ci_95": [
+          8.0,
+          10.5
+        ]
+      }
+    },
+    "throughput_veh_per_h": {
+      "delta_definition": "MAPPO-v1-global-8w-smoke - IPPO-local-control-8w-smoke",
+      "per_seed_delta": {
+        "64201": -84.0,
+        "64202": -132.0,
+        "64203": -132.0,
+        "64204": -132.0,
+        "64205": -84.0,
+        "64206": -120.0,
+        "64207": -84.0,
+        "64208": -132.0
+      },
+      "summary": {
+        "count": 8,
+        "mean": -112.5,
+        "std": 22.399776784602118,
+        "median": -126.0,
+        "min": -132.0,
+        "max": -84.0,
+        "bootstrap_ci_95": [
+          -126.0,
+          -96.0
+        ]
+      }
+    },
+    "unfinished_trips": {
+      "delta_definition": "MAPPO-v1-global-8w-smoke - IPPO-local-control-8w-smoke",
+      "per_seed_delta": {
+        "64201": 7.0,
+        "64202": 11.0,
+        "64203": 11.0,
+        "64204": 11.0,
+        "64205": 7.0,
+        "64206": 13.0,
+        "64207": 7.0,
+        "64208": 11.0
+      },
+      "summary": {
+        "count": 8,
+        "mean": 9.75,
+        "std": 2.222048604328897,
+        "median": 11.0,
+        "min": 7.0,
+        "max": 13.0,
+        "bootstrap_ci_95": [
+          8.0,
+          11.25
+        ]
+      }
+    },
+    "unfinished_waiting_total_s": {
+      "delta_definition": "MAPPO-v1-global-8w-smoke - IPPO-local-control-8w-smoke",
+      "per_seed_delta": {
+        "64201": -3.8500000000040018,
+        "64202": 386.9499999999989,
+        "64203": 974.649999999996,
+        "64204": 1087.9999999999873,
+        "64205": -173.29999999997744,
+        "64206": 578.7000000000044,
+        "64207": -335.7000000000153,
+        "64208": 879.4499999999789
+      },
+      "summary": {
+        "count": 8,
+        "mean": 424.3624999999961,
+        "std": 511.59271749483014,
+        "median": 482.82500000000164,
+        "min": -335.7000000000153,
+        "max": 1087.9999999999873,
+        "bootstrap_ci_95": [
+          70.45437499999883,
+          774.6749999999981
+        ]
+      }
+    },
+    "waiting": {
+      "delta_definition": "MAPPO-v1-global-8w-smoke - IPPO-local-control-8w-smoke",
+      "per_seed_delta": {
+        "64201": -21.550000000000068,
+        "64202": -174.54999999999995,
+        "64203": -115.75000000000006,
+        "64204": -172.64999999999998,
+        "64205": -11.849999999999966,
+        "64206": -220.64999999999998,
+        "64207": -16.65000000000009,
+        "64208": -150.05
+      },
+      "summary": {
+        "count": 8,
+        "mean": -110.4625,
+        "std": 77.57379450400758,
+        "median": -132.90000000000003,
+        "min": -220.64999999999998,
+        "max": -11.849999999999966,
+        "bootstrap_ci_95": [
+          -163.27531249999998,
+          -56.27187500000009
+        ]
+      }
+    }
+  },
+  "evaluation_config": {
+    "seeds": [
+      64201,
+      64202,
+      64203,
+      64204,
+      64205,
+      64206,
+      64207,
+      64208
+    ],
+    "duration_s": 300,
+    "intersections": [
+      "demo_1",
+      "demo_2",
+      "demo_3",
+      "demo_4",
+      "demo_5",
+      "demo_6",
+      "demo_7",
+      "demo_8",
+      "demo_9",
+      "demo_10",
+      "demo_11",
+      "demo_12",
+      "demo_13",
+      "demo_14",
+      "demo_15",
+      "demo_16",
+      "demo_17",
+      "demo_18",
+      "demo_19",
+      "demo_20"
+    ],
+    "period": "off_peak",
+    "deterministic": true,
+    "action_interval_s": 15.0,
+    "parallel_workers": 8
+  },
+  "source_reports": {
+    "IPPO-local-control-8w-smoke": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/diagnostic_smoke_20tls_16ep_8w_seed94101/local/ippo_local_control_scratch_ep16.pt",
+    "MAPPO-v1-global-8w-smoke": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/diagnostic_smoke_20tls_16ep_8w_seed94101/global/mappo_v1_global_scratch_ep16.pt"
+  },
+  "paired_checkpoint_metadata": {
+    "shared_except_critic_scope": {
+      "model_version": "mappo_v1",
+      "episode": 16,
+      "policy_generation": 2,
+      "intersection_ids": [
+        "demo_1",
+        "demo_2",
+        "demo_3",
+        "demo_4",
+        "demo_5",
+        "demo_6",
+        "demo_7",
+        "demo_8",
+        "demo_9",
+        "demo_10",
+        "demo_11",
+        "demo_12",
+        "demo_13",
+        "demo_14",
+        "demo_15",
+        "demo_16",
+        "demo_17",
+        "demo_18",
+        "demo_19",
+        "demo_20"
+      ],
+      "obs_dim": 132,
+      "phase_feature_dim": 11,
+      "max_action_dim": 4,
+      "hidden_dim": 128,
+      "phase_feature_schema": "connection_pressure_service_age_eta_demand_v2",
+      "centralized_state_schema": "centralized_local_obs_pool_v1",
+      "local_observation_schema": "ippo_v8_local_obs_112_plus_identity_v1",
+      "action_interval_s": 15.0,
+      "max_green_factor": 2.0,
+      "effective_demand_enabled": true,
+      "actor_lr": 0.0003,
+      "critic_lr": 0.0001,
+      "gamma": 0.99,
+      "gae_lambda": 0.95,
+      "ppo_clip": 0.2,
+      "entropy_coef": 0.01,
+      "ppo_epochs": 4,
+      "minibatch_size": 128,
+      "max_grad_norm": 0.5,
+      "huber_delta": 10.0,
+      "reward_definition": "v5a:-0.60D+0.20F_safe-0.15B+0.05H;clip[-3,1]",
+      "actor_init_seed": 42,
+      "critic_init_seed": 43,
+      "training_seed_start": 94101,
+      "training_seed_end": 94116,
+      "training_periods": [
+        "off_peak"
+      ],
+      "transfer_source_sha256": null,
+      "training_workers": 8,
+      "episode_duration_s": 120.0
+    },
+    "critic_scopes": {
+      "IPPO-local-control-8w-smoke": "local",
+      "MAPPO-v1-global-8w-smoke": "global"
+    }
+  }
+}

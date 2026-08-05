@@ -1,0 +1,325 @@
+{
+  "label": "MAPPO-v1-smoke",
+  "checkpoint": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/smoke_4tls/mappo_v1_smoke.pt",
+  "checkpoint_metadata": {
+    "model_version": "mappo_v1",
+    "critic_scope": "global",
+    "episode": 4,
+    "policy_generation": 1,
+    "intersection_ids": [
+      "demo_1",
+      "demo_2",
+      "demo_3",
+      "demo_4"
+    ],
+    "obs_dim": 116,
+    "phase_feature_dim": 11,
+    "max_action_dim": 4,
+    "hidden_dim": 128,
+    "phase_feature_schema": "connection_pressure_service_age_eta_demand_v2",
+    "centralized_state_schema": "centralized_local_obs_pool_v1",
+    "local_observation_schema": "ippo_v8_local_obs_112_plus_identity_v1",
+    "action_interval_s": 15.0,
+    "max_green_factor": 2.0,
+    "effective_demand_enabled": true,
+    "actor_lr": 0.0003,
+    "critic_lr": 0.0001,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "ppo_clip": 0.2,
+    "entropy_coef": 0.01,
+    "ppo_epochs": 4,
+    "minibatch_size": 128,
+    "max_grad_norm": 0.5,
+    "huber_delta": 10.0,
+    "reward_definition": "v5a:-0.60D+0.20F_safe-0.15B+0.05H;clip[-3,1]",
+    "actor_init_seed": 42,
+    "critic_init_seed": 43,
+    "training_seed_start": 93001,
+    "training_seed_end": 93004,
+    "training_periods": [
+      "off_peak"
+    ],
+    "transfer_source_sha256": null
+  },
+  "config": {
+    "seeds": [
+      63101
+    ],
+    "duration_s": 120,
+    "intersections": [
+      "demo_1",
+      "demo_2",
+      "demo_3",
+      "demo_4"
+    ],
+    "period": "off_peak",
+    "deterministic": true,
+    "action_interval_s": 15.0,
+    "parallel_workers": 1
+  },
+  "summary": {
+    "episodes_requested": 1,
+    "episodes_complete": 1,
+    "episodes_failed": 0,
+    "departed": {
+      "available_runs": 1,
+      "missing_runs": 0,
+      "mean": 291.0,
+      "std": 0.0,
+      "median": 291.0,
+      "min": 291.0,
+      "max": 291.0
+    },
+    "arrived": {
+      "available_runs": 1,
+      "missing_runs": 0,
+      "mean": 7.0,
+      "std": 0.0,
+      "median": 7.0,
+      "min": 7.0,
+      "max": 7.0
+    },
+    "remaining": {
+      "available_runs": 1,
+      "missing_runs": 0,
+      "mean": 284.0,
+      "std": 0.0,
+      "median": 284.0,
+      "min": 284.0,
+      "max": 284.0
+    },
+    "waiting": {
+      "available_runs": 1,
+      "missing_runs": 0,
+      "mean": 93.05,
+      "std": 0.0,
+      "median": 93.05,
+      "min": 93.05,
+      "max": 93.05
+    },
+    "halting": {
+      "available_runs": 1,
+      "missing_runs": 0,
+      "mean": 2.0,
+      "std": 0.0,
+      "median": 2.0,
+      "min": 2.0,
+      "max": 2.0
+    },
+    "mean_speed": {
+      "available_runs": 1,
+      "missing_runs": 0,
+      "mean": 9.770681145075425,
+      "std": 0.0,
+      "median": 9.770681145075425,
+      "min": 9.770681145075425,
+      "max": 9.770681145075425
+    },
+    "hard_braking": {
+      "available_runs": 1,
+      "missing_runs": 0,
+      "mean": 1519.0,
+      "std": 0.0,
+      "median": 1519.0,
+      "min": 1519.0,
+      "max": 1519.0
+    },
+    "fuel_mg": {
+      "available_runs": 1,
+      "missing_runs": 0,
+      "mean": 27364.873588218823,
+      "std": 0.0,
+      "median": 27364.873588218823,
+      "min": 27364.873588218823,
+      "max": 27364.873588218823
+    },
+    "completed_trips": {
+      "available_runs": 1,
+      "missing_runs": 0,
+      "mean": 7.0,
+      "std": 0.0,
+      "median": 7.0,
+      "min": 7.0,
+      "max": 7.0
+    },
+    "unfinished_trips": {
+      "available_runs": 1,
+      "missing_runs": 0,
+      "mean": 284.0,
+      "std": 0.0,
+      "median": 284.0,
+      "min": 284.0,
+      "max": 284.0
+    },
+    "completion_rate": {
+      "available_runs": 1,
+      "missing_runs": 0,
+      "mean": 0.024054982817869417,
+      "std": 0.0,
+      "median": 0.024054982817869417,
+      "min": 0.024054982817869417,
+      "max": 0.024054982817869417
+    },
+    "completed_duration_mean_s": {
+      "available_runs": 1,
+      "missing_runs": 0,
+      "mean": 29.650000000000002,
+      "std": 0.0,
+      "median": 29.650000000000002,
+      "min": 29.650000000000002,
+      "max": 29.650000000000002
+    },
+    "completed_waiting_mean_s": {
+      "available_runs": 1,
+      "missing_runs": 0,
+      "mean": 5.357142857142857,
+      "std": 0.0,
+      "median": 5.357142857142857,
+      "min": 5.357142857142857,
+      "max": 5.357142857142857
+    },
+    "completed_time_loss_mean_s": {
+      "available_runs": 1,
+      "missing_runs": 0,
+      "mean": 11.755714285714287,
+      "std": 0.0,
+      "median": 11.755714285714287,
+      "min": 11.755714285714287,
+      "max": 11.755714285714287
+    },
+    "unfinished_waiting_total_s": {
+      "available_runs": 1,
+      "missing_runs": 0,
+      "mean": 2776.0499999999984,
+      "std": 0.0,
+      "median": 2776.0499999999984,
+      "min": 2776.0499999999984,
+      "max": 2776.0499999999984
+    },
+    "all_waiting_total_s": {
+      "available_runs": 1,
+      "missing_runs": 0,
+      "mean": 2813.5499999999984,
+      "std": 0.0,
+      "median": 2813.5499999999984,
+      "min": 2813.5499999999984,
+      "max": 2813.5499999999984
+    },
+    "all_time_loss_total_s": {
+      "available_runs": 1,
+      "missing_runs": 0,
+      "mean": 4244.200000000009,
+      "std": 0.0,
+      "median": 4244.200000000009,
+      "min": 4244.200000000009,
+      "max": 4244.200000000009
+    },
+    "official_metrics": {
+      "avg_travel_time_s": {
+        "available_runs": 1,
+        "missing_runs": 0,
+        "mean": 29.65,
+        "std": 0.0,
+        "median": 29.65,
+        "min": 29.65,
+        "max": 29.65
+      },
+      "avg_waiting_time_s": {
+        "available_runs": 1,
+        "missing_runs": 0,
+        "mean": 5.36,
+        "std": 0.0,
+        "median": 5.36,
+        "min": 5.36,
+        "max": 5.36
+      },
+      "avg_queue_length_veh": {
+        "available_runs": 1,
+        "missing_runs": 0,
+        "mean": 0.04,
+        "std": 0.0,
+        "median": 0.04,
+        "min": 0.04,
+        "max": 0.04
+      },
+      "throughput_veh_per_h": {
+        "available_runs": 1,
+        "missing_runs": 0,
+        "mean": 210.0,
+        "std": 0.0,
+        "median": 210.0,
+        "min": 210.0,
+        "max": 210.0
+      },
+      "avg_decision_latency_ms": {
+        "available_runs": 1,
+        "missing_runs": 0,
+        "mean": 1.48,
+        "std": 0.0,
+        "median": 1.48,
+        "min": 1.48,
+        "max": 1.48
+      },
+      "fuel_intensity_L_per_100km": {
+        "available_runs": 1,
+        "missing_runs": 0,
+        "mean": 15.43,
+        "std": 0.0,
+        "median": 15.43,
+        "min": 15.43,
+        "max": 15.43
+      }
+    }
+  },
+  "runs": [
+    {
+      "status": "complete",
+      "seed": 63101,
+      "session_id": "c6b2cbdb-d78f-4585-8af6-7798ac47d657",
+      "elapsed_s": 38.34940518399526,
+      "active": 284,
+      "departed": 291,
+      "arrived": 7,
+      "remaining": 284,
+      "halting": 2,
+      "waiting": 93.05,
+      "mean_speed": 9.770681145075425,
+      "fuel_mg": 27364.873588218823,
+      "hard_braking": 1519,
+      "trip_records": 291,
+      "completed_trips": 7,
+      "unfinished_trips": 284,
+      "completion_rate": 0.024054982817869417,
+      "completed_duration_mean_s": 29.650000000000002,
+      "completed_waiting_mean_s": 5.357142857142857,
+      "completed_time_loss_mean_s": 11.755714285714287,
+      "unfinished_waiting_total_s": 2776.0499999999984,
+      "unfinished_time_loss_total_s": 4161.910000000007,
+      "all_waiting_total_s": 2813.5499999999984,
+      "all_time_loss_total_s": 4244.200000000009,
+      "official_metrics": {
+        "avg_travel_time_s": 29.65,
+        "avg_waiting_time_s": 5.36,
+        "avg_queue_length_veh": 0.04,
+        "throughput_veh_per_h": 210.0,
+        "avg_decision_latency_ms": 1.48,
+        "fuel_intensity_L_per_100km": 15.43,
+        "departed": 291,
+        "arrived": 7,
+        "metric_sources": {
+          "avg_queue_length_veh": "incoming_lane_halting_count",
+          "throughput_veh_per_h": "finish_totals",
+          "avg_decision_latency_ms": "algorithm_perf_counter",
+          "fuel_intensity_L_per_100km": "fuel_powertrain_vehicle_totals_legacy_ml",
+          "avg_travel_time_s": "tripinfo_completed",
+          "avg_waiting_time_s": "tripinfo_completed"
+        },
+        "warnings": [
+          "检测到 SUMO 1.12：按 1.14 以前的 mL/s 单位修正燃油遥测。"
+        ]
+      },
+      "missing_official_metrics": []
+    }
+  ]
+}

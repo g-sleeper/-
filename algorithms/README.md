@@ -301,7 +301,7 @@ python3 -m algorithms.ippo.evaluate_paired \
 
 燃油强度只统计 gasoline、diesel 和 hybrid。纯电动车、自行车、电动自行车等不进入燃油分子或里程分母。数据缺失时返回 `N/A`，不会以 0 参与平均。
 
-300 s episode 结束时仍可能有车辆留在路网。除六项正式指标外，应同时检查 completion rate、未完成车辆 waiting/timeLoss、末端 active/halting 和残余队列，避免 completed-trip 截尾偏差。
+300 s episode 结束时仍可能有车辆留在路网。除六项正式指标外，应同时检查 completion rate、未完成车辆 waiting/timeLoss、末端 active/halting 和残余队列，避免 completed-trip 截尾偏差。长时域/未完成车辆统一口径见 `simulation/sumo/tripinfo.py`：`unfinished_trips` 为 TripInfo 残余车辆权威计数，`end_waiting_total_s`（= `all_waiting_total_s`，全部已出发车辆累计 waiting）为统一 end waiting 主口径，`end_waiting_mean_s` 为按已出发车辆平均，`residual_mismatch = unfinished_trips - remaining_vehicles` 用于交叉校验端末快照。
 
 ### 7.2 当前 IPPO ep160 结果
 

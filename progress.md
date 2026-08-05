@@ -1,0 +1,131 @@
+# MAPPO-v1 progress log
+
+## 2026-08-01
+
+- Fully read HANDOFF and referenced IPPO, Protocol 2.0, evaluation, training, and test files.
+- Verified remote Git branches, worktrees, test suite, checkpoints, metadata, topology, and seed history.
+- Reviewed official MAPPO paper/repository, PyTorch TorchRL MAPPO tutorial, and BenchMARL design.
+- Created clean isolated worktree `/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo` on `codex/mappo-v1` at `e5d6f7c`.
+- User approved the proposed shared-encoder, masked-pool, agent-conditioned centralized critic design.
+- Installed Superpowers 6.2.0 with user approval and loaded writing-plans, worktree, executing-plans, TDD, good-test, and verification instructions.
+- Verified the MAPPO directory is a linked worktree on `codex/mappo-v1`.
+- Re-ran the baseline inside the MAPPO worktree: 80 IPPO/evaluation tests passed in 1.89 s.
+- Wrote the detailed implementation plan at `docs/superpowers/plans/2026-08-01-mappo-v1.md`.
+- Started Phase 1. No MAPPO production source code, training, commit, or push performed yet.
+- Added Phase 1 state/model contract tests before production code.
+- Observed the required RED result: pytest collection failed only because `features.py` and `models.py` were absent.
+- Read the exact IPPO network definition and preserved Actor layer names, orthogonal gains, and `-1e8` mask behavior in the minimal GREEN implementation.
+- Verified the first GREEN cycle: 16 centralized-state/model tests passed.
+- Added configuration-freeze and paired Actor-initialization tests; observed RED because `config.py` and `MAPPOPolicy` did not yet exist.
+- Added the minimal frozen configuration, seed-overlap guard, local critic adapter, and RNG-isolated local/global policy construction.
+- Verified Task 1 GREEN with the existing IPPO regression: 92 tests passed in 1.80 s.
+- Marked Task 1 complete and started Task 2 by adding execution-alignment and hand-derived GAE tests before rollout implementation.
+- Observed Task 2 RED because `rollout.py` was absent, then implemented the minimal alignment state machine and terminal-aware GAE.
+- Verified Task 2 with the full current suite: 112 tests passed in 1.83 s.
+- Started Task 3 with complete-batch generation validation and actor/global isolation tests before learner implementation.
+- Observed Task 3 RED because `parallel_train.py` and `trainer.py` were absent.
+- Added pure complete-batch validation and a central PPO learner with separate Actor/Critic optimizers and frozen v8 hyperparameters.
+- Added the generation coordinator through a second RED/GREEN cycle; invalid batches do not call the learner and successful batches advance exactly once.
+- Verified Task 3: 14 focused tests and 126 full regression tests passed.
+- Started Task 4 with complete checkpoint round-trip and pre-load incompatibility tests before checkpoint implementation.
+- Observed Task 4 RED because `checkpoint.py` was absent.
+- Added atomic checkpoint save/load, complete metadata, model/optimizer/RNG restoration, policy SHA-256, and pre-load compatibility validation.
+- Verified Task 4 focused tests: 6 passed; verified the complete suite: 132 passed.
+- Mapped IPPO Protocol entry points and found that execution diagnostics confirm applied phases separately from transition completion. MAPPO will enforce the stronger applied-phase commit gate required by the handoff while retaining the same reward window.
+- Started Task 5 with feature/ETA/action-mask and Actor/local-Critic golden parity tests before adding the compatibility adapter.
+- Observed parity RED because the explicit v8 feature adapter was absent; added the minimal adapter over the verified pure IPPO `StateBuilder` class.
+- Added the complete Protocol 2.0 controller, module entry points, v5a reward accumulator, synchronized SUMO collector/central learner, per-worker/per-agent GAE batch builder, and paired evaluation aggregator through repeated RED/GREEN cycles.
+- Verified requested/applied phase isolation, true terminal versus time-limit truncation, same-generation/same-policy complete-batch enforcement, tail-pending discard without losing completed transitions, and full checkpoint restore.
+- Applied review fixes for early natural terminal classification, reward-definition validation before checkpoint state mutation, raw advantage diagnostics, tail pending transitions, paired training/evaluation seed isolation, and periodic atomic checkpoints.
+- Final static verification before smoke: 159 IPPO/evaluation/MAPPO tests passed in 1.98 s; compileall and training CLI preflight passed.
+- First four-intersection smoke failed safely before SUMO sampling because the isolated worktree did not contain Git-ignored generated manifests/network/signals. No learner update or checkpoint was produced.
+- Copied those ignored runtime assets byte-for-byte from the verified IPPO worktree; SHA-256 checks for both manifests, the signal network, and tlLogic file matched. No SUMO content was modified.
+- Re-ran the exact smoke: four workers/seeds 93001–93004, four episodes, 120 s, off-peak, global critic, random initialization. Collected 128 transitions, dropped no tail pending actions, performed exactly one central update, and advanced policy generation 0→1.
+- Smoke diagnostics: actor loss -0.009821, critic loss 0.017795, entropy 0.967799, approximate KL 0.000279, clip fraction 0, actor/critic grad norms 0.036620/0.251691, return mean/std -0.461251/0.099280, value mean/std -0.424528/0.133088, explained variance -1.687105.
+- Verified final and periodic checkpoints restore exact model, both optimizer states, metadata and RNG; metadata records episode 4, generation 1, obs_dim 116, demo_1–demo_4, seeds 93001–93004. Actor parameters differ from the seeded random initialization. Both checkpoint files are byte-identical with SHA-256 `ad65c4bd6f5d1241c9c02e7a993df880e521c6ce3d9660d07697d0027bbde5b4`.
+- Added `algorithms/mappo/说明文档.md` covering the algorithm, frozen IPPO contract, centralized schema, rollout/update/checkpoint invariants, evaluation protocol and staged commands.
+- No 20-intersection paired training, long training, Git commit, push, or GitHub upload was performed.
+- After the user reviewed the smoke report and explicitly approved the next gate, ran one 20-TLS paired short-training experiment only: local/global Critic, random initialization, identical Actor seed 42, Critic seed 43, rollout seeds 93101–93116, off-peak, 300 s, 4 workers, 16 episodes, checkpoint every 4 episodes.
+- Re-ran 159 tests before training and verified the exact 20-TLS initial Actor state was bitwise identical for local/global policies. Reserved evaluation seeds 63101–63108 remain disjoint.
+- Local-Critic control completed four batches in 1018.2 s. Every batch contained 1600 transitions, generation advanced 0→4, and `dropped_pending` remained zero. Explained variance by batch: 0.662203, 0.817517, 0.891900, 0.941152.
+- Global MAPPO-v1 completed four batches in 1023.3 s under the same training configuration. Every batch contained 1600 transitions, generation advanced 0→4, and `dropped_pending` remained zero. Explained variance by batch: 0.716094, 0.909446, 0.955234, 0.979336.
+- Mean training-batch explained variance was 0.828193 local versus 0.890027 global; global was higher in all four paired update batches. Mean training-run arrived summary was 62.725 local versus 62.850 global, too small and not an official held-out evaluation result.
+- Reloaded both final checkpoints with exact schema/reward/config validation. Each records episode 16, generation 4, seeds 93101–93116, four periodic checkpoints, changed Actor parameters, and non-empty Actor/Critic optimizer states.
+- Final checkpoint file SHA-256: local `3a52cc0021ae205953a66857fb52b82a2fa026e1d974d86123c6d720de53cf79`; global `80c0d9de87ecdd2da50227e91da44371f6885f6990cf106dd3aa85b746c7e39d`.
+- Did not extend to 32/200 episodes, launch held-out evaluation, commit, push, or upload. The next gate is a deterministic official six-metric evaluation on disjoint seeds, which needs a MAPPO checkpoint evaluation runner wired to the existing evaluation collector.
+- Added a deterministic checkpoint evaluator around the unchanged official six-metric collector. `model` mode now skips centralized-state construction, Critic evaluation, reward accumulation and rollout creation, so deployed inference is strictly local Actor execution.
+- Added public checkpoint metadata inspection, semantic validation, held-out seed enforcement, failed/missing-as-N/A summaries, isolated one-seed-per-process evaluation, paired training-metadata validation and paired bootstrap aggregation.
+- Independent reviews found and prompted fixes for pairing unequal training metadata, failed-seed summary omission, malformed checkpoint seed ranges, and missing worker/duration checkpoint provenance. New checkpoints record and resume-check training worker count and episode duration; existing ep16 checkpoints load these legacy fields as N/A.
+- Re-verified 27 focused tests, then 299 full tests plus 703 subtests and compileall. The four-TLS deterministic evaluation smoke completed with all six official metrics and 1.48 ms mean decision latency.
+- Evaluated both 20-TLS ep16 checkpoints sequentially on held-out seeds 63101–63108, with eight seeds parallel inside each method. All 16 sessions completed and all six official metrics were present; no residual SUMO/Python process remained.
+- Official means local versus global MAPPO: travel 101.6963 vs 100.1088 s; waiting 9.1875 vs 11.5113 s; queue 0.0988 vs 0.1013 veh; throughput 912 vs 837 veh/h; latency 8.2426 vs 8.2420 ms; fuel intensity 13.9350 vs 13.9588 L/100 km.
+- Paired diagnostics show the lower MAPPO completed-trip travel mean is selection-affected: MAPPO completed 6.25 fewer vehicles, reduced completion rate by 0.7467 percentage points, added 353.93 s total waiting and 409.22 s total time loss per episode on average.
+- Phase 9 is complete. No extra training, Git commit, push or upload was performed; the next gate is user approval for an equal-budget medium paired continuation, not full training.
+- The user approved only the medium continuation. Resumed both scratch-origin ep16 checkpoints concurrently on disjoint CPU sets, adding seeds 93117–93132 with 4 workers, 300 s and off-peak demand to reach episode 32 / generation 8.
+- All eight continuation batches contained 1600 transitions, advanced exactly once and reported zero dropped pending transitions. Four periodic checkpoints per method were saved at episodes 20/24/28/32.
+- Continuation mean Critic explained variance was 0.971300 local versus 0.985713 global; global remained higher in all four batches, while the gap narrowed from +0.025241 to +0.002563.
+- Deep checkpoint validation confirmed seeds 93101–93132, workers 4, duration 300 s, full optimizer state, final/periodic byte identity and no residual processes. Final file SHA-256 is local `73d693a721f615f127f096e2532f39469e9e593d71a301fb3cae34aa4cb26697`, global `7376201fa85916dd15e02984c21c891852662afa2bab5c303373481ace41ae6a`.
+- Re-evaluated ep32 checkpoints sequentially on seeds 63101–63108 with eight parallel workers per method. All 16 sessions and all six official metrics completed with no N/A values.
+- ep32 official means local/global: travel 98.6575/98.0975 s, waiting 10.6188/11.9500 s, queue 0.1013/0.1013 veh, throughput 840.0/817.5 veh/h, latency 8.1689/8.1325 ms, fuel 13.9963/13.9488 L/100 km.
+- MAPPO-minus-local ep32 paired deltas: travel -0.5600 s, waiting +1.3313 s, queue 0, throughput -22.5 veh/h, latency -0.0364 ms and fuel -0.0475 L/100 km. Throughput/waiting remain worse; fuel is slightly better.
+- ep16→ep32 throughput changed by -72 local and -19.5 MAPPO veh/h; waiting changed by +1.4313 local and +0.4388 MAPPO s. The gap narrowed mainly because local degraded more, not because MAPPO improved absolute throughput/waiting.
+- A SUMO junction collision was logged at 297.7 s for one global evaluation seed. It was reported only; no network, route, tlLogic, demand or upstream control asset was modified.
+- No ep64/full training, Git commit, push or upload was performed. Proposed next gate: intermediate checkpoint curve and reward/entropy/action diagnosis.
+- Confirmed the server was idle before the diagnostic run: 32 CPUs, load average 0.63, about 106 GiB available memory and no SUMO/MAPPO process. Reserved CPU 0-15 for local and 16-31 for global.
+- Added trainer diagnostics through RED/GREEN tests: pre/post EV, per-agent EV summaries, rollout-value replay error, unique joint/effective Critic input counts, joint-state reuse, action fractions, valid-action count and a clearly named short-window unselected-valid-action proxy. The legacy `explained_variance` key remains post-EV for compatibility.
+- Review tightened joint-state identity to include `agent_mask` and renamed the over-strong starvation label. Focused verification reached 20 passing tests after the second RED/GREEN cycle.
+- Ran a fresh 20-TLS scratch diagnostic on seeds 94101-94116: 8 local workers on CPU 0-15 and 8 global workers on CPU 16-31, 120 s, 16 episodes and two generations per method. This did not resume or overwrite ep32.
+- All four batches contained 1280 aligned transitions, generation advanced 0→2 for each method, no worker failed and `dropped_pending=0`. Wall time was 134.8 s local and 149.1 s global while concurrent.
+- Every batch had 64 unique joint states, 1280 owner-conditioned Critic inputs and reuse factor 20. Rollout value replay error stayed below 2.6e-7.
+- Batch-2 pre/next-rollout EV was 0.794532 local and 0.800700 global, so post-EV generalizes across one generation in this short smoke. Pooled post-EV was 0.927436/0.934874, but mean per-agent post-EV remained -2.582230/-0.450200; pooled EV therefore hides weak within-agent prediction.
+- Final/periodic checkpoints are byte-identical and record episode 16, generation 2, 8 workers, 120 s and seeds 94101-94116. No residual process or junction collision was found; known TLS891/emergency-braking warnings were only reported.
+- Re-ran the fresh 8+8 smoke checkpoints on the full 20-TLS network with held-out seeds 64201-64208, 300 s, off-peak, deterministic Actor execution and eight workers. Local and Global ran sequentially to isolate latency.
+- All 16 evaluation sessions completed with zero failed sessions and zero missing official metrics. Local/Global throughput was 934.5/822.0 veh/h and completion rate 9.308%/8.184%; Global waiting, queue and fuel intensity were also worse.
+- Global's completed-trip travel time was 3.3625 s lower, but it completed 9.375 fewer vehicles per seed and increased all-trip waiting/time loss by 607.6/887.7 s. The apparent travel-time improvement is selection-affected.
+- The fresh smoke passes the 20-TLS execution-chain gate but does not pass the traffic-performance gate after two updates. No further training, Git commit, push or upload was performed. Phase 11 remains open for ep20/24/28 checkpoint-curve evaluation.
+- Completed the planned ep20/24/28 checkpoint curve with deterministic 20-TLS evaluations on seeds 63101-63108. Checkpoints ran sequentially; each checkpoint used eight isolated seed workers. All 48 new sessions completed, zero failed and no official metric was missing.
+- Combined the new results with existing ep16/ep32 reports, producing a five-node, 80-session curve. Global throughput was below Local at every node: deltas -75.0, -19.5, -34.5, -36.0 and -22.5 veh/h at ep16/20/24/28/32. Global completion rate was also lower at every node.
+- Global absolute throughput peaked at ep20 (853.5 veh/h) then fell to 817.5 at ep28/32. No hidden intermediate checkpoint simultaneously improves throughput, completion and congestion.
+- Global Critic post-update EV exceeded Local at every checkpoint, while Global Actor entropy fell faster and paired Actor relative L2 distance grew monotonically from 2.50% at ep16 to 4.79% at ep32. Centralized advantages are changing the Actor, but not in a traffic-improving direction.
+- Known TLS891/emergency-braking warnings recurred. The same late junction-collision signature appeared in Global ep20/24, both Local and Global ep28, and previously Global ep32; it is not specific to the centralized Critic. No SUMO asset was modified.
+- Wrote `CHECKPOINT_CURVE_EP16_32_REPORT.md`. No ep64/full training, model change, commit, push or upload was performed. The next gate is action/advantage/reward-alignment instrumentation with tests.
+
+## 2026-08-02
+
+- Added action-service and v5a reward-accounting diagnostics through test-first focused cycles. Candidate indices remain tied to actual phase semantics, and unavailable/missing rates remain N/A rather than zero.
+- Added a frozen-Actor same-rollout Local/Global Critic probe. It recomputes current/next values and per-worker/per-agent GAE, verifies Actor log-prob replay, and compares normalized score-function gradient direction without updating either policy.
+- Wired diagnostics into worker rollouts, training logs and deterministic checkpoint evaluation without changing Actor, Critic, reward, rollout, GAE, PPO or checkpoint update behavior.
+- Ran a 4-TLS diagnostic smoke and two 20-TLS episode-32 deterministic action evaluations on seeds 63101-63108. All 16 full-network evaluations completed with no missing official metric.
+- Local/Global episode-32 throughput was 840.0/817.5 veh/h and official waiting was 10.6188/11.9500 s. All 52 candidate phases were selected in every evaluation set; never-selected count was zero and maximum service gap was 90/75 s.
+- Ran symmetric frozen-Actor probes using both Global-Actor and Local-Actor rollouts, each with 8 workers and 3,200 transitions. Advantage sign disagreement was 24.97%/25.19%, but aggregate Actor-gradient cosine was 0.999302/0.999491.
+- Reward accounting found no clipping, `B=0` throughout off-peak, negligible `H`, and dominance by `D` versus `F_safe`. Reward mean correlated positively with arrivals and negatively with waiting in both rollout sets; missing/degenerate correlations remained N/A.
+- gstack review found no functional issue in the diagnostic path. Removed one unused import and added an empty-diagnostic N/A regression test.
+- Final verification: 19 focused tests passed; full suite 309 passed plus 703 subtests; compileall passed. No residual MAPPO/SUMO process remained.
+- The server is currently busy with two unrelated RF-DETR jobs using both GPUs and high CPU load, so no 8+8 training was started. No ep64/full training, SUMO modification, Git commit, push or upload was performed.
+- Wrote `PHASE11_CRITIC_SIGNAL_REPORT.md`. Phase 11 is complete; the next proposed gate is read-only per-agent gradient decomposition before considering a one-factor MAPPO-v2 ablation.
+- Started Phase 12 with a RED test requiring three normalization modes, per-intersection contribution reconstruction and frozen-Actor preservation. The expected RED was a missing `normalization_ablations` field.
+- Implemented direct and per-intersection Actor-gradient decomposition with `torch.autograd.grad`; no `.grad` accumulation, optimizer call or model update occurs. Added global, per-agent and no-normalization counterfactuals on the same rollout.
+- Phase 12 focused tests passed, then the full suite passed with 309 tests plus 703 subtests and compileall.
+- Because two unrelated RF-DETR jobs occupied about 18 CPU cores and both GPUs, ran only one low-priority 8-worker Global-Actor group pinned to CPU 20-31. Did not start an 8+8 pair or any training.
+- The full 20-TLS probe completed all eight seeds 63101-63108 and 3,200 transitions with no worker failure. It exactly reproduced the Phase 11 current-gradient cosine of 0.999302 and maximum log-prob replay error of 2.38e-7.
+- Per-agent normalization reduced `demo_11` contribution concentration from about 45-46% to 13-14%, but Local/Global aggregate cosine remained 0.998108 and coherence fell from 0.7328/0.7103 to 0.6051/0.5644.
+- gstack checklist review found two informational metadata issues: the gradient definition did not state the entropy/PPO-clip boundary and per-agent rows lacked intersection IDs. Both were fixed through a second RED/GREEN cycle.
+- Final post-review verification remained 309 tests plus 703 subtests; compileall passed; no residual MAPPO/SUMO process remained. The accidentally misplaced test sync was moved intact to `/tmp/mappo_phase12_test_diagnostics_misplaced.py`, and the worktree-root copy is absent.
+- Wrote `PHASE12_AGENT_GRADIENT_REPORT.md`. The evidence does not justify per-agent-normalization MAPPO-v2 training; no checkpoint, SUMO asset, Git commit, push or upload was changed.
+- Started Phase 13 with a RED contract for selected-action phase mapping, exact action-group reconstruction and non-zero within-action covariance. The expected failure was a missing `action_score_covariance` field.
+- Implemented a frozen-Actor decomposition for every observed `(intersection, selected candidate)` group using `torch.autograd.grad` only. The action-weighted loss gradient is split exactly into an action-conditional mean term and a within-action covariance term under the trainer's current global advantage normalization.
+- Added phase semantics, N/A preservation, per-action/per-intersection norms and cosines, candidate-ranking correlation, best-candidate agreement and pairwise contrast-sign disagreement. No Actor, Critic, rollout, reward, PPO or checkpoint behavior changed.
+- Final focused diagnostics passed 6 tests; full regression passed 309 tests plus 703 subtests; compileall passed. Action-group and mean-plus-covariance reconstruction errors are required below `1e-6`.
+- Ran one low-priority 8-worker Global-Actor full-network probe because two unrelated RF-DETR jobs still occupied both GPUs and about 18 CPU cores. All 8 seeds 63101-63108 completed and produced 3,200 aligned transitions across all 52 candidates.
+- Aggregate weighted Local/Global gradient cosine remained 0.999302. The action-mean and within-action covariance components were more distinct at 0.991348 and 0.993145 respectively, but their differences partially cancelled when recombined.
+- Local/Global best conditional-mean candidates differed at 7 of 19 multi-action intersections, and 13 of 50 candidate-pair contrasts reversed sign. Per-intersection complete gradients were opposite at demo_5/demo_6; covariance gradients were opposite at demo_2/demo_3/demo_10.
+- demo_11 still contributed 46.05%/45.22% of summed Local/Global per-agent weighted-gradient norms, suppressing lower-magnitude disagreement in the shared aggregate. This supports a shared-Actor aggregation bottleneck, not missing centralized signal.
+- Wrote `PHASE13_ACTION_SCORE_COVARIANCE_REPORT.md`. No training, checkpoint write, SUMO change, Git commit, push or upload was performed.
+
+## 2026-08-05 归档定稿（A+）
+
+- 按用户指令 A+：立即归档封存 MAPPO-v1 成果，**不解除 hard stop，不运行 Phase 14，不等待 GPU**。
+- 生成 `algorithms/mappo/ARCHIVE_MANIFEST.md`（125 个 checkpoint 的 model_version/critic_scope/episode/generation/seeds/size/SHA-256 + 源码与 SUMO 产物哈希 + 复现命令）。
+- findings.md 写入冻结结论层级（已证实/未证实/不应声称）与 Phase 14 Deferred gate 恢复条件。
+- 归档提交: `<archive_commit>`（提交后回填）
+- 未 push，符合约定。

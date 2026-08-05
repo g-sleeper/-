@@ -1,0 +1,973 @@
+{
+  "schema": "mappo_v2_factorial_hard_stop_v1",
+  "gate": {
+    "decision": "freeze-to-ippo-v8-ep160",
+    "full_training_authorized": false
+  },
+  "gate_reasons": [
+    "fewer than two lineages have both higher throughput and lower completed-trip waiting for R-G versus R-L",
+    "R-G throughput is not higher in at least two lineages",
+    "throughput hierarchical CI lower bound is not above zero",
+    "R-G completed-trip waiting is not lower in at least two lineages",
+    "waiting hierarchical CI upper bound is not below zero",
+    "completion rate is lower in too many lineages",
+    "completion-rate hierarchical CI lower bound is below zero",
+    "all-traffic waiting worsens in too many lineages",
+    "all-traffic waiting hierarchical CI upper bound is above zero",
+    "all-traffic timeLoss worsens in too many lineages",
+    "all-traffic timeLoss hierarchical CI upper bound is above zero"
+  ],
+  "bootstrap": {
+    "method": "hierarchical paired: lineages then evaluation seeds",
+    "seed": 20260803,
+    "samples": 10000
+  },
+  "comparisons": {
+    "residual_global_minus_local": {
+      "throughput_veh_per_h": {
+        "per_lineage_mean": {
+          "A": -3.0,
+          "B": -16.5,
+          "C": -21.0
+        },
+        "per_seed_deltas": {
+          "A": [
+            -12.0,
+            0.0,
+            -12.0,
+            12.0,
+            -12.0,
+            0.0,
+            -12.0,
+            12.0
+          ],
+          "B": [
+            0.0,
+            -24.0,
+            -24.0,
+            -24.0,
+            -12.0,
+            -12.0,
+            -12.0,
+            -24.0
+          ],
+          "C": [
+            -24.0,
+            -24.0,
+            -24.0,
+            0.0,
+            -24.0,
+            -24.0,
+            -24.0,
+            -24.0
+          ]
+        },
+        "hierarchical_bootstrap": {
+          "mean": -13.5,
+          "lower": -21.5,
+          "upper": -3.5
+        }
+      },
+      "completed_waiting_mean_s": {
+        "per_lineage_mean": {
+          "A": -2.848439811574763,
+          "B": 0.6902785113458532,
+          "C": 0.5489186507936508
+        },
+        "per_seed_deltas": {
+          "A": [
+            -2.6875978090766814,
+            -2.820422535211268,
+            -3.786710261569418,
+            -2.9006438631790754,
+            -3.648018108651911,
+            -3.6140845070422536,
+            -1.1006418219461693,
+            -2.2293995859213265
+          ],
+          "B": [
+            0.07361111111111285,
+            0.5125198412698388,
+            -0.5351388888888877,
+            1.4900396825396829,
+            1.5209800469483579,
+            1.1712050078247263,
+            0.5650430359937388,
+            0.7239682539682555
+          ],
+          "C": [
+            0.4738492063492057,
+            0.44285714285714484,
+            0.47154761904761777,
+            1.2128571428571426,
+            0.4473015873015882,
+            0.47186507936507915,
+            0.44365079365079296,
+            0.42742063492063487
+          ]
+        },
+        "hierarchical_bootstrap": {
+          "mean": -0.5364142164784197,
+          "lower": -2.7545243640789994,
+          "upper": 0.7798513016757952
+        }
+      },
+      "completion_rate": {
+        "per_lineage_mean": {
+          "A": -0.00029868578255675196,
+          "B": -0.0016427718040621358,
+          "C": -0.0020908004778972637
+        },
+        "per_seed_deltas": {
+          "A": [
+            -0.0011947431302270078,
+            0.0,
+            -0.0011947431302270078,
+            0.0011947431302270078,
+            -0.0011947431302270078,
+            0.0,
+            -0.001194743130226994,
+            0.001194743130226994
+          ],
+          "B": [
+            0.0,
+            -0.0023894862604540157,
+            -0.0023894862604540157,
+            -0.0023894862604540157,
+            -0.0011947431302270078,
+            -0.0011947431302270078,
+            -0.0011947431302270078,
+            -0.0023894862604540157
+          ],
+          "C": [
+            -0.0023894862604540157,
+            -0.0023894862604540157,
+            -0.0023894862604540157,
+            0.0,
+            -0.0023894862604540157,
+            -0.0023894862604540157,
+            -0.0023894862604540157,
+            -0.0023894862604540157
+          ]
+        },
+        "hierarchical_bootstrap": {
+          "mean": -0.0013440860215053838,
+          "lower": -0.0021405814416567224,
+          "upper": -0.00034846674631621176
+        }
+      },
+      "all_waiting_total_s": {
+        "per_lineage_mean": {
+          "A": 344.26875000000086,
+          "B": 259.95625000000473,
+          "C": 146.88125000000127
+        },
+        "per_seed_deltas": {
+          "A": [
+            369.05000000001746,
+            457.89999999999964,
+            279.30000000000655,
+            214.44999999999527,
+            605.9500000000007,
+            341.69999999999345,
+            392.6999999999989,
+            93.0999999999949
+          ],
+          "B": [
+            144.700000000008,
+            178.60000000001673,
+            546.6500000000106,
+            253.55000000000473,
+            275.30000000000655,
+            121.14999999999964,
+            274.0,
+            285.69999999999163
+          ],
+          "C": [
+            103.05000000002292,
+            127.44999999999709,
+            64.94999999999527,
+            32.24999999999818,
+            160.65000000001237,
+            240.74999999999636,
+            297.399999999996,
+            148.549999999992
+          ]
+        },
+        "hierarchical_bootstrap": {
+          "mean": 250.36875000000228,
+          "lower": 147.40239583333218,
+          "upper": 354.6628125000031
+        }
+      },
+      "all_time_loss_total_s": {
+        "per_lineage_mean": {
+          "A": 475.65125000000626,
+          "B": 206.32500000000073,
+          "C": 63.64499999999862
+        },
+        "per_seed_deltas": {
+          "A": [
+            545.8700000000208,
+            633.5299999999806,
+            458.8200000000288,
+            404.67999999999665,
+            669.2200000000375,
+            551.8700000000099,
+            440.9399999999987,
+            100.27999999997701
+          ],
+          "B": [
+            63.14000000002852,
+            120.68999999998778,
+            466.83000000004176,
+            233.19000000000233,
+            243.5699999999597,
+            40.02999999998792,
+            196.74000000000524,
+            286.4099999999926
+          ],
+          "C": [
+            20.430000000007567,
+            53.59000000004744,
+            -11.24000000003798,
+            -26.54000000000451,
+            90.62999999997919,
+            196.62000000003536,
+            219.94999999993888,
+            -34.27999999997701
+          ]
+        },
+        "hierarchical_bootstrap": {
+          "mean": 248.54041666666853,
+          "lower": 65.48529166667745,
+          "upper": 460.12618750000684
+        }
+      }
+    },
+    "shared_global_minus_local": {
+      "throughput_veh_per_h": {
+        "per_lineage_mean": {
+          "A": -9.0,
+          "B": -12.0,
+          "C": 0.0
+        },
+        "per_seed_deltas": {
+          "A": [
+            -12.0,
+            -12.0,
+            -12.0,
+            0.0,
+            -12.0,
+            -12.0,
+            0.0,
+            -12.0
+          ],
+          "B": [
+            -12.0,
+            -12.0,
+            -12.0,
+            -12.0,
+            -12.0,
+            -12.0,
+            -12.0,
+            -12.0
+          ],
+          "C": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "hierarchical_bootstrap": {
+          "mean": -7.0,
+          "lower": -12.0,
+          "upper": 0.0
+        }
+      },
+      "completed_waiting_mean_s": {
+        "per_lineage_mean": {
+          "A": 1.95996765010352,
+          "B": 0.12411749482401602,
+          "C": 1.1833035714285718
+        },
+        "per_seed_deltas": {
+          "A": [
+            2.6822256728778466,
+            1.707774327122154,
+            2.184409937888198,
+            0.7217391304347824,
+            2.506097308488613,
+            2.654254658385094,
+            0.7130434782608699,
+            2.510196687370602
+          ],
+          "B": [
+            0.1299689440993781,
+            0.0835507246376821,
+            0.12649068322981272,
+            0.13835403726707973,
+            0.12528985507246304,
+            0.1292132505175978,
+            0.1322774327122147,
+            0.12779503105589995
+          ],
+          "C": [
+            1.3057142857142878,
+            0.29499999999999993,
+            1.3128571428571423,
+            1.3149999999999995,
+            1.3100000000000005,
+            1.3085714285714296,
+            1.314285714285715,
+            1.3049999999999997
+          ]
+        },
+        "hierarchical_bootstrap": {
+          "mean": 1.0891295721187026,
+          "lower": 0.12515052406832236,
+          "upper": 1.9392685472739821
+        }
+      },
+      "completion_rate": {
+        "per_lineage_mean": {
+          "A": -0.0008960573476702455,
+          "B": -0.001194743130226994,
+          "C": 0.0
+        },
+        "per_seed_deltas": {
+          "A": [
+            -0.001194743130226994,
+            -0.001194743130226994,
+            -0.001194743130226994,
+            0.0,
+            -0.001194743130226994,
+            -0.001194743130226994,
+            0.0,
+            -0.001194743130226994
+          ],
+          "B": [
+            -0.001194743130226994,
+            -0.001194743130226994,
+            -0.001194743130226994,
+            -0.001194743130226994,
+            -0.001194743130226994,
+            -0.001194743130226994,
+            -0.001194743130226994,
+            -0.001194743130226994
+          ],
+          "C": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "hierarchical_bootstrap": {
+          "mean": -0.0006969334926324131,
+          "lower": -0.001194743130226994,
+          "upper": 0.0
+        }
+      },
+      "all_waiting_total_s": {
+        "per_lineage_mean": {
+          "A": -21.343750000005002,
+          "B": 271.8187500000031,
+          "C": 125.67499999999973
+        },
+        "per_seed_deltas": {
+          "A": [
+            -67.74999999999272,
+            -142.00000000000546,
+            -69.05000000001382,
+            187.2499999999891,
+            -75.75000000001091,
+            -66.90000000000327,
+            127.10000000000946,
+            -63.65000000001237
+          ],
+          "B": [
+            299.20000000002256,
+            407.99999999999636,
+            146.049999999992,
+            259.0999999999858,
+            325.3999999999978,
+            268.400000000016,
+            239.50000000001455,
+            228.89999999999964
+          ],
+          "C": [
+            -3.999999999990905,
+            276.79999999998654,
+            193.3999999999778,
+            113.64999999997963,
+            236.7500000000182,
+            20.800000000010186,
+            135.40000000000873,
+            32.60000000000764
+          ]
+        },
+        "hierarchical_bootstrap": {
+          "mean": 125.3833333333326,
+          "lower": -15.209531250001868,
+          "upper": 266.90234375000216
+        }
+      },
+      "all_time_loss_total_s": {
+        "per_lineage_mean": {
+          "A": -87.26374999999416,
+          "B": 186.08500000000822,
+          "C": 100.67000000000917
+        },
+        "per_seed_deltas": {
+          "A": [
+            -89.01000000001659,
+            -211.54999999998108,
+            -264.36999999996624,
+            141.46000000001368,
+            -103.7299999999741,
+            -115.69999999998254,
+            71.20999999996275,
+            -126.42000000000917
+          ],
+          "B": [
+            185.20000000004075,
+            178.7799999999952,
+            100.91000000003623,
+            197.22999999998865,
+            244.79000000001906,
+            177.95000000001164,
+            193.8099999999613,
+            210.01000000001295
+          ],
+          "C": [
+            -22.4900000000016,
+            122.70000000001164,
+            158.79000000001543,
+            118.96999999999389,
+            236.44000000004235,
+            25.26000000001659,
+            137.099999999984,
+            28.59000000001106
+          ]
+        },
+        "hierarchical_bootstrap": {
+          "mean": 66.49708333334108,
+          "lower": -76.1816979166535,
+          "upper": 183.80994791667294
+        }
+      }
+    },
+    "factorial_interaction": {
+      "throughput_veh_per_h": {
+        "per_lineage_mean": {
+          "A": 6.0,
+          "B": -4.5,
+          "C": -21.0
+        },
+        "per_seed_deltas": {
+          "A": [
+            0.0,
+            12.0,
+            0.0,
+            12.0,
+            0.0,
+            12.0,
+            -12.0,
+            24.0
+          ],
+          "B": [
+            12.0,
+            -12.0,
+            -12.0,
+            -12.0,
+            0.0,
+            0.0,
+            0.0,
+            -12.0
+          ],
+          "C": [
+            -24.0,
+            -24.0,
+            -24.0,
+            0.0,
+            -24.0,
+            -24.0,
+            -24.0,
+            -24.0
+          ]
+        },
+        "hierarchical_bootstrap": {
+          "mean": -6.5,
+          "lower": -20.0,
+          "upper": 6.0
+        }
+      },
+      "completed_waiting_mean_s": {
+        "per_lineage_mean": {
+          "A": -4.808407461678282,
+          "B": 0.5661610165218371,
+          "C": -0.634384920634921
+        },
+        "per_seed_deltas": {
+          "A": [
+            -5.369823481954528,
+            -4.528196862333422,
+            -5.971120199457616,
+            -3.622382993613858,
+            -6.154115417140524,
+            -6.2683391654273475,
+            -1.8136853002070392,
+            -4.739596273291928
+          ],
+          "B": [
+            -0.056357832988265244,
+            0.42896911663215676,
+            -0.6616295721187004,
+            1.3516856452726032,
+            1.3956901918758948,
+            1.0419917573071285,
+            0.43276560328152414,
+            0.5961732229123555
+          ],
+          "C": [
+            -0.8318650793650821,
+            0.1478571428571449,
+            -0.8413095238095245,
+            -0.10214285714285687,
+            -0.8626984126984123,
+            -0.8367063492063505,
+            -0.870634920634922,
+            -0.8775793650793648
+          ]
+        },
+        "hierarchical_bootstrap": {
+          "mean": -1.6255437885971222,
+          "lower": -4.664188303077321,
+          "upper": 0.5165377080948865
+        }
+      },
+      "completion_rate": {
+        "per_lineage_mean": {
+          "A": 0.0005973715651134935,
+          "B": -0.0004480286738351418,
+          "C": -0.0020908004778972637
+        },
+        "per_seed_deltas": {
+          "A": [
+            -1.3877787807814457e-17,
+            0.001194743130226994,
+            -1.3877787807814457e-17,
+            0.0011947431302270078,
+            -1.3877787807814457e-17,
+            0.001194743130226994,
+            -0.001194743130226994,
+            0.002389486260453988
+          ],
+          "B": [
+            0.001194743130226994,
+            -0.0011947431302270217,
+            -0.0011947431302270217,
+            -0.0011947431302270217,
+            -1.3877787807814457e-17,
+            -1.3877787807814457e-17,
+            -1.3877787807814457e-17,
+            -0.0011947431302270217
+          ],
+          "C": [
+            -0.0023894862604540157,
+            -0.0023894862604540157,
+            -0.0023894862604540157,
+            0.0,
+            -0.0023894862604540157,
+            -0.0023894862604540157,
+            -0.0023894862604540157,
+            -0.0023894862604540157
+          ]
+        },
+        "hierarchical_bootstrap": {
+          "mean": -0.0006471525288729707,
+          "lower": -0.0019912385503783464,
+          "upper": 0.0005973715651134878
+        }
+      },
+      "all_waiting_total_s": {
+        "per_lineage_mean": {
+          "A": 365.61250000000587,
+          "B": -11.862499999998363,
+          "C": 21.206250000001546
+        },
+        "per_seed_deltas": {
+          "A": [
+            436.8000000000102,
+            599.9000000000051,
+            348.3500000000204,
+            27.200000000006185,
+            681.7000000000116,
+            408.5999999999967,
+            265.59999999998945,
+            156.75000000000728
+          ],
+          "B": [
+            -154.50000000001455,
+            -229.39999999997963,
+            400.60000000001855,
+            -5.5499999999810825,
+            -50.09999999999127,
+            -147.25000000001637,
+            34.49999999998545,
+            56.799999999991996
+          ],
+          "C": [
+            107.05000000001382,
+            -149.34999999998945,
+            -128.44999999998254,
+            -81.39999999998145,
+            -76.10000000000582,
+            219.94999999998618,
+            161.99999999998727,
+            115.94999999998436
+          ]
+        },
+        "hierarchical_bootstrap": {
+          "mean": 124.98541666666968,
+          "lower": -43.24442708332827,
+          "upper": 349.150885416672
+        }
+      },
+      "all_time_loss_total_s": {
+        "per_lineage_mean": {
+          "A": 562.9150000000004,
+          "B": 20.239999999992506,
+          "C": -37.02500000001055
+        },
+        "per_seed_deltas": {
+          "A": [
+            634.8800000000374,
+            845.0799999999617,
+            723.189999999995,
+            263.219999999983,
+            772.9500000000116,
+            667.5699999999924,
+            369.73000000003594,
+            226.69999999998618
+          ],
+          "B": [
+            -122.06000000001222,
+            -58.09000000000742,
+            365.92000000000553,
+            35.96000000001368,
+            -1.2200000000593718,
+            -137.92000000002372,
+            2.930000000043947,
+            76.39999999997963
+          ],
+          "C": [
+            42.92000000000917,
+            -69.1099999999642,
+            -170.0300000000534,
+            -145.5099999999984,
+            -145.81000000006316,
+            171.36000000001877,
+            82.84999999995489,
+            -62.86999999998807
+          ]
+        },
+        "hierarchical_bootstrap": {
+          "mean": 182.04333333332747,
+          "lower": -52.69607291668505,
+          "upper": 539.9385833333304
+        }
+      }
+    }
+  },
+  "cells": {
+    "A-S-L": {
+      "training_diagnostics": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/A/S-L/training_diagnostics.json",
+      "evaluation_report": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/A/S-L/evaluation.json",
+      "checkpoint": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/A/S-L/mappo_ep32.pt",
+      "policy_digest": "de5666e589e642187e8fc1ef9c9edce08b98711bd584a4d55f8d6bb08c7891d1",
+      "evaluation_seeds": [
+        65301,
+        65302,
+        65303,
+        65304,
+        65305,
+        65306,
+        65307,
+        65308
+      ]
+    },
+    "A-S-G": {
+      "training_diagnostics": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/A/S-G/training_diagnostics.json",
+      "evaluation_report": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/A/S-G/evaluation.json",
+      "checkpoint": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/A/S-G/mappo_ep32.pt",
+      "policy_digest": "ed6c2dea55d7a35408dde740d09edf5b00bdf0dc1ce781aa2920f2387563dd56",
+      "evaluation_seeds": [
+        65301,
+        65302,
+        65303,
+        65304,
+        65305,
+        65306,
+        65307,
+        65308
+      ]
+    },
+    "A-R-L": {
+      "training_diagnostics": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/A/R-L/training_diagnostics.json",
+      "evaluation_report": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/A/R-L/evaluation.json",
+      "checkpoint": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/A/R-L/mappo_ep32.pt",
+      "policy_digest": "f62b948279805f2c572fb3b66007ca2ca41b4ecefeff2f62fb3cc80c128c8fa0",
+      "evaluation_seeds": [
+        65301,
+        65302,
+        65303,
+        65304,
+        65305,
+        65306,
+        65307,
+        65308
+      ]
+    },
+    "A-R-G": {
+      "training_diagnostics": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/A/R-G/training_diagnostics.json",
+      "evaluation_report": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/A/R-G/evaluation.json",
+      "checkpoint": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/A/R-G/mappo_ep32.pt",
+      "policy_digest": "0ad8854cb3dc5e8d4b1fb6f4cbd2395f30999061fe5ac4fa1d94fcca50eec311",
+      "evaluation_seeds": [
+        65301,
+        65302,
+        65303,
+        65304,
+        65305,
+        65306,
+        65307,
+        65308
+      ]
+    },
+    "B-S-L": {
+      "training_diagnostics": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/B/S-L/training_diagnostics.json",
+      "evaluation_report": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/B/S-L/evaluation.json",
+      "checkpoint": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/B/S-L/mappo_ep32.pt",
+      "policy_digest": "dedbb67f814176ca7ca12f9ae76ae963f9b9d85e1c81c7d0b15d0c800ea6f13d",
+      "evaluation_seeds": [
+        65301,
+        65302,
+        65303,
+        65304,
+        65305,
+        65306,
+        65307,
+        65308
+      ]
+    },
+    "B-S-G": {
+      "training_diagnostics": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/B/S-G/training_diagnostics.json",
+      "evaluation_report": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/B/S-G/evaluation.json",
+      "checkpoint": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/B/S-G/mappo_ep32.pt",
+      "policy_digest": "510acf32ac802ec02bf8bfa3c7e3e2e174a8a33badc5f937248ebf4767e1aef8",
+      "evaluation_seeds": [
+        65301,
+        65302,
+        65303,
+        65304,
+        65305,
+        65306,
+        65307,
+        65308
+      ]
+    },
+    "B-R-L": {
+      "training_diagnostics": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/B/R-L/training_diagnostics.json",
+      "evaluation_report": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/B/R-L/evaluation.json",
+      "checkpoint": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/B/R-L/mappo_ep32.pt",
+      "policy_digest": "62999a527cebf48284bc590947dfc8f912d12d145872f1df79752f07da5efbea",
+      "evaluation_seeds": [
+        65301,
+        65302,
+        65303,
+        65304,
+        65305,
+        65306,
+        65307,
+        65308
+      ]
+    },
+    "B-R-G": {
+      "training_diagnostics": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/B/R-G/training_diagnostics.json",
+      "evaluation_report": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/B/R-G/evaluation.json",
+      "checkpoint": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/B/R-G/mappo_ep32.pt",
+      "policy_digest": "36a7bd72a0240b1f349cff82230a25aa5701e2b27ead377860c91f8d316f3292",
+      "evaluation_seeds": [
+        65301,
+        65302,
+        65303,
+        65304,
+        65305,
+        65306,
+        65307,
+        65308
+      ]
+    },
+    "C-S-L": {
+      "training_diagnostics": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/C/S-L/training_diagnostics.json",
+      "evaluation_report": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/C/S-L/evaluation.json",
+      "checkpoint": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/C/S-L/mappo_ep32.pt",
+      "policy_digest": "0d8f16425ffd40f77263a59d91db4dca50925c2778387a4fcb0191b903fa36c1",
+      "evaluation_seeds": [
+        65301,
+        65302,
+        65303,
+        65304,
+        65305,
+        65306,
+        65307,
+        65308
+      ]
+    },
+    "C-S-G": {
+      "training_diagnostics": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/C/S-G/training_diagnostics.json",
+      "evaluation_report": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/C/S-G/evaluation.json",
+      "checkpoint": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/C/S-G/mappo_ep32.pt",
+      "policy_digest": "fca3f87ab541f91c0f4259fdcf1fbcbaacbbd77e4efca57efff3283fe3b28205",
+      "evaluation_seeds": [
+        65301,
+        65302,
+        65303,
+        65304,
+        65305,
+        65306,
+        65307,
+        65308
+      ]
+    },
+    "C-R-L": {
+      "training_diagnostics": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/C/R-L/training_diagnostics.json",
+      "evaluation_report": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/C/R-L/evaluation.json",
+      "checkpoint": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/C/R-L/mappo_ep32.pt",
+      "policy_digest": "7e97f7a0cb18cf7b5100641e21348b8c3ec495e2f4647b50ac51f27f743deab8",
+      "evaluation_seeds": [
+        65301,
+        65302,
+        65303,
+        65304,
+        65305,
+        65306,
+        65307,
+        65308
+      ]
+    },
+    "C-R-G": {
+      "training_diagnostics": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/C/R-G/training_diagnostics.json",
+      "evaluation_report": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/C/R-G/evaluation.json",
+      "checkpoint": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/mappo_v2/C/R-G/mappo_ep32.pt",
+      "policy_digest": "f68acf190a86054bb236cd0de3f4e75f1845faa37afcf735dcb318643021dcab",
+      "evaluation_seeds": [
+        65301,
+        65302,
+        65303,
+        65304,
+        65305,
+        65306,
+        65307,
+        65308
+      ]
+    }
+  },
+  "attribution": {
+    "reward_setting_gap": "Yu et al. evaluate MAPPO/IPPO in common-reward cooperative tasks; CityPulse v5a instead trains each intersection against its local reward, so global context only predicts local returns and does not create a shared network-level objective.",
+    "shared_actor_cancellation": {
+      "aggregate_gradient_cosine": 0.9993,
+      "probability_response_cosine": 0.999989,
+      "selected_action_sign_disagreements": "1/3200"
+    },
+    "joint_state_diversity": {
+      "formula": "8 workers * (300 seconds / 15-second decisions)",
+      "expected_ceiling": 160,
+      "actual_by_cell": {
+        "A-S-L": [
+          160,
+          160,
+          160,
+          160
+        ],
+        "A-S-G": [
+          160,
+          160,
+          160,
+          160
+        ],
+        "A-R-L": [
+          160,
+          160,
+          160,
+          160
+        ],
+        "A-R-G": [
+          160,
+          160,
+          160,
+          160
+        ],
+        "B-S-L": [
+          160,
+          160,
+          160,
+          160
+        ],
+        "B-S-G": [
+          160,
+          160,
+          160,
+          160
+        ],
+        "B-R-L": [
+          160,
+          160,
+          160,
+          160
+        ],
+        "B-R-G": [
+          160,
+          160,
+          160,
+          160
+        ],
+        "C-S-L": [
+          160,
+          160,
+          160,
+          160
+        ],
+        "C-S-G": [
+          160,
+          160,
+          160,
+          160
+        ],
+        "C-R-L": [
+          160,
+          160,
+          160,
+          160
+        ],
+        "C-R-G": [
+          160,
+          160,
+          160,
+          160
+        ]
+      }
+    }
+  }
+}

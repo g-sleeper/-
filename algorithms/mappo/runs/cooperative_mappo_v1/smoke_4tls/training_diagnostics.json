@@ -1,0 +1,93 @@
+{
+  "status": "complete",
+  "schema": "mappo_training_diagnostics_v1",
+  "frozen_config": {
+    "config": {
+      "intersection_ids": [
+        "demo_1",
+        "demo_2",
+        "demo_3",
+        "demo_4"
+      ],
+      "critic_scope": "global",
+      "model_version": "cooperative_joint_v1",
+      "actor_variant": "shared",
+      "residual_hidden_dim": 32,
+      "identity_offset": 9,
+      "phase_feature_schema": "connection_pressure_service_age_eta_demand_v2",
+      "phase_feature_dim": 11,
+      "max_action_dim": 4,
+      "hidden_dim": 128,
+      "action_interval_s": 15.0,
+      "max_green_factor": 2.0,
+      "effective_demand_enabled": true,
+      "actor_lr": 0.0003,
+      "critic_lr": 0.0001,
+      "gamma": 0.99,
+      "gae_lambda": 0.95,
+      "ppo_clip": 0.2,
+      "entropy_coef": 0.01,
+      "ppo_epochs": 4,
+      "minibatch_size": 128,
+      "max_grad_norm": 0.5,
+      "huber_delta": 10.0,
+      "centralized_state_schema": "centralized_local_obs_pool_v1",
+      "reward_scope": "shared_team",
+      "team_reward_schema": "v5a_team_mean_raw_then_clip_v1",
+      "joint_step_schema": "synchronized_all_intersections_v1",
+      "critic_target_scope": "team_return"
+    },
+    "config_signature": "b98ac1a8ce1055f3782551bd97cd1c063d4649d6dc3cc48c552a1df44ebc99a5",
+    "algorithm_variant": "cooperative_mappo",
+    "model_version": "cooperative_joint_v1",
+    "actor_variant": "shared",
+    "actor_init_seed": 42,
+    "critic_init_seed": 43,
+    "residual_init_seed": null,
+    "training_seed_start": 95201,
+    "training_seed_end": 95201,
+    "periods": [
+      "off_peak"
+    ],
+    "workers": 1,
+    "episode_duration_s": 120
+  },
+  "batches": [
+    {
+      "batch_number": 1,
+      "seeds": [
+        95201
+      ],
+      "sampled_policy_generation": 0,
+      "sampled_policy_digest": "d2a3b6631d831632b608dee917c1c9135b6495b327e24943443d87282df458b0",
+      "policy_generation": 1,
+      "policy_digest": "8fe9b38d5777801ce2eafcfe6e9c1693da30839df8f1e801ac4b4d89b3f38be9",
+      "worker_success_count": 1,
+      "worker_expected_count": 1,
+      "sample_count": 8,
+      "dropped_pending_count": 0,
+      "unique_joint_state_count": 8,
+      "unique_critic_input_count": 8,
+      "actor_loss": -0.009984997799620032,
+      "critic_loss": 0.002699453034438193,
+      "entropy": 0.9677983075380325,
+      "approx_kl": 0.0006888546049594879,
+      "clip_fraction": 0.0,
+      "actor_grad_norm": 0.0778140164911747,
+      "critic_grad_norm": 0.0510676521807909,
+      "advantage_abs_mean": 0.06845763325691223,
+      "return_mean": 0.05841255187988281,
+      "return_std": 0.003757617436349392,
+      "value_mean": 0.051496438682079315,
+      "value_std": 0.05984138697385788,
+      "explained_variance_pre": -452.9253234863281,
+      "explained_variance_post": -265.9722900390625,
+      "explained_variance_gain": 186.95303344726562,
+      "finite": true
+    }
+  ],
+  "completed_episodes": 1,
+  "final_policy_generation": 1,
+  "final_policy_digest": "8fe9b38d5777801ce2eafcfe6e9c1693da30839df8f1e801ac4b4d89b3f38be9",
+  "final_checkpoint": "algorithms/mappo/runs/cooperative_mappo_v1/smoke_4tls/cooperative_mappo_ep1.pt"
+}

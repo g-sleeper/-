@@ -1,0 +1,668 @@
+{
+  "label": "phase11-action-smoke-4tls",
+  "checkpoint": "/home/kemove/devdata1/gsb/citypulse-v2x-sim-mappo/algorithms/mappo/runs/smoke_4tls/mappo_v1_smoke.pt",
+  "checkpoint_metadata": {
+    "model_version": "mappo_v1",
+    "critic_scope": "global",
+    "episode": 4,
+    "policy_generation": 1,
+    "intersection_ids": [
+      "demo_1",
+      "demo_2",
+      "demo_3",
+      "demo_4"
+    ],
+    "obs_dim": 116,
+    "phase_feature_dim": 11,
+    "max_action_dim": 4,
+    "hidden_dim": 128,
+    "phase_feature_schema": "connection_pressure_service_age_eta_demand_v2",
+    "centralized_state_schema": "centralized_local_obs_pool_v1",
+    "local_observation_schema": "ippo_v8_local_obs_112_plus_identity_v1",
+    "action_interval_s": 15.0,
+    "max_green_factor": 2.0,
+    "effective_demand_enabled": true,
+    "actor_lr": 0.0003,
+    "critic_lr": 0.0001,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "ppo_clip": 0.2,
+    "entropy_coef": 0.01,
+    "ppo_epochs": 4,
+    "minibatch_size": 128,
+    "max_grad_norm": 0.5,
+    "huber_delta": 10.0,
+    "reward_definition": "v5a:-0.60D+0.20F_safe-0.15B+0.05H;clip[-3,1]",
+    "actor_init_seed": 42,
+    "critic_init_seed": 43,
+    "training_seed_start": 93001,
+    "training_seed_end": 93004,
+    "training_periods": [
+      "off_peak"
+    ],
+    "transfer_source_sha256": null,
+    "training_workers": null,
+    "episode_duration_s": null
+  },
+  "config": {
+    "seeds": [
+      67101
+    ],
+    "duration_s": 60,
+    "intersections": [
+      "demo_1",
+      "demo_2",
+      "demo_3",
+      "demo_4"
+    ],
+    "period": "off_peak",
+    "deterministic": true,
+    "action_interval_s": 15.0,
+    "parallel_workers": 1
+  },
+  "summary": {
+    "episodes_requested": 1,
+    "episodes_complete": 1,
+    "episodes_failed": 0,
+    "departed": {
+      "available_runs": 1,
+      "missing_runs": 0,
+      "mean": 137.0,
+      "std": 0.0,
+      "median": 137.0,
+      "min": 137.0,
+      "max": 137.0
+    },
+    "arrived": {
+      "available_runs": 1,
+      "missing_runs": 0,
+      "mean": 4.0,
+      "std": 0.0,
+      "median": 4.0,
+      "min": 4.0,
+      "max": 4.0
+    },
+    "remaining": {
+      "available_runs": 1,
+      "missing_runs": 0,
+      "mean": 133.0,
+      "std": 0.0,
+      "median": 133.0,
+      "min": 133.0,
+      "max": 133.0
+    },
+    "waiting": {
+      "available_runs": 1,
+      "missing_runs": 0,
+      "mean": 61.599999999999994,
+      "std": 0.0,
+      "median": 61.599999999999994,
+      "min": 61.599999999999994,
+      "max": 61.599999999999994
+    },
+    "halting": {
+      "available_runs": 1,
+      "missing_runs": 0,
+      "mean": 3.0,
+      "std": 0.0,
+      "median": 3.0,
+      "min": 3.0,
+      "max": 3.0
+    },
+    "mean_speed": {
+      "available_runs": 1,
+      "missing_runs": 0,
+      "mean": 9.468146133905286,
+      "std": 0.0,
+      "median": 9.468146133905286,
+      "min": 9.468146133905286,
+      "max": 9.468146133905286
+    },
+    "hard_braking": {
+      "available_runs": 1,
+      "missing_runs": 0,
+      "mean": 386.0,
+      "std": 0.0,
+      "median": 386.0,
+      "min": 386.0,
+      "max": 386.0
+    },
+    "fuel_mg": {
+      "available_runs": 1,
+      "missing_runs": 0,
+      "mean": 6285.231023003315,
+      "std": 0.0,
+      "median": 6285.231023003315,
+      "min": 6285.231023003315,
+      "max": 6285.231023003315
+    },
+    "completed_trips": {
+      "available_runs": 1,
+      "missing_runs": 0,
+      "mean": 4.0,
+      "std": 0.0,
+      "median": 4.0,
+      "min": 4.0,
+      "max": 4.0
+    },
+    "unfinished_trips": {
+      "available_runs": 1,
+      "missing_runs": 0,
+      "mean": 133.0,
+      "std": 0.0,
+      "median": 133.0,
+      "min": 133.0,
+      "max": 133.0
+    },
+    "completion_rate": {
+      "available_runs": 1,
+      "missing_runs": 0,
+      "mean": 0.029197080291970802,
+      "std": 0.0,
+      "median": 0.029197080291970802,
+      "min": 0.029197080291970802,
+      "max": 0.029197080291970802
+    },
+    "completed_duration_mean_s": {
+      "available_runs": 1,
+      "missing_runs": 0,
+      "mean": 23.7875,
+      "std": 0.0,
+      "median": 23.7875,
+      "min": 23.7875,
+      "max": 23.7875
+    },
+    "completed_waiting_mean_s": {
+      "available_runs": 1,
+      "missing_runs": 0,
+      "mean": 4.3625,
+      "std": 0.0,
+      "median": 4.3625,
+      "min": 4.3625,
+      "max": 4.3625
+    },
+    "completed_time_loss_mean_s": {
+      "available_runs": 1,
+      "missing_runs": 0,
+      "mean": 7.97,
+      "std": 0.0,
+      "median": 7.97,
+      "min": 7.97,
+      "max": 7.97
+    },
+    "unfinished_waiting_total_s": {
+      "available_runs": 1,
+      "missing_runs": 0,
+      "mean": 624.9499999999999,
+      "std": 0.0,
+      "median": 624.9499999999999,
+      "min": 624.9499999999999,
+      "max": 624.9499999999999
+    },
+    "all_waiting_total_s": {
+      "available_runs": 1,
+      "missing_runs": 0,
+      "mean": 642.4,
+      "std": 0.0,
+      "median": 642.4,
+      "min": 642.4,
+      "max": 642.4
+    },
+    "all_time_loss_total_s": {
+      "available_runs": 1,
+      "missing_runs": 0,
+      "mean": 936.8599999999993,
+      "std": 0.0,
+      "median": 936.8599999999993,
+      "min": 936.8599999999993,
+      "max": 936.8599999999993
+    },
+    "official_metrics": {
+      "avg_travel_time_s": {
+        "available_runs": 1,
+        "missing_runs": 0,
+        "mean": 23.79,
+        "std": 0.0,
+        "median": 23.79,
+        "min": 23.79,
+        "max": 23.79
+      },
+      "avg_waiting_time_s": {
+        "available_runs": 1,
+        "missing_runs": 0,
+        "mean": 4.36,
+        "std": 0.0,
+        "median": 4.36,
+        "min": 4.36,
+        "max": 4.36
+      },
+      "avg_queue_length_veh": {
+        "available_runs": 1,
+        "missing_runs": 0,
+        "mean": 0.02,
+        "std": 0.0,
+        "median": 0.02,
+        "min": 0.02,
+        "max": 0.02
+      },
+      "throughput_veh_per_h": {
+        "available_runs": 1,
+        "missing_runs": 0,
+        "mean": 240.0,
+        "std": 0.0,
+        "median": 240.0,
+        "min": 240.0,
+        "max": 240.0
+      },
+      "avg_decision_latency_ms": {
+        "available_runs": 1,
+        "missing_runs": 0,
+        "mean": 1.453,
+        "std": 0.0,
+        "median": 1.453,
+        "min": 1.453,
+        "max": 1.453
+      },
+      "fuel_intensity_L_per_100km": {
+        "available_runs": 1,
+        "missing_runs": 0,
+        "mean": 14.76,
+        "std": 0.0,
+        "median": 14.76,
+        "min": 14.76,
+        "max": 14.76
+      }
+    },
+    "action_diagnostics": {
+      "schema": "mappo_action_service_aggregate_v1",
+      "episodes_available": 1,
+      "intersections": {
+        "demo_1": {
+          "decision_count": 4,
+          "episodes_available": 1,
+          "candidates": [
+            {
+              "candidate_index": 0,
+              "phase": 1,
+              "available_count": 4,
+              "selected_count": 4,
+              "episodes_available": 1,
+              "episodes_selected": 1,
+              "green_observation_count": 13,
+              "green_entry_count": 1,
+              "max_available_opportunities_without_selection": 0,
+              "max_observed_service_gap_s": 0.0,
+              "selection_rate_when_available": 1.0,
+              "never_selected_while_available": false
+            },
+            {
+              "candidate_index": 1,
+              "phase": 2,
+              "available_count": 4,
+              "selected_count": 0,
+              "episodes_available": 1,
+              "episodes_selected": 0,
+              "green_observation_count": 0,
+              "green_entry_count": 0,
+              "max_available_opportunities_without_selection": 4,
+              "max_observed_service_gap_s": 60.0,
+              "selection_rate_when_available": 0.0,
+              "never_selected_while_available": true
+            },
+            {
+              "candidate_index": 2,
+              "phase": 3,
+              "available_count": 4,
+              "selected_count": 0,
+              "episodes_available": 1,
+              "episodes_selected": 0,
+              "green_observation_count": 0,
+              "green_entry_count": 0,
+              "max_available_opportunities_without_selection": 4,
+              "max_observed_service_gap_s": 60.0,
+              "selection_rate_when_available": 0.0,
+              "never_selected_while_available": true
+            },
+            {
+              "candidate_index": 3,
+              "phase": 4,
+              "available_count": 4,
+              "selected_count": 0,
+              "episodes_available": 1,
+              "episodes_selected": 0,
+              "green_observation_count": 0,
+              "green_entry_count": 0,
+              "max_available_opportunities_without_selection": 4,
+              "max_observed_service_gap_s": 60.0,
+              "selection_rate_when_available": 0.0,
+              "never_selected_while_available": true
+            }
+          ]
+        },
+        "demo_2": {
+          "decision_count": 4,
+          "episodes_available": 1,
+          "candidates": [
+            {
+              "candidate_index": 0,
+              "phase": 1,
+              "available_count": 4,
+              "selected_count": 4,
+              "episodes_available": 1,
+              "episodes_selected": 1,
+              "green_observation_count": 13,
+              "green_entry_count": 1,
+              "max_available_opportunities_without_selection": 0,
+              "max_observed_service_gap_s": 0.0,
+              "selection_rate_when_available": 1.0,
+              "never_selected_while_available": false
+            },
+            {
+              "candidate_index": 1,
+              "phase": 2,
+              "available_count": 4,
+              "selected_count": 0,
+              "episodes_available": 1,
+              "episodes_selected": 0,
+              "green_observation_count": 0,
+              "green_entry_count": 0,
+              "max_available_opportunities_without_selection": 4,
+              "max_observed_service_gap_s": 60.0,
+              "selection_rate_when_available": 0.0,
+              "never_selected_while_available": true
+            }
+          ]
+        },
+        "demo_3": {
+          "decision_count": 4,
+          "episodes_available": 1,
+          "candidates": [
+            {
+              "candidate_index": 0,
+              "phase": 1,
+              "available_count": 4,
+              "selected_count": 4,
+              "episodes_available": 1,
+              "episodes_selected": 1,
+              "green_observation_count": 13,
+              "green_entry_count": 1,
+              "max_available_opportunities_without_selection": 0,
+              "max_observed_service_gap_s": 0.0,
+              "selection_rate_when_available": 1.0,
+              "never_selected_while_available": false
+            },
+            {
+              "candidate_index": 1,
+              "phase": 2,
+              "available_count": 4,
+              "selected_count": 0,
+              "episodes_available": 1,
+              "episodes_selected": 0,
+              "green_observation_count": 0,
+              "green_entry_count": 0,
+              "max_available_opportunities_without_selection": 4,
+              "max_observed_service_gap_s": 60.0,
+              "selection_rate_when_available": 0.0,
+              "never_selected_while_available": true
+            }
+          ]
+        },
+        "demo_4": {
+          "decision_count": 4,
+          "episodes_available": 1,
+          "candidates": [
+            {
+              "candidate_index": 0,
+              "phase": 1,
+              "available_count": 4,
+              "selected_count": 4,
+              "episodes_available": 1,
+              "episodes_selected": 1,
+              "green_observation_count": 13,
+              "green_entry_count": 1,
+              "max_available_opportunities_without_selection": 0,
+              "max_observed_service_gap_s": 0.0,
+              "selection_rate_when_available": 1.0,
+              "never_selected_while_available": false
+            },
+            {
+              "candidate_index": 1,
+              "phase": 2,
+              "available_count": 4,
+              "selected_count": 0,
+              "episodes_available": 1,
+              "episodes_selected": 0,
+              "green_observation_count": 0,
+              "green_entry_count": 0,
+              "max_available_opportunities_without_selection": 4,
+              "max_observed_service_gap_s": 60.0,
+              "selection_rate_when_available": 0.0,
+              "never_selected_while_available": true
+            },
+            {
+              "candidate_index": 2,
+              "phase": 3,
+              "available_count": 4,
+              "selected_count": 0,
+              "episodes_available": 1,
+              "episodes_selected": 0,
+              "green_observation_count": 0,
+              "green_entry_count": 0,
+              "max_available_opportunities_without_selection": 4,
+              "max_observed_service_gap_s": 60.0,
+              "selection_rate_when_available": 0.0,
+              "never_selected_while_available": true
+            }
+          ]
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "status": "complete",
+      "seed": 67101,
+      "session_id": "666ff342-3e7d-4bfb-9af5-a91befb259d4",
+      "elapsed_s": 15.269110028995783,
+      "active": 133,
+      "departed": 137,
+      "arrived": 4,
+      "remaining": 133,
+      "halting": 3,
+      "waiting": 61.599999999999994,
+      "mean_speed": 9.468146133905286,
+      "fuel_mg": 6285.231023003315,
+      "hard_braking": 386,
+      "trip_records": 137,
+      "completed_trips": 4,
+      "unfinished_trips": 133,
+      "completion_rate": 0.029197080291970802,
+      "completed_duration_mean_s": 23.7875,
+      "completed_waiting_mean_s": 4.3625,
+      "completed_time_loss_mean_s": 7.97,
+      "unfinished_waiting_total_s": 624.9499999999999,
+      "unfinished_time_loss_total_s": 904.9799999999994,
+      "all_waiting_total_s": 642.4,
+      "all_time_loss_total_s": 936.8599999999993,
+      "official_metrics": {
+        "avg_travel_time_s": 23.79,
+        "avg_waiting_time_s": 4.36,
+        "avg_queue_length_veh": 0.02,
+        "throughput_veh_per_h": 240.0,
+        "avg_decision_latency_ms": 1.453,
+        "fuel_intensity_L_per_100km": 14.76,
+        "departed": 137,
+        "arrived": 4,
+        "metric_sources": {
+          "avg_queue_length_veh": "incoming_lane_halting_count",
+          "throughput_veh_per_h": "finish_totals",
+          "avg_decision_latency_ms": "algorithm_perf_counter",
+          "fuel_intensity_L_per_100km": "fuel_powertrain_vehicle_totals_legacy_ml",
+          "avg_travel_time_s": "tripinfo_completed",
+          "avg_waiting_time_s": "tripinfo_completed"
+        },
+        "warnings": [
+          "检测到 SUMO 1.12：按 1.14 以前的 mL/s 单位修正燃油遥测。"
+        ]
+      },
+      "missing_official_metrics": [],
+      "action_diagnostics": {
+        "schema": "mappo_action_service_v1",
+        "intersections": {
+          "demo_1": {
+            "decision_count": 4,
+            "candidates": [
+              {
+                "candidate_index": 0,
+                "phase": 1,
+                "available_count": 4,
+                "selected_count": 4,
+                "selection_rate_when_available": 1.0,
+                "never_selected_while_available": false,
+                "max_available_opportunities_without_selection": 0,
+                "green_observation_count": 13,
+                "green_entry_count": 1,
+                "max_observed_service_gap_s": 0.0
+              },
+              {
+                "candidate_index": 1,
+                "phase": 2,
+                "available_count": 4,
+                "selected_count": 0,
+                "selection_rate_when_available": 0.0,
+                "never_selected_while_available": true,
+                "max_available_opportunities_without_selection": 4,
+                "green_observation_count": 0,
+                "green_entry_count": 0,
+                "max_observed_service_gap_s": 60.0
+              },
+              {
+                "candidate_index": 2,
+                "phase": 3,
+                "available_count": 4,
+                "selected_count": 0,
+                "selection_rate_when_available": 0.0,
+                "never_selected_while_available": true,
+                "max_available_opportunities_without_selection": 4,
+                "green_observation_count": 0,
+                "green_entry_count": 0,
+                "max_observed_service_gap_s": 60.0
+              },
+              {
+                "candidate_index": 3,
+                "phase": 4,
+                "available_count": 4,
+                "selected_count": 0,
+                "selection_rate_when_available": 0.0,
+                "never_selected_while_available": true,
+                "max_available_opportunities_without_selection": 4,
+                "green_observation_count": 0,
+                "green_entry_count": 0,
+                "max_observed_service_gap_s": 60.0
+              }
+            ]
+          },
+          "demo_2": {
+            "decision_count": 4,
+            "candidates": [
+              {
+                "candidate_index": 0,
+                "phase": 1,
+                "available_count": 4,
+                "selected_count": 4,
+                "selection_rate_when_available": 1.0,
+                "never_selected_while_available": false,
+                "max_available_opportunities_without_selection": 0,
+                "green_observation_count": 13,
+                "green_entry_count": 1,
+                "max_observed_service_gap_s": 0.0
+              },
+              {
+                "candidate_index": 1,
+                "phase": 2,
+                "available_count": 4,
+                "selected_count": 0,
+                "selection_rate_when_available": 0.0,
+                "never_selected_while_available": true,
+                "max_available_opportunities_without_selection": 4,
+                "green_observation_count": 0,
+                "green_entry_count": 0,
+                "max_observed_service_gap_s": 60.0
+              }
+            ]
+          },
+          "demo_3": {
+            "decision_count": 4,
+            "candidates": [
+              {
+                "candidate_index": 0,
+                "phase": 1,
+                "available_count": 4,
+                "selected_count": 4,
+                "selection_rate_when_available": 1.0,
+                "never_selected_while_available": false,
+                "max_available_opportunities_without_selection": 0,
+                "green_observation_count": 13,
+                "green_entry_count": 1,
+                "max_observed_service_gap_s": 0.0
+              },
+              {
+                "candidate_index": 1,
+                "phase": 2,
+                "available_count": 4,
+                "selected_count": 0,
+                "selection_rate_when_available": 0.0,
+                "never_selected_while_available": true,
+                "max_available_opportunities_without_selection": 4,
+                "green_observation_count": 0,
+                "green_entry_count": 0,
+                "max_observed_service_gap_s": 60.0
+              }
+            ]
+          },
+          "demo_4": {
+            "decision_count": 4,
+            "candidates": [
+              {
+                "candidate_index": 0,
+                "phase": 1,
+                "available_count": 4,
+                "selected_count": 4,
+                "selection_rate_when_available": 1.0,
+                "never_selected_while_available": false,
+                "max_available_opportunities_without_selection": 0,
+                "green_observation_count": 13,
+                "green_entry_count": 1,
+                "max_observed_service_gap_s": 0.0
+              },
+              {
+                "candidate_index": 1,
+                "phase": 2,
+                "available_count": 4,
+                "selected_count": 0,
+                "selection_rate_when_available": 0.0,
+                "never_selected_while_available": true,
+                "max_available_opportunities_without_selection": 4,
+                "green_observation_count": 0,
+                "green_entry_count": 0,
+                "max_observed_service_gap_s": 60.0
+              },
+              {
+                "candidate_index": 2,
+                "phase": 3,
+                "available_count": 4,
+                "selected_count": 0,
+                "selection_rate_when_available": 0.0,
+                "never_selected_while_available": true,
+                "max_available_opportunities_without_selection": 4,
+                "green_observation_count": 0,
+                "green_entry_count": 0,
+                "max_observed_service_gap_s": 60.0
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

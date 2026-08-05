@@ -1,0 +1,54 @@
+{
+  "status": "complete",
+  "schema": "mappo_v2_smoke_validation_v1",
+  "config": {
+    "intersections": 4,
+    "episodes": 8,
+    "workers": 8,
+    "duration_s": 120,
+    "training_seeds": [95401, 95402, 95403, 95404, 95405, 95406, 95407, 95408],
+    "actor_init_seed": 142,
+    "critic_init_seed": 242,
+    "residual_init_seed": 342
+  },
+  "R-L": {
+    "episode": 8,
+    "policy_generation": 1,
+    "worker_success_count": 8,
+    "transition_count": 256,
+    "dropped_pending_count": 0,
+    "unique_joint_state_count": 64,
+    "actor_loss": -0.009972,
+    "critic_loss": 0.026165,
+    "actor_grad_norm": 0.050234,
+    "critic_grad_norm": 0.288809,
+    "explained_variance_post": 0.447319,
+    "policy_digest": "fb06e2e81bced2642c8c190a1386b06bf0703dd85ee60ff505324598ed274d44",
+    "strict_reload": true,
+    "actor_optimizer_nonempty": true,
+    "critic_optimizer_nonempty": true
+  },
+  "R-G": {
+    "episode": 8,
+    "policy_generation": 1,
+    "worker_success_count": 8,
+    "transition_count": 256,
+    "dropped_pending_count": 0,
+    "unique_joint_state_count": 64,
+    "actor_loss": -0.009816,
+    "critic_loss": 0.014989,
+    "actor_grad_norm": 0.043142,
+    "critic_grad_norm": 0.246267,
+    "explained_variance_post": 0.747753,
+    "policy_digest": "59d52d3fa831e4c28fa65ddb036bfe38ff3d3e4105635d64fad2a51ddea2ca1c",
+    "strict_reload": true,
+    "actor_optimizer_nonempty": true,
+    "critic_optimizer_nonempty": true
+  },
+  "paired_initial_rollout": {
+    "same_action_fractions": true,
+    "same_arrived": true,
+    "same_reward_summary": true
+  },
+  "upstream_sumo_warning": "tlLogic 891 / demo_19_off_peak index 7 has no green phase; not modified"
+}

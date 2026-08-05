@@ -1,0 +1,857 @@
+{
+  "config": {
+    "methods": [
+      "fixed",
+      "ours",
+      "senior"
+    ],
+    "seeds": [
+      66501,
+      66502,
+      66503,
+      66504,
+      66505,
+      66506,
+      66507,
+      66508
+    ],
+    "duration_s": 300,
+    "intersections": [
+      "demo_1",
+      "demo_2",
+      "demo_3",
+      "demo_4",
+      "demo_5",
+      "demo_6",
+      "demo_7",
+      "demo_8",
+      "demo_9",
+      "demo_10",
+      "demo_11",
+      "demo_12",
+      "demo_13",
+      "demo_14",
+      "demo_15",
+      "demo_16",
+      "demo_17",
+      "demo_18",
+      "demo_19",
+      "demo_20"
+    ],
+    "period": "off_peak",
+    "callback_interval_s": 5.0,
+    "minimum_green_s": 5.0,
+    "step_length_s": 0.05,
+    "observer_interval_s": 1.0
+  },
+  "sources": {
+    "ours": {
+      "implementation": "historical_coslight_density_pressure_with_max_green",
+      "controller_path": "/home/kemove/devdata1/gsb/citypulse-v2x-sim/algorithms/coslight/controller.py",
+      "controller_sha256": "f229a25830ed0961fc6dfc9570b1a8578618eca0abec1d44b202eb0fda00b7a7",
+      "lane_state_sha256": "03226a2ae28bf577eb69ea9781a86af8516cf370ad5f06d6cb4cf967a8489447",
+      "internal_joint_decision_interval_s": 15.0,
+      "max_green_factor": 2.0
+    },
+    "senior": {
+      "implementation": "backend_movement_halting_max_pressure",
+      "git_commit": "2df19c3ac3bda831d1dbec3a5c2f50f216f4b652",
+      "git_blob": "56374ee198f70c70e85aaf10b0bd5ffc1d6969a0",
+      "source_path": "backend/app/controllers/max_pressure.py"
+    }
+  },
+  "summary": {
+    "fixed": {
+      "episodes": 8,
+      "departed": {
+        "available_runs": 8,
+        "missing_runs": 0,
+        "mean": 831.0,
+        "std": 0.0,
+        "median": 831.0,
+        "min": 831.0,
+        "max": 831.0
+      },
+      "arrived": {
+        "available_runs": 8,
+        "missing_runs": 0,
+        "mean": 62.0,
+        "std": 0.0,
+        "median": 62.0,
+        "min": 62.0,
+        "max": 62.0
+      },
+      "remaining": {
+        "available_runs": 8,
+        "missing_runs": 0,
+        "mean": 775.0,
+        "std": 0.0,
+        "median": 775.0,
+        "min": 775.0,
+        "max": 775.0
+      },
+      "waiting": {
+        "available_runs": 8,
+        "missing_runs": 0,
+        "mean": 2713.78125,
+        "std": 24.138738801716517,
+        "median": 2721.7,
+        "min": 2650.15,
+        "max": 2725.749999999999
+      },
+      "halting": {
+        "available_runs": 8,
+        "missing_runs": 0,
+        "mean": 77.0,
+        "std": 0.0,
+        "median": 77.0,
+        "min": 77.0,
+        "max": 77.0
+      },
+      "mean_speed": {
+        "available_runs": 8,
+        "missing_runs": 0,
+        "mean": 10.631825241831335,
+        "std": 0.030148491549512834,
+        "median": 10.624613985670912,
+        "min": 10.5983434904141,
+        "max": 10.686802875197008
+      },
+      "hard_braking": {
+        "available_runs": 8,
+        "missing_runs": 0,
+        "mean": 8602.625,
+        "std": 88.07516321301937,
+        "median": 8609.0,
+        "min": 8443.0,
+        "max": 8736.0
+      },
+      "fuel_mg": {
+        "available_runs": 8,
+        "missing_runs": 0,
+        "mean": 174361.04112338187,
+        "std": 175.16615656857113,
+        "median": 174322.05486600005,
+        "min": 174138.52378283534,
+        "max": 174663.7029715478
+      },
+      "completed_trips": {
+        "available_runs": 8,
+        "missing_runs": 0,
+        "mean": 62.0,
+        "std": 0.0,
+        "median": 62.0,
+        "min": 62.0,
+        "max": 62.0
+      },
+      "unfinished_trips": {
+        "available_runs": 8,
+        "missing_runs": 0,
+        "mean": 769.0,
+        "std": 0.0,
+        "median": 769.0,
+        "min": 769.0,
+        "max": 769.0
+      },
+      "completion_rate": {
+        "available_runs": 8,
+        "missing_runs": 0,
+        "mean": 0.07460890493381468,
+        "std": 0.0,
+        "median": 0.07460890493381468,
+        "min": 0.07460890493381468,
+        "max": 0.07460890493381468
+      },
+      "completed_duration_mean_s": {
+        "available_runs": 8,
+        "missing_runs": 0,
+        "mean": 102.76925403225806,
+        "std": 0.29443228032887525,
+        "median": 102.83024193548387,
+        "min": 102.04516129032258,
+        "max": 103.03225806451613
+      },
+      "completed_waiting_mean_s": {
+        "available_runs": 8,
+        "missing_runs": 0,
+        "mean": 16.157963709677418,
+        "std": 0.24812592230318997,
+        "median": 16.225806451612904,
+        "min": 15.519354838709678,
+        "max": 16.379838709677422
+      },
+      "completed_time_loss_mean_s": {
+        "available_runs": 8,
+        "missing_runs": 0,
+        "mean": 23.280060483870965,
+        "std": 0.25651293821313137,
+        "median": 23.35274193548387,
+        "min": 22.625645161290322,
+        "max": 23.46741935483871
+      },
+      "unfinished_waiting_total_s": {
+        "available_runs": 8,
+        "missing_runs": 0,
+        "mean": 22130.887500000026,
+        "std": 57.20085636377612,
+        "median": 22123.575000000023,
+        "min": 22063.000000000033,
+        "max": 22255.600000000017
+      },
+      "all_waiting_total_s": {
+        "available_runs": 8,
+        "missing_runs": 0,
+        "mean": 23132.681250000023,
+        "std": 45.127208654394614,
+        "median": 23129.750000000025,
+        "min": 23067.450000000037,
+        "max": 23217.800000000025
+      },
+      "all_time_loss_total_s": {
+        "available_runs": 8,
+        "missing_runs": 0,
+        "mean": 32347.386250000003,
+        "std": 68.35524503240201,
+        "median": 32349.51000000001,
+        "min": 32244.65,
+        "max": 32471.900000000034
+      },
+      "official_metrics": {
+        "avg_travel_time_s": {
+          "available_runs": 8,
+          "missing_runs": 0,
+          "mean": 102.76874999999998,
+          "std": 0.2927216040882544,
+          "median": 102.83,
+          "min": 102.05,
+          "max": 103.03
+        },
+        "avg_waiting_time_s": {
+          "available_runs": 8,
+          "missing_runs": 0,
+          "mean": 16.1575,
+          "std": 0.24767670459694022,
+          "median": 16.225,
+          "min": 15.52,
+          "max": 16.38
+        },
+        "avg_queue_length_veh": {
+          "available_runs": 8,
+          "missing_runs": 0,
+          "mean": 0.22,
+          "std": 0.0,
+          "median": 0.22,
+          "min": 0.22,
+          "max": 0.22
+        },
+        "throughput_veh_per_h": {
+          "available_runs": 8,
+          "missing_runs": 0,
+          "mean": 744.0,
+          "std": 0.0,
+          "median": 744.0,
+          "min": 744.0,
+          "max": 744.0
+        },
+        "avg_decision_latency_ms": {
+          "available_runs": 0,
+          "missing_runs": 8,
+          "mean": null,
+          "std": null,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "fuel_intensity_L_per_100km": {
+          "available_runs": 8,
+          "missing_runs": 0,
+          "mean": 14.67875,
+          "std": 0.020879116360612574,
+          "median": 14.67,
+          "min": 14.66,
+          "max": 14.72
+        },
+        "severe_conflict_exposure_per_10000": {
+          "available_runs": 8,
+          "missing_runs": 0,
+          "mean": 3102.6525,
+          "std": 19.37076518235653,
+          "median": 3109.24,
+          "min": 3071.53,
+          "max": 3123.25
+        },
+        "emergency_braking_exposure_per_1000": {
+          "available_runs": 8,
+          "missing_runs": 0,
+          "mean": 5767.8675,
+          "std": 52.94355526171252,
+          "median": 5773.110000000001,
+          "min": 5661.99,
+          "max": 5855.54
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "status": "complete",
+      "method": "fixed",
+      "seed": 66501,
+      "session_id": "04cf5c59-157e-48d3-a936-0b22e39b470b",
+      "elapsed_s": 380.2503213329983,
+      "active": 769,
+      "departed": 831,
+      "arrived": 62,
+      "remaining": 775,
+      "halting": 77,
+      "waiting": 2724.35,
+      "mean_speed": 10.623606473256979,
+      "fuel_mg": 174138.52378283534,
+      "hard_braking": 8736,
+      "trip_records": 831,
+      "completed_trips": 62,
+      "unfinished_trips": 769,
+      "completion_rate": 0.07460890493381468,
+      "completed_duration_mean_s": 103.03225806451613,
+      "completed_waiting_mean_s": 16.223387096774193,
+      "completed_time_loss_mean_s": 23.458225806451615,
+      "unfinished_waiting_total_s": 22152.800000000017,
+      "unfinished_time_loss_total_s": 30938.77,
+      "all_waiting_total_s": 23158.65000000002,
+      "all_time_loss_total_s": 32393.18000000002,
+      "official_metrics": {
+        "avg_travel_time_s": 103.03,
+        "avg_waiting_time_s": 16.22,
+        "avg_queue_length_veh": 0.22,
+        "throughput_veh_per_h": 744.0,
+        "avg_decision_latency_ms": null,
+        "fuel_intensity_L_per_100km": 14.66,
+        "severe_conflict_exposure_per_10000": 3123.25,
+        "emergency_braking_exposure_per_1000": 5778.71,
+        "controlled_intersection_passages": 714,
+        "severe_conflict_events": 223,
+        "emergency_braking_events": 4126,
+        "departed": 831,
+        "arrived": 62,
+        "metric_sources": {
+          "avg_queue_length_veh": "incoming_lane_halting_count",
+          "throughput_veh_per_h": "finish_totals",
+          "fuel_intensity_L_per_100km": "fuel_powertrain_vehicle_totals_legacy_ml",
+          "severe_conflict_exposure_per_10000": "protocol_ttc_drac_per_controlled_intersection_passage",
+          "emergency_braking_exposure_per_1000": "protocol_hard_braking_per_controlled_intersection_passage",
+          "avg_travel_time_s": "tripinfo_completed",
+          "avg_waiting_time_s": "tripinfo_completed"
+        },
+        "warnings": [
+          "检测到 SUMO 1.12：按 1.14 以前的 mL/s 单位修正燃油遥测。"
+        ]
+      }
+    },
+    {
+      "status": "complete",
+      "method": "fixed",
+      "seed": 66502,
+      "session_id": "6d6b68d3-e253-4fc8-b717-fbca18184421",
+      "elapsed_s": 377.65248906899797,
+      "active": 769,
+      "departed": 831,
+      "arrived": 62,
+      "remaining": 775,
+      "halting": 77,
+      "waiting": 2721.2000000000003,
+      "mean_speed": 10.598356143151543,
+      "fuel_mg": 174230.7212276192,
+      "hard_braking": 8600,
+      "trip_records": 831,
+      "completed_trips": 62,
+      "unfinished_trips": 769,
+      "completion_rate": 0.07460890493381468,
+      "completed_duration_mean_s": 102.98145161290323,
+      "completed_waiting_mean_s": 16.18951612903226,
+      "completed_time_loss_mean_s": 23.46741935483871,
+      "unfinished_waiting_total_s": 22153.900000000023,
+      "unfinished_time_loss_total_s": 30910.070000000014,
+      "all_waiting_total_s": 23157.650000000023,
+      "all_time_loss_total_s": 32365.05000000001,
+      "official_metrics": {
+        "avg_travel_time_s": 102.98,
+        "avg_waiting_time_s": 16.19,
+        "avg_queue_length_veh": 0.22,
+        "throughput_veh_per_h": 744.0,
+        "avg_decision_latency_ms": null,
+        "fuel_intensity_L_per_100km": 14.67,
+        "severe_conflict_exposure_per_10000": 3071.53,
+        "emergency_braking_exposure_per_1000": 5741.94,
+        "controlled_intersection_passages": 713,
+        "severe_conflict_events": 219,
+        "emergency_braking_events": 4094,
+        "departed": 831,
+        "arrived": 62,
+        "metric_sources": {
+          "avg_queue_length_veh": "incoming_lane_halting_count",
+          "throughput_veh_per_h": "finish_totals",
+          "fuel_intensity_L_per_100km": "fuel_powertrain_vehicle_totals_legacy_ml",
+          "severe_conflict_exposure_per_10000": "protocol_ttc_drac_per_controlled_intersection_passage",
+          "emergency_braking_exposure_per_1000": "protocol_hard_braking_per_controlled_intersection_passage",
+          "avg_travel_time_s": "tripinfo_completed",
+          "avg_waiting_time_s": "tripinfo_completed"
+        },
+        "warnings": [
+          "检测到 SUMO 1.12：按 1.14 以前的 mL/s 单位修正燃油遥测。"
+        ]
+      }
+    },
+    {
+      "status": "complete",
+      "method": "fixed",
+      "seed": 66503,
+      "session_id": "a94f3ec3-b35b-4042-8a25-2205b9ec02ce",
+      "elapsed_s": 378.3702956949928,
+      "active": 769,
+      "departed": 831,
+      "arrived": 62,
+      "remaining": 775,
+      "halting": 77,
+      "waiting": 2725.7,
+      "mean_speed": 10.653094378095686,
+      "fuel_mg": 174199.87612532612,
+      "hard_braking": 8507,
+      "trip_records": 831,
+      "completed_trips": 62,
+      "unfinished_trips": 769,
+      "completion_rate": 0.07460890493381468,
+      "completed_duration_mean_s": 102.79677419354839,
+      "completed_waiting_mean_s": 16.379838709677422,
+      "completed_time_loss_mean_s": 23.409193548387094,
+      "unfinished_waiting_total_s": 22110.750000000036,
+      "unfinished_time_loss_total_s": 30861.899999999987,
+      "all_waiting_total_s": 23126.300000000017,
+      "all_time_loss_total_s": 32313.269999999986,
+      "official_metrics": {
+        "avg_travel_time_s": 102.8,
+        "avg_waiting_time_s": 16.38,
+        "avg_queue_length_veh": 0.22,
+        "throughput_veh_per_h": 744.0,
+        "avg_decision_latency_ms": null,
+        "fuel_intensity_L_per_100km": 14.66,
+        "severe_conflict_exposure_per_10000": 3123.25,
+        "emergency_braking_exposure_per_1000": 5739.5,
+        "controlled_intersection_passages": 714,
+        "severe_conflict_events": 223,
+        "emergency_braking_events": 4098,
+        "departed": 831,
+        "arrived": 62,
+        "metric_sources": {
+          "avg_queue_length_veh": "incoming_lane_halting_count",
+          "throughput_veh_per_h": "finish_totals",
+          "fuel_intensity_L_per_100km": "fuel_powertrain_vehicle_totals_legacy_ml",
+          "severe_conflict_exposure_per_10000": "protocol_ttc_drac_per_controlled_intersection_passage",
+          "emergency_braking_exposure_per_1000": "protocol_hard_braking_per_controlled_intersection_passage",
+          "avg_travel_time_s": "tripinfo_completed",
+          "avg_waiting_time_s": "tripinfo_completed"
+        },
+        "warnings": [
+          "检测到 SUMO 1.12：按 1.14 以前的 mL/s 单位修正燃油遥测。"
+        ]
+      }
+    },
+    {
+      "status": "complete",
+      "method": "fixed",
+      "seed": 66504,
+      "session_id": "44ee37c7-ba86-4318-b142-6295cf6506da",
+      "elapsed_s": 377.08382251899457,
+      "active": 769,
+      "departed": 831,
+      "arrived": 62,
+      "remaining": 775,
+      "halting": 77,
+      "waiting": 2721.7499999999995,
+      "mean_speed": 10.661185480207562,
+      "fuel_mg": 174233.20609347973,
+      "hard_braking": 8585,
+      "trip_records": 831,
+      "completed_trips": 62,
+      "unfinished_trips": 769,
+      "completion_rate": 0.07460890493381468,
+      "completed_duration_mean_s": 102.86370967741935,
+      "completed_waiting_mean_s": 16.293548387096774,
+      "completed_time_loss_mean_s": 23.393709677419356,
+      "unfinished_waiting_total_s": 22063.900000000034,
+      "unfinished_time_loss_total_s": 30936.680000000004,
+      "all_waiting_total_s": 23074.100000000024,
+      "all_time_loss_total_s": 32387.090000000007,
+      "official_metrics": {
+        "avg_travel_time_s": 102.86,
+        "avg_waiting_time_s": 16.29,
+        "avg_queue_length_veh": 0.22,
+        "throughput_veh_per_h": 744.0,
+        "avg_decision_latency_ms": null,
+        "fuel_intensity_L_per_100km": 14.69,
+        "severe_conflict_exposure_per_10000": 3113.6,
+        "emergency_braking_exposure_per_1000": 5855.54,
+        "controlled_intersection_passages": 713,
+        "severe_conflict_events": 222,
+        "emergency_braking_events": 4175,
+        "departed": 831,
+        "arrived": 62,
+        "metric_sources": {
+          "avg_queue_length_veh": "incoming_lane_halting_count",
+          "throughput_veh_per_h": "finish_totals",
+          "fuel_intensity_L_per_100km": "fuel_powertrain_vehicle_totals_legacy_ml",
+          "severe_conflict_exposure_per_10000": "protocol_ttc_drac_per_controlled_intersection_passage",
+          "emergency_braking_exposure_per_1000": "protocol_hard_braking_per_controlled_intersection_passage",
+          "avg_travel_time_s": "tripinfo_completed",
+          "avg_waiting_time_s": "tripinfo_completed"
+        },
+        "warnings": [
+          "检测到 SUMO 1.12：按 1.14 以前的 mL/s 单位修正燃油遥测。"
+        ]
+      }
+    },
+    {
+      "status": "complete",
+      "method": "fixed",
+      "seed": 66505,
+      "session_id": "dcf6bbb1-03d9-4e22-b50b-bcd0c35cdeea",
+      "elapsed_s": 379.10242954500427,
+      "active": 769,
+      "departed": 831,
+      "arrived": 62,
+      "remaining": 775,
+      "halting": 77,
+      "waiting": 2719.7,
+      "mean_speed": 10.5983434904141,
+      "fuel_mg": 174486.8452049235,
+      "hard_braking": 8443,
+      "trip_records": 831,
+      "completed_trips": 62,
+      "unfinished_trips": 769,
+      "completion_rate": 0.07460890493381468,
+      "completed_duration_mean_s": 102.96854838709677,
+      "completed_waiting_mean_s": 16.200806451612905,
+      "completed_time_loss_mean_s": 23.27016129032258,
+      "unfinished_waiting_total_s": 22063.000000000033,
+      "unfinished_time_loss_total_s": 30801.89999999999,
+      "all_waiting_total_s": 23067.450000000037,
+      "all_time_loss_total_s": 32244.65,
+      "official_metrics": {
+        "avg_travel_time_s": 102.97,
+        "avg_waiting_time_s": 16.2,
+        "avg_queue_length_veh": 0.22,
+        "throughput_veh_per_h": 744.0,
+        "avg_decision_latency_ms": null,
+        "fuel_intensity_L_per_100km": 14.67,
+        "severe_conflict_exposure_per_10000": 3099.58,
+        "emergency_braking_exposure_per_1000": 5661.99,
+        "controlled_intersection_passages": 713,
+        "severe_conflict_events": 221,
+        "emergency_braking_events": 4037,
+        "departed": 831,
+        "arrived": 62,
+        "metric_sources": {
+          "avg_queue_length_veh": "incoming_lane_halting_count",
+          "throughput_veh_per_h": "finish_totals",
+          "fuel_intensity_L_per_100km": "fuel_powertrain_vehicle_totals_legacy_ml",
+          "severe_conflict_exposure_per_10000": "protocol_ttc_drac_per_controlled_intersection_passage",
+          "emergency_braking_exposure_per_1000": "protocol_hard_braking_per_controlled_intersection_passage",
+          "avg_travel_time_s": "tripinfo_completed",
+          "avg_waiting_time_s": "tripinfo_completed"
+        },
+        "warnings": [
+          "检测到 SUMO 1.12：按 1.14 以前的 mL/s 单位修正燃油遥测。"
+        ]
+      }
+    },
+    {
+      "status": "complete",
+      "method": "fixed",
+      "seed": 66506,
+      "session_id": "d1fa6ecd-da8c-4bfc-8f5d-377f49b263cd",
+      "elapsed_s": 382.58290976400167,
+      "active": 769,
+      "departed": 831,
+      "arrived": 62,
+      "remaining": 775,
+      "halting": 77,
+      "waiting": 2725.749999999999,
+      "mean_speed": 10.686802875197008,
+      "fuel_mg": 174524.5499428029,
+      "hard_braking": 8618,
+      "trip_records": 831,
+      "completed_trips": 62,
+      "unfinished_trips": 769,
+      "completion_rate": 0.07460890493381468,
+      "completed_duration_mean_s": 102.04516129032258,
+      "completed_waiting_mean_s": 15.519354838709678,
+      "completed_time_loss_mean_s": 22.625645161290322,
+      "unfinished_waiting_total_s": 22255.600000000017,
+      "unfinished_time_loss_total_s": 31069.110000000033,
+      "all_waiting_total_s": 23217.800000000025,
+      "all_time_loss_total_s": 32471.900000000034,
+      "official_metrics": {
+        "avg_travel_time_s": 102.05,
+        "avg_waiting_time_s": 15.52,
+        "avg_queue_length_veh": 0.22,
+        "throughput_veh_per_h": 744.0,
+        "avg_decision_latency_ms": null,
+        "fuel_intensity_L_per_100km": 14.72,
+        "severe_conflict_exposure_per_10000": 3109.24,
+        "emergency_braking_exposure_per_1000": 5767.51,
+        "controlled_intersection_passages": 714,
+        "severe_conflict_events": 222,
+        "emergency_braking_events": 4118,
+        "departed": 831,
+        "arrived": 62,
+        "metric_sources": {
+          "avg_queue_length_veh": "incoming_lane_halting_count",
+          "throughput_veh_per_h": "finish_totals",
+          "fuel_intensity_L_per_100km": "fuel_powertrain_vehicle_totals_legacy_ml",
+          "severe_conflict_exposure_per_10000": "protocol_ttc_drac_per_controlled_intersection_passage",
+          "emergency_braking_exposure_per_1000": "protocol_hard_braking_per_controlled_intersection_passage",
+          "avg_travel_time_s": "tripinfo_completed",
+          "avg_waiting_time_s": "tripinfo_completed"
+        },
+        "warnings": [
+          "检测到 SUMO 1.12：按 1.14 以前的 mL/s 单位修正燃油遥测。"
+        ]
+      }
+    },
+    {
+      "status": "complete",
+      "method": "fixed",
+      "seed": 66507,
+      "session_id": "9f5a112b-c15b-4243-9538-720c8be1450c",
+      "elapsed_s": 379.41842631300096,
+      "active": 769,
+      "departed": 831,
+      "arrived": 62,
+      "remaining": 775,
+      "halting": 77,
+      "waiting": 2721.65,
+      "mean_speed": 10.60759159624295,
+      "fuel_mg": 174410.90363852037,
+      "hard_braking": 8643,
+      "trip_records": 831,
+      "completed_trips": 62,
+      "unfinished_trips": 769,
+      "completion_rate": 0.07460890493381468,
+      "completed_duration_mean_s": 102.7717741935484,
+      "completed_waiting_mean_s": 16.229032258064517,
+      "completed_time_loss_mean_s": 23.304354838709674,
+      "unfinished_waiting_total_s": 22122.150000000038,
+      "unfinished_time_loss_total_s": 30825.109999999968,
+      "all_waiting_total_s": 23128.35000000004,
+      "all_time_loss_total_s": 32269.97999999996,
+      "official_metrics": {
+        "avg_travel_time_s": 102.77,
+        "avg_waiting_time_s": 16.23,
+        "avg_queue_length_veh": 0.22,
+        "throughput_veh_per_h": 744.0,
+        "avg_decision_latency_ms": null,
+        "fuel_intensity_L_per_100km": 14.66,
+        "severe_conflict_exposure_per_10000": 3109.24,
+        "emergency_braking_exposure_per_1000": 5801.12,
+        "controlled_intersection_passages": 714,
+        "severe_conflict_events": 222,
+        "emergency_braking_events": 4142,
+        "departed": 831,
+        "arrived": 62,
+        "metric_sources": {
+          "avg_queue_length_veh": "incoming_lane_halting_count",
+          "throughput_veh_per_h": "finish_totals",
+          "fuel_intensity_L_per_100km": "fuel_powertrain_vehicle_totals_legacy_ml",
+          "severe_conflict_exposure_per_10000": "protocol_ttc_drac_per_controlled_intersection_passage",
+          "emergency_braking_exposure_per_1000": "protocol_hard_braking_per_controlled_intersection_passage",
+          "avg_travel_time_s": "tripinfo_completed",
+          "avg_waiting_time_s": "tripinfo_completed"
+        },
+        "warnings": [
+          "检测到 SUMO 1.12：按 1.14 以前的 mL/s 单位修正燃油遥测。"
+        ]
+      }
+    },
+    {
+      "status": "complete",
+      "method": "fixed",
+      "seed": 66508,
+      "session_id": "23a4f5f9-a416-4b9d-ba34-7777a21f12ea",
+      "elapsed_s": 380.8136251420001,
+      "active": 769,
+      "departed": 831,
+      "arrived": 62,
+      "remaining": 775,
+      "halting": 77,
+      "waiting": 2650.15,
+      "mean_speed": 10.625621498084845,
+      "fuel_mg": 174663.7029715478,
+      "hard_braking": 8689,
+      "trip_records": 831,
+      "completed_trips": 62,
+      "unfinished_trips": 769,
+      "completion_rate": 0.07460890493381468,
+      "completed_duration_mean_s": 102.69435483870969,
+      "completed_waiting_mean_s": 16.22822580645161,
+      "completed_time_loss_mean_s": 23.311774193548384,
+      "unfinished_waiting_total_s": 22125.000000000007,
+      "unfinished_time_loss_total_s": 30888.640000000018,
+      "all_waiting_total_s": 23131.150000000012,
+      "all_time_loss_total_s": 32333.970000000012,
+      "official_metrics": {
+        "avg_travel_time_s": 102.69,
+        "avg_waiting_time_s": 16.23,
+        "avg_queue_length_veh": 0.22,
+        "throughput_veh_per_h": 744.0,
+        "avg_decision_latency_ms": null,
+        "fuel_intensity_L_per_100km": 14.7,
+        "severe_conflict_exposure_per_10000": 3071.53,
+        "emergency_braking_exposure_per_1000": 5796.63,
+        "controlled_intersection_passages": 713,
+        "severe_conflict_events": 219,
+        "emergency_braking_events": 4133,
+        "departed": 831,
+        "arrived": 62,
+        "metric_sources": {
+          "avg_queue_length_veh": "incoming_lane_halting_count",
+          "throughput_veh_per_h": "finish_totals",
+          "fuel_intensity_L_per_100km": "fuel_powertrain_vehicle_totals_legacy_ml",
+          "severe_conflict_exposure_per_10000": "protocol_ttc_drac_per_controlled_intersection_passage",
+          "emergency_braking_exposure_per_1000": "protocol_hard_braking_per_controlled_intersection_passage",
+          "avg_travel_time_s": "tripinfo_completed",
+          "avg_waiting_time_s": "tripinfo_completed"
+        },
+        "warnings": [
+          "检测到 SUMO 1.12：按 1.14 以前的 mL/s 单位修正燃油遥测。"
+        ]
+      }
+    },
+    {
+      "status": "failed",
+      "method": "ours",
+      "seed": 66501,
+      "session_id": "747a1d4c-5fab-43e3-83d2-17a4fc54741c",
+      "elapsed_s": 384.96275266100565,
+      "error": "RuntimeError: missing official metrics: emergency_braking_exposure_per_1000, severe_conflict_exposure_per_10000"
+    },
+    {
+      "status": "failed",
+      "method": "ours",
+      "seed": 66502,
+      "session_id": "0229efce-01b1-4ff3-878d-c66169522fb5",
+      "elapsed_s": 387.3631910749973,
+      "error": "RuntimeError: missing official metrics: emergency_braking_exposure_per_1000, severe_conflict_exposure_per_10000"
+    },
+    {
+      "status": "failed",
+      "method": "ours",
+      "seed": 66503,
+      "session_id": "2f6f4902-dd6f-4fe8-b6e4-11203847d9da",
+      "elapsed_s": 387.45018778300437,
+      "error": "RuntimeError: missing official metrics: emergency_braking_exposure_per_1000, severe_conflict_exposure_per_10000"
+    },
+    {
+      "status": "failed",
+      "method": "ours",
+      "seed": 66504,
+      "session_id": "6c4e18b0-9e7e-4cbf-9506-520b84f01f00",
+      "elapsed_s": 387.05375400499906,
+      "error": "RuntimeError: missing official metrics: emergency_braking_exposure_per_1000, severe_conflict_exposure_per_10000"
+    },
+    {
+      "status": "failed",
+      "method": "ours",
+      "seed": 66505,
+      "session_id": "cea6febd-21d1-4962-889a-443b8d9bceca",
+      "elapsed_s": 386.741234248002,
+      "error": "RuntimeError: missing official metrics: emergency_braking_exposure_per_1000, severe_conflict_exposure_per_10000"
+    },
+    {
+      "status": "failed",
+      "method": "ours",
+      "seed": 66506,
+      "session_id": "2e99584b-5d1b-4896-b01d-9f085b415b9b",
+      "elapsed_s": 388.1321914950022,
+      "error": "RuntimeError: missing official metrics: emergency_braking_exposure_per_1000, severe_conflict_exposure_per_10000"
+    },
+    {
+      "status": "failed",
+      "method": "ours",
+      "seed": 66507,
+      "session_id": "afb8b12e-db92-4152-9a3d-018d18dc5dd0",
+      "elapsed_s": 387.65233148800326,
+      "error": "RuntimeError: missing official metrics: emergency_braking_exposure_per_1000, severe_conflict_exposure_per_10000"
+    },
+    {
+      "status": "failed",
+      "method": "ours",
+      "seed": 66508,
+      "session_id": "1f84f7d0-7685-4824-b150-4b79cafc45db",
+      "elapsed_s": 387.81318474900036,
+      "error": "RuntimeError: missing official metrics: emergency_braking_exposure_per_1000, severe_conflict_exposure_per_10000"
+    },
+    {
+      "status": "failed",
+      "method": "senior",
+      "seed": 66501,
+      "session_id": "69833ae0-7b7c-4ed4-86ea-c76e23b07747",
+      "elapsed_s": 385.4856776669985,
+      "error": "RuntimeError: missing official metrics: emergency_braking_exposure_per_1000, severe_conflict_exposure_per_10000"
+    },
+    {
+      "status": "failed",
+      "method": "senior",
+      "seed": 66502,
+      "session_id": "07346ba4-8a12-4a81-ae50-d1803b632d8b",
+      "elapsed_s": 385.0326987790031,
+      "error": "RuntimeError: missing official metrics: emergency_braking_exposure_per_1000, severe_conflict_exposure_per_10000"
+    },
+    {
+      "status": "failed",
+      "method": "senior",
+      "seed": 66503,
+      "session_id": "0bfb566f-e633-4f30-8e58-8aba4c58b24c",
+      "elapsed_s": 382.8681172509969,
+      "error": "RuntimeError: missing official metrics: emergency_braking_exposure_per_1000, severe_conflict_exposure_per_10000"
+    },
+    {
+      "status": "failed",
+      "method": "senior",
+      "seed": 66504,
+      "session_id": "776923fb-5e6a-4c80-9c6e-eef7ce3f1596",
+      "elapsed_s": 383.96300627599703,
+      "error": "RuntimeError: missing official metrics: emergency_braking_exposure_per_1000, severe_conflict_exposure_per_10000"
+    },
+    {
+      "status": "failed",
+      "method": "senior",
+      "seed": 66505,
+      "session_id": "86504a44-fc40-404f-a255-c8a5961e7ac5",
+      "elapsed_s": 385.240829164999,
+      "error": "RuntimeError: missing official metrics: emergency_braking_exposure_per_1000, severe_conflict_exposure_per_10000"
+    },
+    {
+      "status": "failed",
+      "method": "senior",
+      "seed": 66506,
+      "session_id": "8015b2fc-1f15-413d-917a-237fcb380f83",
+      "elapsed_s": 384.4706626689949,
+      "error": "RuntimeError: missing official metrics: emergency_braking_exposure_per_1000, severe_conflict_exposure_per_10000"
+    },
+    {
+      "status": "failed",
+      "method": "senior",
+      "seed": 66507,
+      "session_id": "105ebfd1-95e3-4c85-9138-530487f38551",
+      "elapsed_s": 385.0256508390012,
+      "error": "RuntimeError: missing official metrics: emergency_braking_exposure_per_1000, severe_conflict_exposure_per_10000"
+    },
+    {
+      "status": "failed",
+      "method": "senior",
+      "seed": 66508,
+      "session_id": "35fa13c4-97f5-480d-926b-0804ee436bf1",
+      "elapsed_s": 385.61118372000055,
+      "error": "RuntimeError: missing official metrics: emergency_braking_exposure_per_1000, severe_conflict_exposure_per_10000"
+    }
+  ]
+}

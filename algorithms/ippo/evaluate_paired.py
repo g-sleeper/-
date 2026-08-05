@@ -39,6 +39,10 @@ from algorithms.ippo.controller import (  # noqa: E402
     load_checkpoint_metadata,
 )
 from simulation.sumo.session import SimulationConfig, SimulationManager  # noqa: E402
+from simulation.sumo.tripinfo import (  # noqa: E402
+    parse_tripinfo_diagnostics,
+    residual_mismatch,
+)
 
 
 logging.basicConfig(
@@ -68,11 +72,14 @@ SUMMARY_METRICS = (
     "completed_trips",
     "unfinished_trips",
     "completion_rate",
+    "residual_mismatch",
     "completed_duration_mean_s",
     "completed_waiting_mean_s",
     "completed_time_loss_mean_s",
     "unfinished_waiting_total_s",
     "all_waiting_total_s",
+    "end_waiting_total_s",
+    "end_waiting_mean_s",
     "all_time_loss_total_s",
 )
 
@@ -95,44 +102,8 @@ def _mean(values: Sequence[float]) -> float | None:
 
 
 def _parse_tripinfo(path: Path) -> dict:
-    completed: list[dict[str, float]] = []
-    unfinished: list[dict[str, float]] = []
-    for _, element in ET.iterparse(path, events=("end",)):
-        if element.tag != "tripinfo":
-            continue
-        record = {
-            "duration": float(element.get("duration", "0")),
-            "waiting": float(element.get("waitingTime", "0")),
-            "time_loss": float(element.get("timeLoss", "0")),
-        }
-        target = completed if float(element.get("arrival", "-1")) >= 0.0 else unfinished
-        target.append(record)
-        element.clear()
-
-    completed_durations = [item["duration"] for item in completed]
-    completed_waiting = [item["waiting"] for item in completed]
-    completed_loss = [item["time_loss"] for item in completed]
-    all_records = completed + unfinished
-    total = len(all_records)
-    return {
-        "trip_records": total,
-        "completed_trips": len(completed),
-        "unfinished_trips": len(unfinished),
-        "completion_rate": len(completed) / total if total else None,
-        "completed_duration_mean_s": _mean(completed_durations),
-        "completed_waiting_mean_s": _mean(completed_waiting),
-        "completed_time_loss_mean_s": _mean(completed_loss),
-        "unfinished_waiting_total_s": float(
-            sum(item["waiting"] for item in unfinished)
-        ),
-        "unfinished_time_loss_total_s": float(
-            sum(item["time_loss"] for item in unfinished)
-        ),
-        "all_waiting_total_s": float(sum(item["waiting"] for item in all_records)),
-        "all_time_loss_total_s": float(
-            sum(item["time_loss"] for item in all_records)
-        ),
-    }
+    """TripInfo 诊断（统一口径，见 simulation/sumo/tripinfo.py）。"""
+    return parse_tripinfo_diagnostics(path)
 
 
 def _snapshot_metrics(snapshot) -> dict:
@@ -217,7 +188,7 @@ def _run_evaluation(request: Mapping[str, object]) -> dict:
             raise RuntimeError(
                 "missing official metrics: " + ", ".join(missing_official)
             )
-        return {
+        result = {
             "status": "complete",
             "method": method,
             "seed": seed,
@@ -227,6 +198,10 @@ def _run_evaluation(request: Mapping[str, object]) -> dict:
             **_parse_tripinfo(tripinfo_path),
             "official_metrics": official_metrics,
         }
+        result["residual_mismatch"] = residual_mismatch(
+            result["unfinished_trips"], result["remaining"]
+        )
+        return result
     except BaseException as exc:
         if session_id is not None:
             try:
@@ -332,6 +307,12 @@ def _summarize(rows: Sequence[Mapping[str, object]]) -> dict:
                     ),
                     "all_waiting_total_mean_delta_s": _paired_mean_delta(
                         pairs, "all_waiting_total_s"
+                    ),
+                    "end_waiting_total_mean_delta_s": _paired_mean_delta(
+                        pairs, "end_waiting_total_s"
+                    ),
+                    "unfinished_waiting_total_mean_delta_s": _paired_mean_delta(
+                        pairs, "unfinished_waiting_total_s"
                     ),
                 }
         summary[method] = item
