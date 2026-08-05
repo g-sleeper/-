@@ -127,5 +127,5 @@
 - 按用户指令 A+：立即归档封存 MAPPO-v1 成果，**不解除 hard stop，不运行 Phase 14，不等待 GPU**。
 - 生成 `algorithms/mappo/ARCHIVE_MANIFEST.md`（125 个 checkpoint 的 model_version/critic_scope/episode/generation/seeds/size/SHA-256 + 源码与 SUMO 产物哈希 + 复现命令）。
 - findings.md 写入冻结结论层级（已证实/未证实/不应声称）与 Phase 14 Deferred gate 恢复条件。
-- 归档提交: `<archive_commit>`（提交后回填）
+- 归档提交: `e427d8f`（提交后回填）
 - 未 push，符合约定。

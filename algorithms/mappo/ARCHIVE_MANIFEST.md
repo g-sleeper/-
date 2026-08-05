@@ -7,7 +7,7 @@
 - 归档日期: 2026-08-05
 - 分支: `codex/mappo-v1`
 - 基线提交: `e5d6f7c` (docs(algorithms): expand usage and evaluation guide)
-- 归档提交: `<archive_commit>`（提交后回填）
+- 归档提交: `e427d8f`（提交后回填）
 - 性质: **研究归档（负结果）**，非成功算法版本。v1/v1.1-AS 已按预注册 hard stop 冻结。
 - Phase 14 (Jacobian probe / MAPPO-v2 Actor-factor): **Deferred / conditional gate**，不属于当前工作范围。
 
