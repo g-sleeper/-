@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "repository_commit": "d4a8362ccedf513be229bd60f2d3dc46dbfa7c0f",
+  "repository_dirty": false,
+  "frozen_seeds": {
+    "dev": [
+      66501,
+      66502,
+      66503,
+      66504,
+      66505,
+      66506,
+      66507,
+      66508
+    ],
+    "final": [
+      77501,
+      77502,
+      77503,
+      77504,
+      77505,
+      77506,
+      77507,
+      77508,
+      77509,
+      77510
+    ]
+  },
+  "selected_anchor_id": "senior",
+  "anchor_candidate_hashes": {
+    "fixed": null,
+    "senior": "pinned-ref:2df19c3ac3bda831d1dbec3a5c2f50f216f4b652",
+    "ippo_v8_ep160": "4055ec30bcd03c65572720cea38e51a338f466c351e21124be5fa683e6339449",
+    "mappo_cooperative_ep160": "2fef38f7fbdd90250770a2c5f5ac7b9a7e3e68e919259f0392c1b16076a276f1"
+  },
+  "bootstrap": {
+    "b": 100000,
+    "seed": 20260806,
+    "alpha": 0.05,
+    "min_valid_ratio": 0.9
+  },
+  "final_checkpoint_sha256": "bfd3c99a4cffc36d1cb2ac695620d16aa4f44df32a325eebbdec0b1765267817",
+  "artifacts": {
+    "network": "ca0adc2edffe0b4db746e561771b56b87607995278e0c557561ac2f4a933bd34",
+    "baseline_routes": "82584cb91d17bb6a294e4bddcddb2daae0af60df9aa4d2a3eda888cc0504d34c",
+    "session_generator": "1995a7944d3f886ac6c6d2891cb613a51b613c6cee88beae6cea2c97ef66a995",
+    "metric_collector": "65d06b6908f7b20dc42d1b8375ee2c8e45ee7e553c8d2e4c08895745618fcc88",
+    "gate_stats": "5dc01b78fc521f0d3456e334d89ebfad9b0d204e7a24ca9298a0d7c59e726cfa",
+    "preregistration_vrc": "168be6b346635bf8d01054df9ea77923bec994d6dc1b70b5b466ef07e95ea3be",
+    "unified_schema": "7f6c43c16c14612d5708a399c897965cd423bdbfe9417987f9156032b93e8081",
+    "technical_spec": "e6759c334a0377134054dee05ba26cf139eaed66b444a1e2ded63f151f529742"
+  },
+  "v2x_config_hash": "fa7eb18251b1164ca5d3a138792c5822d3efb376e5e84732bb1d4716924557c2",
+  "m0": {
+    "status": "fail",
+    "checks": {
+      "wiring": true,
+      "schema": true,
+      "exposure": true,
+      "observer_interval_1s": true,
+      "fuel_four_checks": false
+    },
+    "fuel_audit_status": "blocked",
+    "wiring": {
+      "fixed": "ok",
+      "senior": "ok",
+      "ippo_v8_ep160": "ok",
+      "mappo_cooperative_ep160": "ok",
+      "vrc_full": "ok",
+      "vrc_nocollab": "ok"
+    }
+  },
+  "dev_rehearsal": {
+    "verdict": "DEV_BLOCKED",
+    "reasons": null,
+    "report_sha256": "388877f75764eafdccf3951e4ecd105e6bd611f5264126e665096e457214f2e4"
+  },
+  "final_evaluation": {
+    "output_sha256": "pending",
+    "seeds": [
+      77501,
+      77502,
+      77503,
+      77504,
+      77505,
+      77506,
+      77507,
+      77508,
+      77509,
+      77510
+    ]
+  },
+  "run_commands": {
+    "fixed": "python -m algorithms.maxpressure_benchmark.evaluate --methods fixed --seeds 66501..66508 --workers 8 --duration 300 --intersections 20 --period off_peak --step-length 0.1",
+    "senior": "python -m algorithms.maxpressure_benchmark.evaluate --methods senior --seeds 66501..66508 --workers 8 --duration 300 --intersections 20 --period off_peak --step-length 0.1",
+    "ippo_v8_ep160": "python algorithms/ippo/evaluate_ckpt.py algorithms/ippo/runs/v8_full160_pair3_step01/ippo_v8_20tls_ep160.pt --seeds 66501..66508 --duration 300 --action-interval 15 --step-length 0.1",
+    "mappo_cooperative_ep160": "python algorithms/mappo/evaluate_checkpoint.py --checkpoint algorithms/mappo/runs/cooperative_mappo_v1/full_baseline_20tls_ep160_seed95501_step01/global/cooperative_mappo_ep160.pt --seeds 66501..66508 --workers 8 --duration 300 --period off_peak --step-length 0.1 --preset xiongan_20",
+    "vrc_full": "python -m algorithms.coslight.evaluate --methods model --checkpoint algorithms/coslight/runs/vrc/step_b/final.pt --seed 66500 --episodes 8 --workers 8 --duration 300 --period off_peak --intersections 20 --top-k 5 --step-length 0.1 --ai-frame-interval 1.0 --vrc-mode real --v2x-penetration 0.6 --v2x-paired-seeds --v2x-default-latency-ms 100 --v2x-latency-jitter-ms 50 --v2x-drop-rate 0.05 --vrc-ttl-s 10.0",
+    "vrc_nocollab": "python -m algorithms.coslight.evaluate --methods model --checkpoint algorithms/coslight/runs/vrc/step_b/final.pt --seed 66500 --episodes 8 --workers 8 --duration 300 --period off_peak --intersections 20 --top-k 5 --step-length 0.1 --ai-frame-interval 1.0 --vrc-mode nocollab"
+  }
+}
