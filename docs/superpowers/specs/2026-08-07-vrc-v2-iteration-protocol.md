@@ -213,3 +213,59 @@ probe（`diagnosis_v3.json`，seeds 66501–66508）：
   不阻塞 v3 机制工作。
 - 二级门禁（travel time/queue/throughput/unfinished/fuel/safety）本轮未重跑：
   H1 主指标 Full 0/8 vs senior 已决定性 FAIL，迭代按协议停止在门禁处。
+
+## 9. Step B-v3（方案 3 结构修正 + 决策节拍 dt5，2026-08-07）
+
+### 9.1 已确认事实（结构违规，离线 probe 证据）
+
+- **方案 3 v1.2 §1/§2.4 结构违规**：`_actor_logits` 把 `collaborator_context`
+  拼进 `actor_context`，协作上下文同时进入本地 `phase_actor_head`/`actor_head`
+  （`z^local` 计算图），违反冻结设计 `z^collab = collab_bias(collab_ctx)[a]`
+  与 "delivered 协作者信息不进入 z^local 的计算图"（scheme3 v1.2 §1）。
+- 离线分解（`step_b_v2/final.pt` × `probe_full_dt5`，8 dev seeds × 600
+  agent-决策，`diagnose_vrc_collab_scope.py`）：
+  - legacy 泄漏（ctx 经相位头对 Full−NoCollab logit 差值的贡献）：
+    pooled mean|·| = **0.510**（seed 66501 = 0.448）；
+  - 纯 `collab_bias` 贡献 pooled mean|·| = **0.230**；
+  - 修复后（`use_phase_collab_context=False`）：Full−NoCollab delta 与
+    `collab_bias(ctx)−collab_bias(0)` 逐元素一致（max diff 2.4e-7，
+    float32 噪声）→ 本地头逐位一致；
+  - 离线重算与线上 rollout 动作一致率 = **1.000**（`recorded_match_rate_legacy`）
+    → 分解忠实，可复现。
+
+### 9.2 决策 D-2026-08-07-06：结构修正 phase_collab_scope=local（commit b07d53e）
+
+- 实现：`COSLIGHT_PHASE_COLLAB_SCOPE`（`collab`|`local`）env 与 CLI
+  `--phase-collab-scope`；`use_phase_collab_context=False` 时相位头上下文
+  置零，协作只经 `collab_bias`；checkpoint 记录
+  `model_config.phase_collab_scope`；旧 checkpoint 缺字段默认 `collab`
+  （历史结果可复现）。
+- 语义：`local` = 冻结方案 3 v1.2 语义；`collab` = 历史实现（仅复现用）。
+- 测试：`test_controller.py` 新增 4 项（local 精确限制 / 默认 legacy /
+  env 覆盖 / checkpoint 往返）；`pytest algorithms` **803 passed**。
+
+### 9.3 决策 D-2026-08-07-07：Step B-v3 采用 `COSLIGHT_JOINT_DECISION_INTERVAL=5.0`
+
+- 证据（8 dev seeds，step_b_v2 checkpoint，评估）：
+  - NoCollab dt5-env：waiting 约 238–283 s、arrived 75–76，远优于 dt15
+    （waiting 约 410–464 s、arrived ~74）；
+  - Full dt5-env 仍差（waiting 约 1834–2286 s），但该 Full 是 legacy 结构
+    训练+推理（泄漏污染），**不能作为 local 结构的判据**；
+  - senior MaxPressure 锚点决策回调节拍 5 s。
+- 说明（诚实口径）：`env=5.0` 的实测决策点间隔约 **10 s**
+  （5,15,25,…,295；SUMO 黄+全红过渡约 5 s + 最小绿灯 5 s），比 dt15 的
+  15 s 真实节拍快 1/3，且与 senior 的 5 s 回调节拍同量级。预注册只冻结
+  step 0.1 / `ai_frame_interval_seconds=1.0`，未冻结决策间隔 → 本决策为
+  版本化配置决策，不触碰冻结门禁数值/种子/统计规程。
+- Step B-v3 训练配置 = Step B-v2 全部配置 + `--phase-collab-scope local`
+  + env `COSLIGHT_JOINT_DECISION_INTERVAL=5.0`；输出
+  `algorithms/coslight/runs/vrc/step_b_v3/final.pt`；warm start 同
+  `stage1_local_v16_curriculum600_ppo1_ep12/final.pt`。
+
+### 9.4 下一步
+
+1. 训练 Step B-v3（见 9.3），完成后三线 dev 评估（Full / NoCollab /
+   senior，dt5-env、`--phase-collab-scope local`、开 probe）。
+2. 判主指标 M（Full vs senior、Full vs NoCollab）与二级门禁（燃油等）。
+3. 若 Full 仍 < NoCollab / senior，进入方案 3 v3 机制（协作 residual gate
+   β(t)、Top-K churn 平滑、K=2/3 vs 5 dev 比较），不提前调 alpha。
