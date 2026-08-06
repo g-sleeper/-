@@ -185,3 +185,109 @@ def test_feature_dimensions_frozen():
     assert LOCAL_FEATURE_DIM == VRC_LOCAL_FEATURE_DIM == 8
     assert DERIVED_FEATURE_DIM == VRC_DERIVED_FEATURE_DIM == 6
     assert MSG_FEATURE_DIM == LOCAL_FEATURE_DIM + DERIVED_FEATURE_DIM == 14
+
+
+def _spat_message(source_id, sim_time, delivered_at, vrc_valid=True):
+    """Deterministic white-box delivered SPaT (bypasses hub timing)."""
+    from algorithms.v2x.messages import V2XMessage
+    payload = {
+        "vrc_valid": vrc_valid,
+        "vrc_local_features": [0.0] * VRC_LOCAL_FEATURE_DIM,
+        "vrc_derived_features": [0.0] * VRC_DERIVED_FEATURE_DIM,
+    }
+    return V2XMessage(
+        message_type="SPaT",
+        message_id=f"spat-{source_id}",
+        schema_version="1.0",
+        run_id="run_vrc",
+        episode_id="ep_vrc",
+        frame_id="f",
+        sequence_no=1,
+        sim_time=sim_time,
+        source_id=source_id,
+        destination="cloud",
+        correlation_id=None,
+        payload=payload,
+        delivered_at=delivered_at,
+    )
+
+
+def test_cold_start_empty_candidate():
+    bridge = LearnedV2XBridge(config=V2XConfig(
+        penetration_rate=1.0, default_latency_ms=0.0, drop_rate=0.0))
+    _init(bridge)
+    tensors = bridge.policy_tensors(0.0, ["a", "b"])
+    assert tensors["candidate_mask"].shape == (2, 2)
+    assert not tensors["candidate_mask"].any()
+    assert not tensors["message_features"].any()
+    assert not tensors["message_age"].any()
+    assert not tensors["message_delay"].any()
+
+
+def test_ttl_hard_filter_and_soft_age_feature():
+    bridge = LearnedV2XBridge(config=V2XConfig(
+        penetration_rate=1.0, default_latency_ms=0.0, drop_rate=0.0))
+    _init(bridge)
+    bridge._delivered_spat["b"] = _spat_message("b", sim_time=0.0, delivered_at=0.0)
+    # 5.1s / 9.9s：均未过期，age_norm 可区分（0.51 vs 0.99）
+    early = bridge.policy_tensors(5.1, ["a", "b"])
+    late = bridge.policy_tensors(9.9, ["a", "b"])
+    assert early["candidate_mask"][0, 1]
+    assert late["candidate_mask"][0, 1]
+    assert early["message_age"][0, 1] == pytest.approx(0.51)
+    assert late["message_age"][0, 1] == pytest.approx(0.99)
+    assert early["message_age"][0, 1] != late["message_age"][0, 1]
+    # 10.0s：严格 < TTL → 移出候选；age 特征仍可见（soft，clamp 到 1）
+    boundary = bridge.policy_tensors(10.0, ["a", "b"])
+    assert not boundary["candidate_mask"][0, 1]
+    assert boundary["message_age"][0, 1] == pytest.approx(1.0)
+    # delay = (delivered_at - sim_time)/TTL：投递时刻 6.0、生成时刻 1.0 → 0.5
+    bridge._delivered_spat["b"] = _spat_message("b", sim_time=1.0, delivered_at=6.0)
+    delayed = bridge.policy_tensors(10.0, ["a", "b"])
+    assert delayed["message_delay"][0, 1] == pytest.approx(0.5)
+    assert delayed["message_age"][0, 1] == pytest.approx(0.4)
+    assert delayed["candidate_mask"][0, 1]          # age=4 < 10 → fresh
+    stale = bridge.policy_tensors(16.0, ["a", "b"])
+    assert not stale["candidate_mask"][0, 1]        # age=10 → 过期
+    assert stale["message_age"][0, 1] == pytest.approx(1.0)
+
+
+def test_real_mode_frozen_config_partial_penetration():
+    # 冻结配置：渗透率 0.6（capability_seed=7 → 2 辆车中恰好 1 辆网联）、
+    # 基础延迟 100ms + 抖动 ±50ms、丢包 5%、消息周期 5s。
+    cfg = V2XConfig(
+        penetration_rate=0.6, capability_seed=7, network_seed=7,
+        default_latency_ms=100.0, latency_jitter_ms=50.0, drop_rate=0.05,
+        bsm_interval_s=5.0, intent_interval_s=5.0, spat_interval_s=5.0,
+        rsm_interval_s=5.0)
+    bridge = LearnedV2XBridge(config=cfg)
+    _init(bridge)
+    # SPaT 从首个发布帧（t=0）起统计，保证 delivered ⊆ published 口径一致
+    delivered = []
+    bridge._hub.subscribe("SPaT", delivered.append)
+    bridge.on_step(_step(0.0), {})
+    published = 2                       # t=0 帧：a、b 各一帧
+    enabled = {vid: cap.v2x_enabled for vid, cap in bridge._capabilities.items()}
+    # 部分渗透：至少一辆网联、至少一辆非网联
+    assert any(enabled.values())
+    assert not all(enabled.values())
+    assert enabled["car_a"] is True and enabled["car_b"] is False
+    # 非网联车辆不产生 BSM/INTENT；网联车辆产生（t=0 与 t=5 各一轮）
+    bsm_events = []
+    bridge._hub.subscribe("BSM", bsm_events.append)
+    intent_events = []
+    bridge._hub.subscribe("INTENT", intent_events.append)
+    bridge.on_step(_step(5.0), {})      # 顺带投递 t=0 帧（延迟 50–150ms）
+    bridge._hub.advance(5.2)            # 投递 t=5 帧
+    published += 2                       # t=5 帧：a、b 各一帧
+    assert len(bsm_events) >= 1
+    assert all(e.source_id == "car_a" for e in bsm_events)
+    assert len(intent_events) >= 1
+    assert all(e.source_id == "car_a" for e in intent_events)
+    # 丢包统计：投递数不超过发布数；固定 network_seed=7 下窗口内必有丢包帧
+    for t in range(10, 130, 5):
+        bridge.on_step(_step(float(t)), {})
+        bridge._hub.advance(float(t) + 0.2)
+        published += 2                  # a、b 各一帧
+    assert len(delivered) <= published
+    assert len(delivered) < published   # 0.95^52 ≈ 0.07（seed=7 下确定性成立）
