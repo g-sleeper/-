@@ -3187,3 +3187,18 @@ def test_step_orders_vrc_pre_before_decision_and_post_after(monkeypatch):
     )
     coslight.step(_step_payload(0, a_in=5, a_out=1, b_in=5, b_out=1))
     assert calls == ["pre_step", "step_impl", "v2x_step", "post_step"]
+
+
+def test_joint_decision_interval_default_and_env(monkeypatch):
+    """决策间隔默认 15.0，且 COSLIGHT_JOINT_DECISION_INTERVAL 可覆盖。"""
+    monkeypatch.delenv("COSLIGHT_JOINT_DECISION_INTERVAL", raising=False)
+    assert coslight._joint_decision_interval() == 15.0
+    monkeypatch.setenv("COSLIGHT_JOINT_DECISION_INTERVAL", "5.0")
+    assert coslight._joint_decision_interval() == 5.0
+    monkeypatch.setenv("COSLIGHT_JOINT_DECISION_INTERVAL", "0")
+    try:
+        coslight._joint_decision_interval()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-positive interval must raise")

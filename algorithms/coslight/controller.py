@@ -285,6 +285,9 @@ def _write_vrc_probe_log(payload: dict) -> None:
         "actions": np.asarray(
             [record["actions"] for record in _vrc_probe_records]
         ),
+        "reference_actions": np.asarray(
+            [record["reference_actions"] for record in _vrc_probe_records]
+        ),
         "collaborators": np.asarray(
             [record["collaborators"] for record in _vrc_probe_records]
         ),
@@ -338,6 +341,23 @@ VRC_TTL_DEFAULT = 10.0
 # but signal PPO transitions use a fixed horizon.  This interval is longer than
 # the production yellow + all-red transition (3 + 2 seconds) plus minimum green.
 JOINT_DECISION_INTERVAL = 15.0
+
+def _joint_decision_interval() -> float:
+    """Decision cadence for joint signal control (env-configurable)."""
+    raw = os.environ.get("COSLIGHT_JOINT_DECISION_INTERVAL", "")
+    if not raw:
+        return JOINT_DECISION_INTERVAL
+    try:
+        value = float(raw)
+    except (TypeError, ValueError):
+        raise ValueError(
+            "COSLIGHT_JOINT_DECISION_INTERVAL must be a positive number"
+        )
+    if not math.isfinite(value) or value <= 0.0:
+        raise ValueError(
+            "COSLIGHT_JOINT_DECISION_INTERVAL must be a positive number"
+        )
+    return value
 
 # PPO.
 LR = 3e-4
@@ -2785,7 +2805,7 @@ def _can_issue_joint_signal_decision(
     if (
         _last_joint_decision_time is not None
         and simulation_time + 1e-9
-        < _last_joint_decision_time + JOINT_DECISION_INTERVAL
+        < _last_joint_decision_time + _joint_decision_interval()
     ):
         return False
     for tid in _tls_order:
@@ -3714,7 +3734,7 @@ def _step_impl(payload: dict) -> dict:
         episode_duration = _training_episode_duration_s()
         if (
             episode_duration is not None
-            and simulation_time + JOINT_DECISION_INTERVAL
+            and simulation_time + _joint_decision_interval()
             > episode_duration + 1e-6
         ):
             if _model is None:
@@ -3936,6 +3956,7 @@ def _step_impl(payload: dict) -> dict:
                     "message_age": probe_tensors["message_age"].copy(),
                     "message_delay": probe_tensors["message_delay"].copy(),
                     "actions": action_indices.copy(),
+                    "reference_actions": reference_actions.copy(),
                     "collaborators": policy_output.collaborators.squeeze(0)
                     .cpu()
                     .numpy()
@@ -4311,14 +4332,14 @@ def ingest_parallel_rollouts(
             or not np.isfinite(transition_durations).all()
             or not np.allclose(
                 transition_durations,
-                JOINT_DECISION_INTERVAL,
+                _joint_decision_interval(),
                 rtol=0.0,
                 atol=1e-3,
             )
         ):
             raise ValueError(
                 "Parallel transition durations must all match the fixed "
-                f"{JOINT_DECISION_INTERVAL:.1f}s PPO horizon"
+                f"{_joint_decision_interval():.1f}s PPO horizon"
             )
 
         normalized = [
