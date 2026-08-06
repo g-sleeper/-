@@ -915,9 +915,9 @@ git commit -m "feat(v2x): real-mode VRC bridge - TTL, freshness, penetration sub
 
 设计：`_run_sumo_worker` 已由 Task 0.5 透传 `COSLIGHT_VRC_MODE` 与 V2X env；本任务验证训练 collect 路径下 `_vrc_step`/`_vrc_policy_tensors` 被调用（用 monkeypatch 计数器），并做一次 2-episode smoke 训练。
 
-- [ ] **Step 1: 写失败测试**（monkeypatch `controller._vrc_policy_tensors` 计数，断言 collect 模式每决策调用 ≥1 次）
+- [x] **Step 1: 写失败测试**（monkeypatch `controller._vrc_policy_tensors` 计数，断言 collect 模式每决策调用 ≥1 次）
 
-- [ ] **Step 2: 实现**（若缺 env 透传则补齐；校验 `--vrc-mode real` 时 `--step-length 0.1` 与 `--ai-frame-interval 1.0` 必须显式传——不一致直接 parser.error，防静默动力学漂移）
+- [x] **Step 2: 实现**（若缺 env 透传则补齐；校验 `--vrc-mode real` 时 `--step-length 0.1` 与 `--ai-frame-interval 1.0` 必须显式传——不一致直接 parser.error，防静默动力学漂移）
 
 ```python
 if args.vrc_mode != "off":
@@ -927,7 +927,7 @@ if args.vrc_mode != "off":
         parser.error("vrc training requires --ai-frame-interval 1.0 (pre-reg §1)")
 ```
 
-- [ ] **Step 3: 单测 + smoke**
+- [x] **Step 3: 单测 + smoke**
 
 ```bash
 cd /home/kemove/devdata1/gsb/citypulse-v2x-sim && /home/kemove/anaconda3/envs/v2x-ai-py310/bin/python -m pytest algorithms/coslight/test_parallel_train.py -q --tb=short 2>/dev/null || true
@@ -942,25 +942,33 @@ export PYTHONPATH=/usr/share/sumo/tools && \
   --save algorithms/coslight/runs/vrc/step_b_smoke.pt --checkpoint-dir algorithms/coslight/runs/vrc/step_b_smoke_ckpts
 ```
 
-（seed 示例：dev seed 66501 → communication seed 67501；真实训练按实际 traffic seed 传 `traffic_seed+1_000_000`。）
+（seed 示例：dev seed 66501 → communication seed `1_066_501 = traffic_seed + 1_000_000`（预注册 1.1）；正式训练/eval 用 `--v2x-paired-seeds` 按每 episode 自动派生，禁止用单一 comm seed 跑全部 episode。）
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add algorithms/coslight/parallel_train.py algorithms/coslight/controller.py
 git commit -m "feat(coslight): enforce vrc real-mode run config + training smoke"
 ```
 
+
+### Task 2.2 执行结果（2026-08-07，代码 HEAD=`0bb76eb`）
+
+- **实现**：VRC env 透传与 collect 路径张量已在 `8d08e05` 落地；本任务补齐 `--vrc-mode != off` 时 `--step-length 0.1` / `--ai-frame-interval 1.0` 的 `parser.error` 硬校验（防静默动力学漂移）；并新增 `--v2x-paired-seeds`：按预注册 1.1 每 episode 派生 `capability_seed = network_seed = traffic_seed + 1_000_000`（修复计划模板“单一 comm seed”与冻结定义不一致的问题）。
+- **单测**：`test_parallel_train.py` 新增 3 个 parser 校验测试 + 1 个 paired-seeds 派生测试；`pytest algorithms` 714 passed。
+- **real smoke（2 eps / 1 worker）**：exit 0，wall=179 s；checkpoint `algorithms/coslight/runs/vrc/step_b_smoke.pt`；无 `torch.autograd.grad` 崩溃；`switch_applied` 100%。
+- **Commit**：`0bb76eb` feat(coslight): enforce vrc real-mode run config + training smoke（含 paired-seeds）。
+
 ## Task 2.3: Step B 正式训练（独立运行任务）
 
-- [ ] **Step 1: 运行命令模板**（在 smoke 通过、资源门禁确认后执行；训练轮次/时长以完成记录为准，写入 `runs/vrc/step_b/training_manifest.json`）
+- [x] **Step 1: 运行命令模板**（已执行，见下方运行记录）（在 smoke 通过、资源门禁确认后执行；训练轮次/时长以完成记录为准，写入 `runs/vrc/step_b/training_manifest.json`）
 
 ```bash
 cd /home/kemove/devdata1/gsb/citypulse-v2x-sim && export PYTHONPATH=/usr/share/sumo/tools && \
 /home/kemove/anaconda3/envs/v2x-ai-py310/bin/python -m algorithms.coslight.parallel_train \
   --episodes 200 --duration 300 --workers 8 --intersections 20 --period off_peak \
   --step-length 0.1 --ai-frame-interval 1.0 --vrc-mode real \
-  --v2x-penetration 0.6 --v2x-capability-seed <traffic_seed+1_000_000> --v2x-network-seed <traffic_seed+1_000_000> \
+  --v2x-penetration 0.6 --v2x-paired-seeds \
   --v2x-default-latency-ms 100 --v2x-latency-jitter-ms 50 --v2x-drop-rate 0.05 --v2x-interval-s 5 \
   --vrc-ttl-s 10.0 --pressure-prior-scale <alpha_selected> --top-k 5 \
   --warm-start <V16 checkpoint 路径> \
@@ -968,6 +976,13 @@ cd /home/kemove/devdata1/gsb/citypulse-v2x-sim && export PYTHONPATH=/usr/share/s
 ```
 
 - [ ] **Step 2: 训练完成记录**（episode 数、耗时、checkpoint hash、training_config 摘要、α/K 值）写入 `runs/vrc/step_b/training_manifest.json`
+
+
+### Task 2.3 运行记录（进行中，2026-08-07 01:13 CST 启动）
+
+- 命令：200 eps / 8 workers / 300 s / off_peak / 20 路口 / step 0.1 / ai_frame 1.0 / `--vrc-mode real` / pen 0.6 / `--v2x-paired-seeds`（每 episode comm seed = traffic_seed + 1_000_000）/ 延迟 100±50 ms / 丢包 5% / 周期 5 s / TTL 10 s / α=1.0 / K=5 / warm-start V16（`runs/stage1_local_v16_curriculum600_ppo1_ep12/final.pt`）；`ulimit -n 65535`，setsid nohup 后台。
+- PID 1758052；日志 `algorithms/coslight/runs/vrc/step_b/train.log`；checkpoint 目录 `algorithms/coslight/runs/vrc/step_b/checkpoints`。
+- Step 2（training_manifest.json：episode 数/耗时/checkpoint hash/α/K/training_config 摘要）在训练结束后填写。
 
 ## Task 2.4: Step B 结构门禁 + 时序/候选审计（开发集 66501–66508，real）
 
@@ -979,7 +994,7 @@ cd /home/kemove/devdata1/gsb/citypulse-v2x-sim && export PYTHONPATH=/usr/share/s
   --methods model --checkpoint <step_b.pt> --seed 66500 --episodes 8 --workers 8 \
   --duration 300 --period off_peak --intersections 20 --top-k 5 \
   --step-length 0.1 --ai-frame-interval 1.0 --vrc-mode real \
-  --v2x-penetration 0.6 --v2x-capability-seed 67501 --v2x-network-seed 67501 \
+  --v2x-penetration 0.6 --v2x-paired-seeds \
   --v2x-default-latency-ms 100 --v2x-latency-jitter-ms 50 --v2x-drop-rate 0.05 \
   --vrc-ttl-s 10.0 --vrc-probe-log algorithms/coslight/runs/vrc/step_b/probe_logs \
   --output algorithms/coslight/runs/vrc/step_b/eval.json
@@ -993,19 +1008,28 @@ cd /home/kemove/devdata1/gsb/citypulse-v2x-sim && export PYTHONPATH=/usr/share/s
 
 Expected: 结构门禁 6 项 PASS（spec §5，real 配置下）。**任一 FAIL → 版本化修订，不得进入最终评估。**
 
-- [ ] **Step 2: 时序/候选审计脚本**（并入 vrc_gate_report 或独立小脚本）：输出每个 seed 的
+- [x] **Step 2: 时序/候选审计脚本**（并入 vrc_gate_report 或独立小脚本）：输出每个 seed 的
   - 决策时刻列表（`simulation_time`）、每决策的 `|C_i(t)|` 分布（期望：首个决策 0，其余 ≈ 19 × (1−drop)）；
   - 首条 SPaT 发布/投递时刻（冷启动持续时间）；
   - age/delay 统计（`age_norm` 均值、分位数）；
   - 断言：`|C_i(t)| > 0` 的决策占比 > 0.5（否则结构门禁失效，视为 FAIL）；
   - 发布相位（首条消息时刻）与 `capability_seed/network_seed` 派生写入 `runs/vrc/step_b/timing_audit.json`（预注册 4.6 manifest 记录项）。
 
-- [ ] **Step 3: Commit（脚本）**
+- [x] **Step 3: Commit（脚本）**
 
 ```bash
 git add algorithms/coslight/vrc_gate_report.py  # 若审计并入
 git commit -m "feat(coslight): step B timing/candidate audit"
 ```
+
+
+### Task 2.4 Step 2/3 执行结果（2026-08-07，代码 HEAD=`4fed63f`）
+
+- **脚本**：`algorithms/coslight/vrc_timing_audit.py`（纯 numpy，不依赖 torch/SUMO）+ 9 个单测（冷启动、|C_i(t)| 分布、nonempty>0.5 判定、age/delay 分位数、`delivered_at = t − age×TTL` / `publish_at = delivered_at − delay×TTL`、TTL 缩放、坏 npz）。
+- **推导口径（重要）**：probe log 仅保留每源最新 SPaT 且 age/delay 已 clamp [0,1]，因此 `first_delivered_at/first_publish_at` 仅在首见证据 fresh（age_norm<1 且 delay_norm<1）时精确；否则输出 upper-bound + 始终安全的 `first_seen_at` + `cold_start_inferred: exact|upper_bound|none`（脚本与输出均已实现）。
+- **smoke**：ideal probe（step_a，8 seeds）全 pass，nonempty 行占比 0.95（>0.5）。
+- **Commit**：`4fed63f` feat(coslight): step B timing/candidate audit。
+- **Step 1（real 门禁 + 正式审计）**：待 Task 2.3 训练完成后执行（evaluate → vrc_gate_report → vrc_timing_audit）。
 
 ## Task 2.5: α/K 冻结记录与 Step B 出口
 
@@ -1026,26 +1050,34 @@ git commit -m "feat(coslight): step B timing/candidate audit"
 - `--vrc-mode nocollab`：同 checkpoint；桥不启动 hub（不消耗通信种子）；`candidate_mask` 全 False → `z^collab=0`；本地分支与 Full 逐元素相同（由 Task 0.4a 数值等价单测保证）。
 - 评估输出与 Full 完全同 schema；`_run_evaluation` 的 result 中增加 `"vrc_mode"` 字段（manifest 记录）。
 
-- [ ] **Step 1: 写失败测试**（`_run_evaluation` 或桥级：nocollab 模式 `policy_tensors` 全 False 且 hub 为 None；evaluate CLI `--vrc-mode nocollab` 不报错且设置正确 env）
+- [x] **Step 1: 写失败测试**（`_run_evaluation` 或桥级：nocollab 模式 `policy_tensors` 全 False 且 hub 为 None；evaluate CLI `--vrc-mode nocollab` 不报错且设置正确 env）
 
-- [ ] **Step 2: 实现**（evaluate 校验：`--vrc-mode nocollab` 需要 `--checkpoint`；`nocollab` 与 `--v2x-collab` 互斥）
+- [x] **Step 2: 实现**（evaluate 校验：`--vrc-mode nocollab` 需要 `--checkpoint`；`nocollab` 与 `--v2x-collab` 互斥）
 
-- [ ] **Step 3: 单测通过**
+- [x] **Step 3: 单测通过**
 
 ```bash
 cd /home/kemove/devdata1/gsb/citypulse-v2x-sim && /home/kemove/anaconda3/envs/v2x-ai-py310/bin/python -m pytest algorithms/v2x/tests/test_coslight_learned.py algorithms/coslight/test_controller.py -q --tb=short
 ```
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add algorithms/coslight/evaluate.py
 git commit -m "feat(coslight): NoCollab eval mode (empty candidate, no hub, same checkpoint)"
 ```
 
+
+### Task 3.1 执行结果（2026-08-07，代码 HEAD=`5dc6466`）
+
+- **实现**：evaluate `--vrc-mode nocollab` 强制传 `--checkpoint`（文件须存在）；与 `--v2x-collab` 互斥（parser.error）；`_run_evaluation` result 增加 `vrc_mode` 字段（complete/failed 均含）。
+- **单测**：`test_evaluate.py` 新增 4 个（校验、互斥、worker env + result 字段、CLI 端到端）+ `preserved_rng` fixture（修复 `_run_evaluation` 进程内调用改变全局 torch 线程数/RNG 导致的顺序相关失败）。
+- **验证**：`pytest algorithms` 714 passed。
+- **Commit**：`5dc6466` feat(coslight): NoCollab eval mode (empty candidate, no hub, same checkpoint)。
+
 ## Task 3.2: M0 对齐集成审计（不跑最终集）
 
-- [ ] **Step 1: 生成集成审计 JSON**（`algorithms/coslight/vrc_integration_audit.py` 或并入既有工具）：校验并记录
+- [x] **Step 1: 生成集成审计 JSON**（`algorithms/coslight/vrc_integration_audit.py` 或并入既有工具）：校验并记录
   1. `ai_frame_interval_seconds` 实际生效值 == 1.0（evaluate/train config）；
   2. `step_length` 实际生效值 == 0.1（VRC 命令）；
   3. 发布相位/首条消息时刻（来自 timing_audit）；
@@ -1055,12 +1087,20 @@ git commit -m "feat(coslight): NoCollab eval mode (empty candidate, no hub, same
   7. `pressure_prior_scale`/K/checkpoint hash（Step B 冻结记录）；
   8. 结构门禁 6 项结果与 Step A/B 报告路径。
   输出 `runs/vrc/step_b/integration_audit.json`（预注册 manifest 的前置素材）。
-- [ ] **Step 2: Commit（脚本）**
+- [x] **Step 2: Commit（脚本）**
 
 ```bash
 git add algorithms/coslight/vrc_integration_audit.py
 git commit -m "feat(coslight): vrc integration audit for preregistration manifest"
 ```
+
+
+### Task 3.2 执行结果（2026-08-07，代码 HEAD=`c28669a`）
+
+- **脚本**：`algorithms/coslight/vrc_integration_audit.py` + 9 个单测；8 项审计全字段（ai_frame/step_length/发布相位/capability hash/V2X config hash/TTL/freeze/门禁结果），缺失输入优雅降级 `pending`（RC=0）。
+- **口径**：V2X config hash = `sha256(json.dumps(V2XConfig.to_dict(), sort_keys=True, separators=(",", ":")))`（to_dict 全量 15 键）；capability hash 与 `entities.resolve_v2x_enabled`（`f"{capability_seed}|capability|{vehicle_id}"`）交叉验证。
+- **验证**：单测 9 passed；CLI 默认路径全缺失 → 8 项 pending、RC=0。
+- **Commit**：`c28669a` feat(coslight): vrc integration audit for preregistration manifest。
 
 ## Task 3.3: 交接与最终评估前置条件清单
 
