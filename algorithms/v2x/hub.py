@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import heapq
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Callable, Mapping, Optional
 
 from .config import V2XConfig, DOWNSTREAM_TYPES
@@ -333,7 +333,7 @@ class V2XHub:
                                       drop_reason="network_drop")
                 continue
             for handler in self._subscribers.get(p.message.message_type, []):
-                handler(p.message)
+                handler(replace(p.message, delivered_at=p.due))
             latency_ms = round((p.due - p.message.sim_time) * 1000.0, 6)
             self._record_delivery(p.message, status="delivered", delivered_at=p.due,
                                   processed_at=sim_time, actual_latency_ms=latency_ms)
