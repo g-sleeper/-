@@ -276,6 +276,7 @@ def _run_evaluation(request: Mapping[str, object]) -> dict:
             "status": "complete",
             "method": method,
             "seed": seed,
+            "vrc_mode": str(request["vrc_mode"]),
             "session_id": session_id,
             "elapsed_s": time.monotonic() - started_at,
             **_snapshot_metrics(snapshot),
@@ -304,6 +305,7 @@ def _run_evaluation(request: Mapping[str, object]) -> dict:
             "status": "failed",
             "method": method,
             "seed": seed,
+            "vrc_mode": str(request["vrc_mode"]),
             "session_id": session_id,
             "elapsed_s": time.monotonic() - started_at,
             "error": f"{type(exc).__name__}: {exc}",
@@ -539,11 +541,16 @@ def main(argv: list[str] | None = None) -> int:
         parser.error(
             "--v2x-collab-mode active is unavailable in v1 (spec §4.1); "
             "use shadow or off")
+    if args.vrc_mode == "nocollab" and args.v2x_collab:
+        parser.error("--vrc-mode nocollab and --v2x-collab are mutually exclusive")
     methods = tuple(dict.fromkeys(args.methods))
     checkpoint = args.checkpoint.expanduser().resolve() if args.checkpoint else None
     if MODEL_METHODS.intersection(methods):
         if checkpoint is None or not checkpoint.is_file():
             parser.error("model evaluation methods require an existing --checkpoint")
+    if args.vrc_mode == "nocollab":
+        if checkpoint is None or not checkpoint.is_file():
+            parser.error("--vrc-mode nocollab requires an existing --checkpoint")
     cloud_topology = (
         args.cloud_topology.expanduser().resolve()
         if args.cloud_topology

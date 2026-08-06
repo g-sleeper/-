@@ -1,3 +1,11 @@
+import json
+import os
+import random
+from types import SimpleNamespace
+
+import numpy as np
+import torch
+
 import pytest
 
 from algorithms.coslight import evaluate
@@ -178,3 +186,210 @@ def test_v2x_collab_active_rejected_at_startup(tmp_path):
                 "--output", str(tmp_path / "evaluation.json"),
             ]
         )
+
+
+# --- Task 3.1: --vrc-mode nocollab evaluate 入口收口 ---
+
+
+def _vrc_request(tmp_path, *, vrc_mode="nocollab"):
+    """Minimal _run_evaluation job dict mirroring main()'s job schema."""
+    return {
+        "method": "fixed",
+        "seed": 1,
+        "intersection_ids": ("demo_1",),
+        "period": "off_peak",
+        "duration": 60,
+        "top_k": 5,
+        "policy_seed": 42,
+        "reward_mode": "pressure",
+        "max_green_factor": 2.0,
+        "pressure_shield_margin": 1.0,
+        "residual_min_best_pressure": 1.0,
+        "switch_logit_margin": 1.0,
+        "vehicle_guidance": "off",
+        "cloud_mode": "off",
+        "cloud_topology": "",
+        "cloud_update_interval": 60.0,
+        "cloud_max_weight": 1.2,
+        "cloud_target_queue": 0.01,
+        "cloud_spill_threshold": 0.7,
+        "cloud_min_platoon_vehicles": 1,
+        "cloud_platoon_lead": 15.0,
+        "cloud_platoon_lag": 15.0,
+        "cloud_hold_cooldown": 0.0,
+        "checkpoint": str(tmp_path / "checkpoint.pt"),
+        "v2x_log": "",
+        "v2x_collab": False,
+        "v2x_collab_mode": "shadow",
+        "v2x_guidance_mode": "threshold",
+        "scope_source": "cli",
+        "scope_preset_id": "",
+        "scope_managed_ids": ["demo_1"],
+        "step_length": 0.05,
+        "ai_frame_interval": 1.0,
+        "vrc_mode": vrc_mode,
+        "vrc_probe_log": "",
+        "vrc_ttl_s": 10.0,
+        "v2x_penetration": 1.0,
+        "v2x_capability_seed": 0,
+        "v2x_network_seed": 0,
+        "v2x_default_latency_ms": 20.0,
+        "v2x_latency_jitter_ms": 0.0,
+        "v2x_drop_rate": 0.0,
+        "v2x_interval_s": 5.0,
+    }
+
+
+class _FakeSnapshot:
+    state = "COMPLETED"
+    metrics = SimpleNamespace(
+        active_vehicles=2,
+        departed_vehicles=3,
+        arrived_vehicles=2,
+        remaining_vehicles=1,
+        halting_vehicles=0,
+        total_waiting_time=5.0,
+        mean_speed=10.0,
+        fuel_consumed_mg=100.0,
+        hard_braking_events=0,
+    )
+
+
+class _FakeSimulationManager:
+    TRIPINFO = (
+        '<?xml version="1.0"?>\n<tripinfos>\n'
+        '  <tripinfo id="done-1" arrival="20" duration="10" '
+        'waitingTime="2" timeLoss="3"/>\n'
+        '</tripinfos>\n'
+    )
+
+    def __init__(self, session_root):
+        self.session_root = session_root
+        self.session_id = "fake-session"
+
+    def start(self, config):
+        trip_dir = self.session_root / self.session_id
+        trip_dir.mkdir(parents=True, exist_ok=True)
+        (trip_dir / "tripinfo.xml").write_text(self.TRIPINFO, encoding="utf-8")
+        return self.session_id
+
+    def wait(self, session_id, timeout):
+        return _FakeSnapshot()
+
+
+class _DoneFuture:
+    def __init__(self, row):
+        self._row = row
+
+    def result(self):
+        return self._row
+
+
+class _SyncPool:
+    def __init__(self, **kwargs):
+        pass
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        return False
+
+    def submit(self, fn, *args, **kwargs):
+        return _DoneFuture(fn(*args, **kwargs))
+
+
+@pytest.fixture
+def preserved_rng():
+    """_run_evaluation 会重设全局 RNG 与 torch 线程数，测试后恢复。"""
+    random_state = random.getstate()
+    numpy_state = np.random.get_state()
+    torch_state = torch.random.get_rng_state()
+    cuda_states = (
+        torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None
+    )
+    num_threads = torch.get_num_threads()
+    yield
+    random.setstate(random_state)
+    np.random.set_state(numpy_state)
+    torch.random.set_rng_state(torch_state)
+    if cuda_states is not None:
+        torch.cuda.set_rng_state_all(cuda_states)
+    torch.set_num_threads(num_threads)
+
+
+def test_vrc_mode_nocollab_requires_checkpoint(tmp_path):
+    with pytest.raises(SystemExit, match="2"):
+        evaluate.main(
+            [
+                "--methods", "fixed",
+                "--vrc-mode", "nocollab",
+                "--output", str(tmp_path / "evaluation.json"),
+            ]
+        )
+
+
+def test_vrc_mode_nocollab_mutually_exclusive_with_v2x_collab(tmp_path):
+    checkpoint = tmp_path / "checkpoint.pt"
+    checkpoint.write_bytes(b"placeholder")
+    with pytest.raises(SystemExit, match="2"):
+        evaluate.main(
+            [
+                "--methods", "fixed",
+                "--vrc-mode", "nocollab",
+                "--v2x-collab",
+                "--checkpoint", str(checkpoint),
+                "--output", str(tmp_path / "evaluation.json"),
+            ]
+        )
+
+
+def test_vrc_mode_nocollab_sets_worker_env_and_records_vrc_mode(
+    preserved_rng, monkeypatch, tmp_path
+):
+    monkeypatch.setattr(os, "environ", dict(os.environ))
+    monkeypatch.setattr(
+        evaluate,
+        "SimulationManager",
+        lambda: _FakeSimulationManager(tmp_path),
+    )
+
+    result = evaluate._run_evaluation(_vrc_request(tmp_path))
+
+    assert result["status"] == "complete"
+    assert result["vrc_mode"] == "nocollab"
+    assert os.environ["COSLIGHT_VRC_MODE"] == "nocollab"
+    assert os.environ["COSLIGHT_VRC_NOCOLLAB"] == "1"
+
+
+def test_vrc_mode_nocollab_cli_runs_and_writes_vrc_mode(
+    preserved_rng, monkeypatch, tmp_path
+):
+    monkeypatch.setattr(os, "environ", dict(os.environ))
+    checkpoint = tmp_path / "checkpoint.pt"
+    checkpoint.write_bytes(b"placeholder")
+    output = tmp_path / "evaluation.json"
+    monkeypatch.setattr(
+        evaluate,
+        "SimulationManager",
+        lambda: _FakeSimulationManager(tmp_path),
+    )
+    monkeypatch.setattr(evaluate, "ProcessPoolExecutor", _SyncPool)
+    monkeypatch.setattr(evaluate, "as_completed", lambda futures: futures)
+
+    code = evaluate.main(
+        [
+            "--methods", "fixed",
+            "--episodes", "1",
+            "--vrc-mode", "nocollab",
+            "--checkpoint", str(checkpoint),
+            "--output", str(output),
+        ]
+    )
+
+    assert code == 0
+    report = json.loads(output.read_text(encoding="utf-8"))
+    assert report["config"]["vrc_mode"] == "nocollab"
+    assert report["runs"][0]["vrc_mode"] == "nocollab"
+    assert os.environ["COSLIGHT_VRC_MODE"] == "nocollab"
+    assert os.environ["COSLIGHT_VRC_NOCOLLAB"] == "1"
