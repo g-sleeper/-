@@ -46,7 +46,7 @@ DEFAULT_PROVENANCE: Dict[str, str] = {
     "avg_travel_time_s": "tripinfo_all_departed",
     "avg_waiting_time_s": "tripinfo_all_departed",
     "avg_queue_length_veh": "incoming_lane_halting_count",
-    "fuel_intensity_l_per_100km": "fuel_powertrain_vehicle_totals",
+    "fuel_intensity_l_per_100km": "tripinfo_fuel_totals",
     "arrived_count": "tripinfo_completed",
     "simulation_duration_s": "collector_finish_summary",
     "emergency_braking_event_count": "protocol_hard_braking_onset_delta",

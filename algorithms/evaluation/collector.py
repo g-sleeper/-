@@ -435,8 +435,9 @@ class HttpMetricsCollector:
         for record in records:
             powertrain = self._powertrain_by_type.get(str(record["type_id"]))
             if powertrain is None:
+                type_id = str(record["type_id"])
                 self._warn(
-                    f"车辆类型 {record['type_id']!r} 缺少 powertrain，燃油强度记为不可用。"
+                    f"车辆类型 {type_id!r} 缺少 powertrain，燃油强度记为不可用。"
                 )
                 return None
             if powertrain in FUEL_POWERTRAINS:
@@ -445,22 +446,32 @@ class HttpMetricsCollector:
         total_distance_m = sum(
             float(record["last_distance"]) for record in fuel_records
         )
-        total_fuel_ml = sum(
-            float(record["last_fuel_ml"]) for record in fuel_records
-        )
         if total_distance_m <= 0:
             self._warn("没有可用的燃油车辆行驶里程，燃油强度记为不可用。")
             return None
 
-        if (
-            self._fuel_telemetry_unit == "protocol_ml"
-            and self._final_fuel_ml > 0
-        ):
-            difference = abs(self._final_fuel_ml - total_fuel_ml)
-            tolerance = max(1.0, 0.02 * self._final_fuel_ml)
-            if difference > tolerance:
+        # D-2026-08-07-01: official fuel = event-level finish totals.
+        if self._fuel_telemetry_unit == "legacy_ml_as_mg":
+            total_fuel_ml = self._final_fuel_mg
+        else:
+            total_fuel_ml = self._final_fuel_ml
+        if total_fuel_ml <= 0:
+            self._warn(
+                "结束汇总未提供事件级燃油总量（finish totals），燃油强度记为不可用。"
+            )
+            return None
+
+        per_vehicle_fuel_ml = sum(
+            float(record["last_fuel_ml"]) for record in fuel_records
+        )
+        if per_vehicle_fuel_ml > 0:
+            residual = abs(per_vehicle_fuel_ml - total_fuel_ml) / max(
+                1.0, total_fuel_ml
+            )
+            if residual > 0.05:
                 self._warn(
-                    "逐车燃油累计值与结束汇总值不一致；燃油强度使用同车辆集合的逐车值。"
+                    "逐车燃油累计值与事件级 totals 偏差 "
+                    f"{residual * 100.0:.1f}%；正式口径使用 totals（决策 D-2026-08-07-01）。"
                 )
 
         return (total_fuel_ml / 1000.0) / (total_distance_m / 100000.0)
@@ -603,9 +614,9 @@ class HttpMetricsCollector:
             result.metric_sources[
                 "fuel_intensity_L_per_100km"
             ] = (
-                "fuel_powertrain_vehicle_totals_legacy_ml"
+                "tripinfo_fuel_totals_legacy_ml"
                 if self._fuel_telemetry_unit == "legacy_ml_as_mg"
-                else "fuel_powertrain_vehicle_totals"
+                else "tripinfo_fuel_totals"
             )
             result.metric_sources[
                 "fuel_intensity_l_per_100km"

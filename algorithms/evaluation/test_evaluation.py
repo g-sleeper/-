@@ -269,6 +269,7 @@ def test_live_collector_includes_all_fuel_powertrains_but_excludes_electric():
             "simulation_time": 5,
             "departed_vehicles": 4,
             "arrived_vehicles": 0,
+            "fuel_consumed_ml": 300,
         }
     )
 
@@ -386,7 +387,7 @@ def test_live_collector_corrects_pre_114_sumo_fuel_units():
             "simulation_time": 5,
             "departed_vehicles": 1,
             "arrived_vehicles": 0,
-            "fuel_consumed_ml": 0.1,
+            "fuel_consumed_mg": 100,
         }
     )
 
@@ -841,3 +842,53 @@ def test_tripinfo_sets_unified_totals(tmp_path):
         result.provenance["end_waiting_total_s"]
         == "tripinfo_all_departed (== all_waiting_total_s, frozen redundancy)"
     )
+
+
+def test_live_collector_prefers_finish_totals_over_per_vehicle():
+    """D-2026-08-07-01: fuel intensity uses event-level finish totals.
+
+    The per-vehicle 1s-cadence integration may differ from the finish totals;
+    the official metric must use the finish totals (TripInfo event-driven),
+    not the sampled per-vehicle sum.
+    """
+    collector = HttpMetricsCollector("IPPO", fuel_telemetry_unit="protocol_ml")
+    collector.on_initialize(_metadata())
+    vehicle = _vehicle("passenger", waiting=0, distance=1000, fuel_ml=90)
+    collector.on_step(_step(5, {"car": vehicle}))
+    collector.on_finish(
+        {
+            "simulation_time": 5,
+            "departed_vehicles": 1,
+            "arrived_vehicles": 0,
+            "fuel_consumed_ml": 100,
+        }
+    )
+
+    result = collector.result()
+    # 100 mL over 1000 m = 10 L/100km (finish totals), NOT 9.0 (per-vehicle).
+    assert result.fuel_intensity_L_per_100km == pytest.approx(10.0)
+    assert (
+        result.metric_sources["fuel_intensity_l_per_100km"]
+        == "tripinfo_fuel_totals"
+    )
+
+
+def test_live_collector_marks_fuel_unavailable_without_finish_totals():
+    """D-2026-08-07-01: no silent fallback to the per-vehicle path."""
+    collector = HttpMetricsCollector("IPPO", fuel_telemetry_unit="protocol_ml")
+    collector.on_initialize(_metadata())
+    vehicle = _vehicle("passenger", waiting=0, distance=1000, fuel_ml=90)
+    collector.on_step(_step(5, {"car": vehicle}))
+    collector.on_finish(
+        {
+            "simulation_time": 5,
+            "departed_vehicles": 1,
+            "arrived_vehicles": 0,
+            "fuel_consumed_ml": 0,
+        }
+    )
+
+    result = collector.result()
+    assert result.fuel_intensity_L_per_100km is None
+    assert result.availability["fuel_intensity_l_per_100km"] == "missing"
+    assert any("事件级燃油总量" in warning for warning in result.warnings)

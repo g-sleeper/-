@@ -98,10 +98,10 @@ def test_protocol_zero_distance_fails():
     assert result["checks"]["distance_denominator_equal"] is False
 
 
-def test_protocol_finish_total_mismatch_blocked():
-    # Vehicle set / unfinished / distance all agree; only the unit check
-    # fails.  Per spec 4.1 this is a definitional divergence that requires a
-    # versioned delta decision, so the audit reports blocked, not fail.
+def test_protocol_finish_total_mismatch_records_but_passes():
+    # D-2026-08-07-01: the official fuel metric uses the event-level finish
+    # totals.  A residual between the per-vehicle sampled path and the finish
+    # totals is recorded as evidence but no longer blocks the audit.
     rows = [_fuel_row("v1", fuel_ml=100.0, distance_m=1000.0)]
     result = run_four_checks_protocol(
         rows,
@@ -110,10 +110,34 @@ def test_protocol_finish_total_mismatch_blocked():
         departed_fuel_vehicles=1,
         active_records=0,
     )
+    assert result["status"] == "pass"
+    assert result["decision_required"] is False
+    assert result["checks"]["unit_conversion_only"] is False
+    assert result["residual_relative_difference"] > 0.0
+    assert all(
+        result["checks"][name]
+        for name in (
+            "vehicle_set_equal",
+            "unfinished_included",
+            "distance_denominator_equal",
+        )
+    )
+
+
+def test_protocol_finish_totals_missing_blocked():
+    # Definitional checks pass but the finish totals are absent, so the
+    # official metric cannot be computed; requires a fix/decision.
+    rows = [_fuel_row("v1", fuel_ml=100.0, distance_m=1000.0)]
+    result = run_four_checks_protocol(
+        rows,
+        finish_fuel_ml=0.0,
+        fuel_telemetry_unit="protocol_ml",
+        departed_fuel_vehicles=1,
+        active_records=0,
+    )
     assert result["status"] == "blocked"
     assert result["decision_required"] is True
-    assert result["block_reason"]
-    assert result["checks"]["unit_conversion_only"] is False
+    assert "finish totals" in result["block_reason"]
     assert all(
         result["checks"][name]
         for name in (

@@ -138,30 +138,25 @@ def run_four_checks_protocol(
         unfinished_included,
         distance_denominator_equal,
     )
+    totals_available = finish_total_ml > 0
     if not fuel_rows and int(departed_fuel_vehicles) == 0:
         status = "needs_data"
         decision_required = False
         block_reason = None
-    elif all(checks.values()):
+    elif all(definitional_checks) and totals_available:
+        # D-2026-08-07-01: the official fuel metric uses the event-level
+        # finish totals.  A residual against the per-vehicle sampled path is
+        # recorded as evidence (unit_conversion_only), not a blocker.
         status = "pass"
         decision_required = False
         block_reason = None
     elif all(definitional_checks):
-        # Vehicle set, unfinished inclusion and distance denominator agree;
-        # only the unit/numeric comparison fails.  This is a definitional
-        # divergence between the two collection paths (e.g. the per-vehicle
-        # protocol path integrates instantaneous fuel_rate at the observer
-        # cadence while the finish totals are event-driven tripinfo fuel_abs).
-        # Per spec 4.1 the fuel delta must then be re-derived through a
-        # versioned decision; the audit itself must not recalibrate.
         status = "blocked"
         decision_required = True
         block_reason = (
-            "Definitional checks pass but unit_conversion_only fails: the two "
-            "fuel collection paths differ beyond numeric error (per-vehicle "
-            "protocol path samples/integrates at observer cadence, finish "
-            "totals are event-driven). Fuel delta re-derivation requires a "
-            "versioned decision; the audit does not recalibrate."
+            "Definitional checks pass but event-level finish totals are "
+            "missing or zero; the official fuel metric cannot be computed. "
+            "A versioned decision/fix is required."
         )
     else:
         status = "fail"
