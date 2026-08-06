@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "repository_commit": "d4a8362ccedf513be229bd60f2d3dc46dbfa7c0f",
+  "repository_commit": "100b67ed780f45d681df51529fc4e4710e2c48c1",
   "repository_dirty": false,
   "frozen_seeds": {
     "dev": [
@@ -44,23 +44,23 @@
     "network": "ca0adc2edffe0b4db746e561771b56b87607995278e0c557561ac2f4a933bd34",
     "baseline_routes": "82584cb91d17bb6a294e4bddcddb2daae0af60df9aa4d2a3eda888cc0504d34c",
     "session_generator": "1995a7944d3f886ac6c6d2891cb613a51b613c6cee88beae6cea2c97ef66a995",
-    "metric_collector": "65d06b6908f7b20dc42d1b8375ee2c8e45ee7e553c8d2e4c08895745618fcc88",
+    "metric_collector": "2e40e262c42f2467f61fc4b81c8a475da73496962ed817a2098dbb47bec32123",
     "gate_stats": "5dc01b78fc521f0d3456e334d89ebfad9b0d204e7a24ca9298a0d7c59e726cfa",
     "preregistration_vrc": "168be6b346635bf8d01054df9ea77923bec994d6dc1b70b5b466ef07e95ea3be",
-    "unified_schema": "7f6c43c16c14612d5708a399c897965cd423bdbfe9417987f9156032b93e8081",
+    "unified_schema": "1d1111f5e5fab5a2271e481f957baa78137df77814aeefc7e1aeba51acbf334c",
     "technical_spec": "e6759c334a0377134054dee05ba26cf139eaed66b444a1e2ded63f151f529742"
   },
   "v2x_config_hash": "fa7eb18251b1164ca5d3a138792c5822d3efb376e5e84732bb1d4716924557c2",
   "m0": {
-    "status": "fail",
+    "status": "pass",
     "checks": {
       "wiring": true,
       "schema": true,
       "exposure": true,
       "observer_interval_1s": true,
-      "fuel_four_checks": false
+      "fuel_four_checks": true
     },
-    "fuel_audit_status": "blocked",
+    "fuel_audit_status": "pass",
     "wiring": {
       "fixed": "ok",
       "senior": "ok",
@@ -73,7 +73,7 @@
   "dev_rehearsal": {
     "verdict": "DEV_BLOCKED",
     "reasons": null,
-    "report_sha256": "388877f75764eafdccf3951e4ecd105e6bd611f5264126e665096e457214f2e4"
+    "report_sha256": "67361b9966d9518a05daa75c4b5ba8e54151a190a9051ba29fb0c011aceffd07"
   },
   "final_evaluation": {
     "output_sha256": "pending",
