@@ -2108,6 +2108,10 @@ def initialize(payload: dict) -> dict:
         _critic_optimizer = None
         _value_normalizer = RunningValueNorm()
 
+    pressure_prior_scale_env = os.environ.get("COSLIGHT_PRESSURE_PRIOR_SCALE")
+    if pressure_prior_scale_env is not None and _model is not None:
+        _model.pressure_prior_scale = float(pressure_prior_scale_env)
+
     _episode_trajectory = _new_trajectory()
     _pending_transition = None
     _last_joint_decision_time = None

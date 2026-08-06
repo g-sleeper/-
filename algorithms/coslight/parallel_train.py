@@ -211,6 +211,35 @@ def _run_sumo_worker(request: Mapping[str, object]) -> dict:
     os.environ.pop("COSLIGHT_CLOUD_TOPOLOGY", None)
     os.environ["COSLIGHT_EPISODE_DURATION"] = str(request["duration"])
     os.environ["COSLIGHT_VEHICLE_GUIDANCE"] = str(request["vehicle_guidance"])
+    os.environ["COSLIGHT_PRESSURE_PRIOR_SCALE"] = str(
+        request["pressure_prior_scale"]
+    )
+    os.environ["COSLIGHT_VRC_MODE"] = str(request["vrc_mode"])
+    os.environ["COSLIGHT_VRC_TTL"] = str(request["vrc_ttl_s"])
+    if str(request["vrc_mode"]) == "nocollab":
+        os.environ["COSLIGHT_VRC_NOCOLLAB"] = "1"
+    else:
+        os.environ.pop("COSLIGHT_VRC_NOCOLLAB", None)
+    os.environ["COSLIGHT_V2X_PENETRATION"] = str(request["v2x_penetration"])
+    os.environ["COSLIGHT_V2X_CAPABILITY_SEED"] = str(
+        request["v2x_capability_seed"]
+    )
+    os.environ["COSLIGHT_V2X_NETWORK_SEED"] = str(request["v2x_network_seed"])
+    os.environ["COSLIGHT_V2X_DEFAULT_LATENCY_MS"] = str(
+        request["v2x_default_latency_ms"]
+    )
+    os.environ["COSLIGHT_V2X_LATENCY_JITTER_MS"] = str(
+        request["v2x_latency_jitter_ms"]
+    )
+    os.environ["COSLIGHT_V2X_DROP_RATE"] = str(request["v2x_drop_rate"])
+    os.environ["COSLIGHT_V2X_BSM_INTERVAL_S"] = str(request["v2x_interval_s"])
+    os.environ["COSLIGHT_V2X_INTENT_INTERVAL_S"] = str(
+        request["v2x_interval_s"]
+    )
+    os.environ["COSLIGHT_V2X_SPAT_INTERVAL_S"] = str(
+        request["v2x_interval_s"]
+    )
+    os.environ["COSLIGHT_V2X_RSM_INTERVAL_S"] = str(request["v2x_interval_s"])
     os.environ.pop("COSLIGHT_MODEL_PATH", None)
     os.environ.pop("COSLIGHT_RESUME_PATH", None)
     os.environ["OMP_NUM_THREADS"] = "1"
@@ -240,7 +269,8 @@ def _run_sumo_worker(request: Mapping[str, object]) -> dict:
             decision_interval=5.0,
             minimum_green=5.0,
             seed=seed,
-            step_length=0.05,
+            step_length=float(request["step_length"]),
+            ai_frame_interval_seconds=float(request["ai_frame_interval"]),
         )
         session_id = manager.start(config)
         snapshot = manager.wait(
@@ -349,6 +379,18 @@ def _run_policy_batch(
     policy_generation: int,
     policy_state: Mapping[str, torch.Tensor] | None,
     value_stats: Mapping[str, object] | None,
+    step_length: float,
+    ai_frame_interval: float,
+    pressure_prior_scale: float,
+    vrc_mode: str,
+    vrc_ttl_s: float,
+    v2x_penetration: float,
+    v2x_capability_seed: int,
+    v2x_network_seed: int,
+    v2x_default_latency_ms: float,
+    v2x_latency_jitter_ms: float,
+    v2x_drop_rate: float,
+    v2x_interval_s: float,
 ) -> list[dict]:
     request_base = {
         "intersection_ids": tuple(intersections),
@@ -362,6 +404,18 @@ def _run_policy_batch(
         "policy_generation": policy_generation,
         "policy_state": policy_state,
         "value_stats": value_stats,
+        "step_length": step_length,
+        "ai_frame_interval": ai_frame_interval,
+        "pressure_prior_scale": pressure_prior_scale,
+        "vrc_mode": vrc_mode,
+        "vrc_ttl_s": vrc_ttl_s,
+        "v2x_penetration": v2x_penetration,
+        "v2x_capability_seed": v2x_capability_seed,
+        "v2x_network_seed": v2x_network_seed,
+        "v2x_default_latency_ms": v2x_default_latency_ms,
+        "v2x_latency_jitter_ms": v2x_latency_jitter_ms,
+        "v2x_drop_rate": v2x_drop_rate,
+        "v2x_interval_s": v2x_interval_s,
     }
     context = multiprocessing.get_context("spawn")
     results = []
@@ -427,6 +481,21 @@ def main(argv: list[str] | None = None) -> int:
         choices=("off", "rule"),
         default="off",
     )
+    parser.add_argument("--step-length", type=float, default=0.05)
+    parser.add_argument("--ai-frame-interval", type=float, default=1.0)
+    parser.add_argument("--pressure-prior-scale", type=float, default=1.0)
+    parser.add_argument(
+        "--vrc-mode", choices=("off", "ideal", "real", "nocollab"),
+        default="off",
+    )
+    parser.add_argument("--v2x-penetration", type=float, default=1.0)
+    parser.add_argument("--v2x-capability-seed", type=int, default=0)
+    parser.add_argument("--v2x-network-seed", type=int, default=0)
+    parser.add_argument("--v2x-default-latency-ms", type=float, default=20.0)
+    parser.add_argument("--v2x-latency-jitter-ms", type=float, default=0.0)
+    parser.add_argument("--v2x-drop-rate", type=float, default=0.0)
+    parser.add_argument("--v2x-interval-s", type=float, default=5.0)
+    parser.add_argument("--vrc-ttl-s", type=float, default=10.0)
     parser.add_argument(
         "--ppo-epochs",
         type=int,
@@ -459,6 +528,21 @@ def main(argv: list[str] | None = None) -> int:
     if args.ppo_epochs is not None:
         _positive(parser, "ppo-epochs", args.ppo_epochs)
     _nonnegative(parser, "max-green-factor", args.max_green_factor)
+    _positive(parser, "step-length", args.step_length)
+    _positive(parser, "ai-frame-interval", args.ai_frame_interval)
+    _positive(parser, "vrc-ttl-s", args.vrc_ttl_s)
+    _nonnegative(parser, "pressure-prior-scale", args.pressure_prior_scale)
+    if args.ai_frame_interval + 1e-9 < args.step_length:
+        parser.error("ai-frame-interval cannot be smaller than step-length")
+    if not 0.0 <= args.v2x_penetration <= 1.0:
+        parser.error("v2x-penetration must be in [0, 1]")
+    if not 0.0 <= args.v2x_drop_rate <= 1.0:
+        parser.error("v2x-drop-rate must be in [0, 1]")
+    _nonnegative(parser, "v2x-default-latency-ms", args.v2x_default_latency_ms)
+    _nonnegative(parser, "v2x-latency-jitter-ms", args.v2x_latency_jitter_ms)
+    _positive(parser, "v2x-interval-s", args.v2x_interval_s)
+    _nonnegative(parser, "v2x-capability-seed", args.v2x_capability_seed)
+    _nonnegative(parser, "v2x-network-seed", args.v2x_network_seed)
     if args.intersections > len(DEFAULT_INTERSECTIONS):
         parser.error(f"intersections must be <= {len(DEFAULT_INTERSECTIONS)}")
     workers = min(args.workers, args.episodes)
@@ -495,6 +579,12 @@ def main(argv: list[str] | None = None) -> int:
     if resume_path is not None:
         checkpoint = load_checkpoint_metadata(resume_path)
         training_config = checkpoint.get("training_config", {})
+        checkpoint_format_version = int(checkpoint.get("format_version", -1))
+        expected_pressure_prior_scale = (
+            args.pressure_prior_scale
+            if checkpoint_format_version >= 18
+            else controller.PRESSURE_PRIOR_SCALE
+        )
         if ppo_epochs is None:
             ppo_epochs = int(
                 training_config.get("ppo_epochs", controller.PPO_EPOCHS)
@@ -543,7 +633,7 @@ def main(argv: list[str] | None = None) -> int:
             )
             or not math.isclose(
                 float(training_config.get("pressure_prior_scale", math.nan)),
-                controller.PRESSURE_PRIOR_SCALE,
+                expected_pressure_prior_scale,
                 rel_tol=0.0,
                 abs_tol=1e-12,
             )
@@ -734,6 +824,18 @@ def main(argv: list[str] | None = None) -> int:
                 policy_generation=generation,
                 policy_state=policy_state,
                 value_stats=value_stats,
+                step_length=args.step_length,
+                ai_frame_interval=args.ai_frame_interval,
+                pressure_prior_scale=args.pressure_prior_scale,
+                vrc_mode=args.vrc_mode,
+                vrc_ttl_s=args.vrc_ttl_s,
+                v2x_penetration=args.v2x_penetration,
+                v2x_capability_seed=args.v2x_capability_seed,
+                v2x_network_seed=args.v2x_network_seed,
+                v2x_default_latency_ms=args.v2x_default_latency_ms,
+                v2x_latency_jitter_ms=args.v2x_latency_jitter_ms,
+                v2x_drop_rate=args.v2x_drop_rate,
+                v2x_interval_s=args.v2x_interval_s,
             )
             rollouts = [result["rollout"] for result in results]
             signatures = {
@@ -762,6 +864,9 @@ def main(argv: list[str] | None = None) -> int:
             if not learner_initialized:
                 torch.manual_seed(args.seed)
                 controller.initialize(rollouts[0]["metadata"])
+                controller._model.pressure_prior_scale = (
+                    args.pressure_prior_scale
+                )
                 if policy_state is None or warm_start_path is not None:
                     controller.install_parallel_initial_policy(
                         worker_policy,

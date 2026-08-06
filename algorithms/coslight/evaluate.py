@@ -90,6 +90,8 @@ def _simulation_config(
     period: str,
     duration: int,
     seed: int,
+    step_length: float = 0.05,
+    ai_frame_interval_seconds: float = 1.0,
 ) -> SimulationConfig:
     algorithm = method != "fixed"
     return SimulationConfig(
@@ -102,7 +104,8 @@ def _simulation_config(
         decision_interval=5.0,
         minimum_green=5.0,
         seed=seed,
-        step_length=0.05,
+        step_length=step_length,
+        ai_frame_interval_seconds=ai_frame_interval_seconds,
     )
 
 
@@ -178,6 +181,37 @@ def _run_evaluation(request: Mapping[str, object]) -> dict:
         request["cloud_hold_cooldown"]
     )
     os.environ["COSLIGHT_VEHICLE_GUIDANCE"] = str(request["vehicle_guidance"])
+    os.environ["COSLIGHT_VRC_MODE"] = str(request["vrc_mode"])
+    vrc_probe_log = str(request.get("vrc_probe_log") or "")
+    if vrc_probe_log:
+        os.environ["COSLIGHT_VRC_PROBE_LOG"] = vrc_probe_log
+    else:
+        os.environ.pop("COSLIGHT_VRC_PROBE_LOG", None)
+    os.environ["COSLIGHT_VRC_TTL"] = str(request["vrc_ttl_s"])
+    if str(request["vrc_mode"]) == "nocollab":
+        os.environ["COSLIGHT_VRC_NOCOLLAB"] = "1"
+    else:
+        os.environ.pop("COSLIGHT_VRC_NOCOLLAB", None)
+    os.environ["COSLIGHT_V2X_PENETRATION"] = str(request["v2x_penetration"])
+    os.environ["COSLIGHT_V2X_CAPABILITY_SEED"] = str(
+        request["v2x_capability_seed"]
+    )
+    os.environ["COSLIGHT_V2X_NETWORK_SEED"] = str(request["v2x_network_seed"])
+    os.environ["COSLIGHT_V2X_DEFAULT_LATENCY_MS"] = str(
+        request["v2x_default_latency_ms"]
+    )
+    os.environ["COSLIGHT_V2X_LATENCY_JITTER_MS"] = str(
+        request["v2x_latency_jitter_ms"]
+    )
+    os.environ["COSLIGHT_V2X_DROP_RATE"] = str(request["v2x_drop_rate"])
+    os.environ["COSLIGHT_V2X_BSM_INTERVAL_S"] = str(request["v2x_interval_s"])
+    os.environ["COSLIGHT_V2X_INTENT_INTERVAL_S"] = str(
+        request["v2x_interval_s"]
+    )
+    os.environ["COSLIGHT_V2X_SPAT_INTERVAL_S"] = str(
+        request["v2x_interval_s"]
+    )
+    os.environ["COSLIGHT_V2X_RSM_INTERVAL_S"] = str(request["v2x_interval_s"])
     checkpoint = str(request.get("checkpoint") or "")
     if checkpoint:
         os.environ["COSLIGHT_MODEL_PATH"] = checkpoint
@@ -225,6 +259,8 @@ def _run_evaluation(request: Mapping[str, object]) -> dict:
             period=str(request["period"]),
             duration=int(request["duration"]),
             seed=seed,
+            step_length=float(request["step_length"]),
+            ai_frame_interval_seconds=float(request["ai_frame_interval"]),
         )
         session_id = manager.start(config)
         snapshot = manager.wait(
@@ -371,6 +407,11 @@ def _positive(parser: argparse.ArgumentParser, name: str, value: int) -> None:
         parser.error(f"{name} must be positive")
 
 
+def _nonnegative(parser: argparse.ArgumentParser, name: str, value: float) -> None:
+    if not math.isfinite(value) or value < 0:
+        parser.error(f"{name} must be finite and non-negative")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--methods", nargs="+", choices=DEFAULT_METHODS, default=DEFAULT_METHODS)
@@ -417,6 +458,21 @@ def main(argv: list[str] | None = None) -> int:
         help="hold low-confidence deterministic switches; -inf records only",
     )
     parser.add_argument("--vehicle-guidance", choices=("off", "rule"), default="off")
+    parser.add_argument("--step-length", type=float, default=0.05)
+    parser.add_argument("--ai-frame-interval", type=float, default=1.0)
+    parser.add_argument(
+        "--vrc-mode", choices=("off", "ideal", "real", "nocollab"),
+        default="off",
+    )
+    parser.add_argument("--vrc-probe-log", type=Path)
+    parser.add_argument("--v2x-penetration", type=float, default=1.0)
+    parser.add_argument("--v2x-capability-seed", type=int, default=0)
+    parser.add_argument("--v2x-network-seed", type=int, default=0)
+    parser.add_argument("--v2x-default-latency-ms", type=float, default=20.0)
+    parser.add_argument("--v2x-latency-jitter-ms", type=float, default=0.0)
+    parser.add_argument("--v2x-drop-rate", type=float, default=0.0)
+    parser.add_argument("--v2x-interval-s", type=float, default=5.0)
+    parser.add_argument("--vrc-ttl-s", type=float, default=10.0)
     parser.add_argument(
         "--cloud-mode",
         choices=(
@@ -514,6 +570,20 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("cloud-platoon-lag must be finite and non-negative")
     if not math.isfinite(args.cloud_hold_cooldown) or args.cloud_hold_cooldown < 0:
         parser.error("cloud-hold-cooldown must be finite and non-negative")
+    _positive(parser, "step-length", args.step_length)
+    _positive(parser, "ai-frame-interval", args.ai_frame_interval)
+    _positive(parser, "vrc-ttl-s", args.vrc_ttl_s)
+    if args.ai_frame_interval + 1e-9 < args.step_length:
+        parser.error("ai-frame-interval cannot be smaller than step-length")
+    if not 0.0 <= args.v2x_penetration <= 1.0:
+        parser.error("v2x-penetration must be in [0, 1]")
+    if not 0.0 <= args.v2x_drop_rate <= 1.0:
+        parser.error("v2x-drop-rate must be in [0, 1]")
+    _nonnegative(parser, "v2x-default-latency-ms", args.v2x_default_latency_ms)
+    _nonnegative(parser, "v2x-latency-jitter-ms", args.v2x_latency_jitter_ms)
+    _positive(parser, "v2x-interval-s", args.v2x_interval_s)
+    _nonnegative(parser, "v2x-capability-seed", args.v2x_capability_seed)
+    _nonnegative(parser, "v2x-network-seed", args.v2x_network_seed)
     output = args.output.expanduser().resolve()
     if output.is_dir():
         parser.error(f"output must be a JSON file path, got directory: {output}")
@@ -562,6 +632,20 @@ def main(argv: list[str] | None = None) -> int:
             "scope_source": scope.source,
             "scope_preset_id": scope.preset_id,
             "scope_managed_ids": list(intersections),
+            "step_length": args.step_length,
+            "ai_frame_interval": args.ai_frame_interval,
+            "vrc_mode": args.vrc_mode,
+            "vrc_probe_log": (
+                str(args.vrc_probe_log) if args.vrc_probe_log else ""
+            ),
+            "vrc_ttl_s": args.vrc_ttl_s,
+            "v2x_penetration": args.v2x_penetration,
+            "v2x_capability_seed": args.v2x_capability_seed,
+            "v2x_network_seed": args.v2x_network_seed,
+            "v2x_default_latency_ms": args.v2x_default_latency_ms,
+            "v2x_latency_jitter_ms": args.v2x_latency_jitter_ms,
+            "v2x_drop_rate": args.v2x_drop_rate,
+            "v2x_interval_s": args.v2x_interval_s,
         }
         for method in methods
         for seed in seeds
@@ -657,6 +741,20 @@ def main(argv: list[str] | None = None) -> int:
             "v2x_collab": args.v2x_collab,
             "v2x_collab_mode": args.v2x_collab_mode,
             "v2x_guidance_mode": args.v2x_guidance_mode,
+            "step_length": args.step_length,
+            "ai_frame_interval_s": args.ai_frame_interval,
+            "vrc_mode": args.vrc_mode,
+            "vrc_probe_log": (
+                str(args.vrc_probe_log) if args.vrc_probe_log else None
+            ),
+            "vrc_ttl_s": args.vrc_ttl_s,
+            "v2x_penetration": args.v2x_penetration,
+            "v2x_capability_seed": args.v2x_capability_seed,
+            "v2x_network_seed": args.v2x_network_seed,
+            "v2x_default_latency_ms": args.v2x_default_latency_ms,
+            "v2x_latency_jitter_ms": args.v2x_latency_jitter_ms,
+            "v2x_drop_rate": args.v2x_drop_rate,
+            "v2x_interval_s": args.v2x_interval_s,
         },
         "summary": _summarize(rows),
         "runs": rows,
