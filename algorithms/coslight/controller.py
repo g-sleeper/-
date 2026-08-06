@@ -63,6 +63,7 @@ def _v2x_finish(payload: dict) -> None:
 def _vrc_initialize(payload: dict) -> None:
     global _vrc_enabled, _vrc_bridge, _vrc_mode, _vrc_ttl
     global _vrc_probe_log, _vrc_probe_seed, _vrc_probe_records
+    global _vrc_shuffle_seed
     try:
         from algorithms.v2x.adapters.coslight_learned import LearnedV2XBridge
         from algorithms.v2x.config import v2x_config_from_env
@@ -86,11 +87,13 @@ def _vrc_initialize(payload: dict) -> None:
         _vrc_enabled = False
         _vrc_bridge = None
         return
-    if _vrc_mode not in {"ideal", "real", "nocollab"}:
+    if _vrc_mode not in {"ideal", "real", "nocollab", "shuffle"}:
         raise ValueError(
             "COSLIGHT_VRC_MODE must be one of 'off', 'ideal', 'real', "
-            f"'nocollab', got {_vrc_mode!r}"
+            f"'nocollab', 'shuffle', got {_vrc_mode!r}"
         )
+    shuffle_env = os.environ.get("COSLIGHT_VRC_SHUFFLE_SEED")
+    _vrc_shuffle_seed = int(shuffle_env) if shuffle_env is not None else 0
     ttl_env = os.environ.get("COSLIGHT_VRC_TTL")
     _vrc_ttl = float(ttl_env) if ttl_env is not None else VRC_TTL_DEFAULT
     if not math.isfinite(_vrc_ttl) or _vrc_ttl < 0.0:
@@ -105,7 +108,7 @@ def _vrc_initialize(payload: dict) -> None:
         _vrc_bridge = LearnedV2XBridge(
             config=v2x_config_from_env(), mode="ideal"
         )
-    else:  # real（默认）
+    else:  # real（默认）以及 shuffle（真实投递 + 消息内容置换）
         _vrc_bridge = LearnedV2XBridge(config=v2x_config_from_env())
     _vrc_enabled = True
 
@@ -160,10 +163,60 @@ def _vrc_policy_tensors(simulation_time: float) -> Dict[str, np.ndarray]:
     return _vrc_bridge.policy_tensors(simulation_time, _tls_order)
 
 
+
+def _stable_time_hash(simulation_time: float) -> int:
+    """Deterministic integer key for a simulation time (0.1 s SUMO steps)."""
+    return int(round(simulation_time * 100.0)) & 0x7FFFFFFF
+
+
+def _vrc_shuffle_message_sources(
+    tensors: Dict[str, np.ndarray], simulation_time: float
+) -> Dict[str, np.ndarray]:
+    """Shuffle-message ablation: re-assign message content within candidates.
+
+    Active only under ``COSLIGHT_VRC_MODE=shuffle``.  Candidate validity
+    (``candidate_mask``), the V2X delivery pipeline, age/delay ranges and the
+    NoCollab path are unchanged; only *which* source's message content is
+    attributed to which candidate is permuted, inside each agent's delivered
+    candidate set.  The permutation is a pure function of
+    ``(shuffle_seed, simulation_time)`` so the policy input and the probe log
+    always see exactly the same shuffled tensors (no RNG-state drift between
+    the two calls per decision).
+    """
+    candidate_mask = tensors["candidate_mask"]
+    agents = int(candidate_mask.shape[0])
+    if agents == 0:
+        return tensors
+    rng = np.random.RandomState(
+        (int(_vrc_shuffle_seed) & 0x7FFFFFFF) ^ _stable_time_hash(simulation_time)
+    )
+    shuffled = {
+        key: (value.copy() if isinstance(value, np.ndarray) else value)
+        for key, value in tensors.items()
+    }
+    for agent in range(agents):
+        sources = np.flatnonzero(candidate_mask[agent])
+        if sources.size < 2:
+            continue
+        mapped = sources[rng.permutation(sources.size)]
+        shuffled["message_features"][agent, sources] = tensors[
+            "message_features"
+        ][agent, mapped]
+        shuffled["message_age"][agent, sources] = tensors["message_age"][
+            agent, mapped
+        ]
+        shuffled["message_delay"][agent, sources] = tensors["message_delay"][
+            agent, mapped
+        ]
+    return shuffled
+
+
 def _vrc_policy_kwargs(simulation_time: float) -> Dict[str, torch.Tensor]:
     if not _vrc_enabled:
         return {}
     tensors = _vrc_policy_tensors(simulation_time)
+    if _vrc_mode == "shuffle":
+        tensors = _vrc_shuffle_message_sources(tensors, simulation_time)
     return {
         "candidate_mask": torch.from_numpy(tensors["candidate_mask"]).unsqueeze(0),
         "message_features": torch.from_numpy(
@@ -176,7 +229,10 @@ def _vrc_policy_kwargs(simulation_time: float) -> Dict[str, torch.Tensor]:
 
 def _vrc_probe_tensors(simulation_time: float) -> Dict[str, np.ndarray]:
     if _vrc_enabled:
-        return _vrc_policy_tensors(simulation_time)
+        tensors = _vrc_policy_tensors(simulation_time)
+        if _vrc_mode == "shuffle":
+            tensors = _vrc_shuffle_message_sources(tensors, simulation_time)
+        return tensors
     agents = len(_tls_order)
     return {
         "candidate_mask": np.zeros((agents, agents), dtype=bool),
@@ -228,6 +284,9 @@ def _write_vrc_probe_log(payload: dict) -> None:
         ),
         "actions": np.asarray(
             [record["actions"] for record in _vrc_probe_records]
+        ),
+        "collaborators": np.asarray(
+            [record["collaborators"] for record in _vrc_probe_records]
         ),
     }
     np.savez_compressed(log_dir / f"probe_log_{seed}.npz", **arrays)
@@ -1732,6 +1791,7 @@ _vrc_ttl = VRC_TTL_DEFAULT
 _vrc_probe_log: Optional[str] = None
 _vrc_probe_seed: Optional[str] = None
 _vrc_probe_records: List[Dict[str, Any]] = []
+_vrc_shuffle_seed = 0
 
 _mode = "random"
 _model_path: Optional[str] = None
@@ -1829,6 +1889,7 @@ def _reset_runtime_state() -> None:
     global _cloud_mode, _cloud_coordinator
     global _vrc_enabled, _vrc_bridge, _vrc_mode, _vrc_ttl
     global _vrc_probe_log, _vrc_probe_seed, _vrc_probe_records
+    global _vrc_shuffle_seed
     global _mode, _model_path, _loaded_resume_path
     global _top_k, _reward_mode, _episode
     global _episode_trajectory, _pending_transition, _last_joint_decision_time
@@ -1877,6 +1938,7 @@ def _reset_runtime_state() -> None:
     _vrc_probe_log = None
     _vrc_probe_seed = None
     _vrc_probe_records = []
+    _vrc_shuffle_seed = 0
     _cloud_coordinator = None
     _mode = "random"
     _model_path = None
@@ -3874,6 +3936,10 @@ def _step_impl(payload: dict) -> dict:
                     "message_age": probe_tensors["message_age"].copy(),
                     "message_delay": probe_tensors["message_delay"].copy(),
                     "actions": action_indices.copy(),
+                    "collaborators": policy_output.collaborators.squeeze(0)
+                    .cpu()
+                    .numpy()
+                    .copy(),
                 }
             )
 

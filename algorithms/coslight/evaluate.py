@@ -193,6 +193,11 @@ def _run_evaluation(request: Mapping[str, object]) -> dict:
     else:
         os.environ.pop("COSLIGHT_VRC_PROBE_LOG", None)
     os.environ["COSLIGHT_VRC_TTL"] = str(request["vrc_ttl_s"])
+    vrc_shuffle_seed = str(request.get("vrc_shuffle_seed") or "")
+    if vrc_shuffle_seed:
+        os.environ["COSLIGHT_VRC_SHUFFLE_SEED"] = vrc_shuffle_seed
+    else:
+        os.environ.pop("COSLIGHT_VRC_SHUFFLE_SEED", None)
     if str(request["vrc_mode"]) == "nocollab":
         os.environ["COSLIGHT_VRC_NOCOLLAB"] = "1"
     else:

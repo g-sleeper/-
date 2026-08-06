@@ -374,6 +374,40 @@ def test_nocollab_probe_log_matches_all_false_recompute(tmp_path):
     assert default["step_a_pass"] == with_nocollab["step_a_pass"]
 
 
+
+
+def test_stored_collaborators_override_offline_recompute():
+    net = _make_fake_network()
+    data = _fake_probe_data()
+    # Without stored selections, artifacts use offline recomputation and the
+    # deterministic PL argmax produces non-empty selections somewhere.
+    artifacts = gate.compute_seed_artifacts(net, data)
+    recomputed = artifacts["variants"][1.0]["collaborators"]
+    assert bool((recomputed != -1).any())
+
+    # Rollout-time stored selections must be used verbatim (churn etc. then
+    # reflect what the policy actually selected).
+    stored = torch.full((4, 2, 2), -1, dtype=torch.long)
+    data["collaborators"] = stored.numpy()
+    artifacts = gate.compute_seed_artifacts(net, data)
+    assert torch.equal(
+        artifacts["variants"][1.0]["collaborators"], stored
+    )
+
+    # Missing collaborators remain accepted (backward compatible).
+    data.pop("collaborators")
+    artifacts = gate.compute_seed_artifacts(net, data)
+    assert bool((artifacts["variants"][1.0]["collaborators"] != -1).any())
+
+
+def test_validate_probe_data_rejects_bad_collaborator_shape():
+    net = _make_fake_network()
+    data = _fake_probe_data()
+    data["collaborators"] = np.zeros((4, 2, 3), dtype=np.int64)
+    with pytest.raises(ValueError, match="collaborators"):
+        gate._validate_probe_data(net, data, "probe log")
+
+
 if __name__ == "__main__":
     # Calibration runner: print the golden values produced by the fixed fake
     # network + tensors (used to lock the pytest.approx assertions above).

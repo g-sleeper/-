@@ -4,7 +4,9 @@ Offline, pure-function tool: loads one CoSLight checkpoint (V18 VRC format)
 plus Task 1.2 probe npz logs (``probe_log_<seed>.npz``) and recomputes the
 six structural gates plus diagnostics without SUMO.
 
-Frozen probe-log schema (Task 1.2, 10 keys):
+Frozen probe-log schema (Task 1.2, 11 keys; ``collaborators`` is
+backward-compatible -- older npz logs without it fall back to offline
+recomputation):
     simulation_time   [T]
     observations      [T, a, OBS_DIM]
     valid_counts      [T, a]
@@ -15,6 +17,7 @@ Frozen probe-log schema (Task 1.2, 10 keys):
     message_age       [T, a, a]
     message_delay     [T, a, a]
     actions           [T, a]
+    collaborators     [T, a, top_k] (optional; stored rollout Top-K ids)
 
 Offline recomputation (per seed, per decision moment, valid rows only):
   * Full:       real candidate_mask, pressure_prior_scale = checkpoint value
@@ -43,9 +46,10 @@ Semantics / interpretation (frozen for Task 1.3):
     action mask / valid_counts) and counts the fraction of valid rows whose
     argmax falls outside ``action_masks`` -- this keeps the "action-mask
     regression" gate non-vacuous.
-  * Top-K selections are recomputed offline with
-    ``select_collaborators(deterministic=True, candidate_mask=...)`` on the
-    VRC collaboration logits (the npz does not store selected indices).
+  * Top-K selections: when the npz stores ``collaborators`` (rollout-time
+    selections), the report uses them verbatim; otherwise it recomputes them
+    offline with ``select_collaborators(deterministic=True,
+    candidate_mask=...)`` on the VRC collaboration logits.
   * selection_nonlocal = fraction of selected slots that are not the agent
     itself; selection_self = fraction that are the agent itself.  The VRC
     candidate set excludes the diagonal (``i not in C_i(t)``), so
@@ -101,6 +105,7 @@ PROBE_KEYS = frozenset(
         "message_age",
         "message_delay",
         "actions",
+        "collaborators",
     }
 )
 
@@ -236,7 +241,7 @@ def discover_probe_logs(directory: str | Path) -> List[Tuple[str, Path]]:
 def _validate_probe_data(
     model: CoSLightNetwork, data: Mapping[str, np.ndarray], label: str
 ) -> None:
-    missing = PROBE_KEYS - set(data)
+    missing = PROBE_KEYS - {"collaborators"} - set(data)
     if missing:
         raise ValueError(f"{label} is missing keys: {sorted(missing)}")
     time_steps = int(np.asarray(data["simulation_time"]).shape[0])
@@ -251,8 +256,11 @@ def _validate_probe_data(
         "message_age": (time_steps, agents, agents),
         "message_delay": (time_steps, agents, agents),
         "actions": (time_steps, agents),
+        "collaborators": (time_steps, agents, int(model.top_k)),
     }
     for key, shape in expected.items():
+        if key == "collaborators" and key not in data:
+            continue
         actual = tuple(np.asarray(data[key]).shape)
         if actual != shape:
             raise ValueError(
@@ -301,6 +309,13 @@ def _probe_tensors(
         ),
         "recorded_actions": torch.from_numpy(
             np.asarray(data["actions"], dtype=np.int64)
+        ),
+        "stored_collaborators": (
+            torch.from_numpy(
+                np.asarray(data["collaborators"], dtype=np.int64)
+            )
+            if "collaborators" in data
+            else None
         ),
     }
 
@@ -548,11 +563,14 @@ def compute_seed_artifacts(
             valid_counts=tensors["valid_counts"],
             action_masks=tensors["action_masks"],
         )
+        full_collaborators = tensors.get("stored_collaborators")
+        if full_collaborators is None:
+            full_collaborators = full["collaborators"]
         variants[scale] = {
             "full_logits": full["action_logits"],
             "nocollab_logits": nocollab["action_logits"],
             "local_logits": local["action_logits"],
-            "collaborators": full["collaborators"],
+            "collaborators": full_collaborators,
         }
     return {
         "simulation_time": tensors["simulation_time"],

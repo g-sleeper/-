@@ -2803,6 +2803,7 @@ def test_vrc_probe_log_writes_npz_on_finish(monkeypatch, tmp_path):
         "message_age",
         "message_delay",
         "actions",
+        "collaborators",
     }
     assert expected_keys <= set(data.files)
     assert data["observations"].ndim == 3
@@ -2810,7 +2811,75 @@ def test_vrc_probe_log_writes_npz_on_finish(monkeypatch, tmp_path):
     assert data["candidate_mask"].shape == (2, 2, 2)
     assert data["message_features"].shape == (2, 2, 2, coslight.MSG_FEATURE_DIM)
     assert data["actions"].shape == (2, 2)
+    # Rollout Top-K selections are persisted for churn diagnostics.
+    assert data["collaborators"].shape == (2, 2, coslight._top_k)
     assert list(data["simulation_time"]) == [0.0, 15.0]
+
+
+def _shuffle_fake_tensors(agents=3):
+    """Three-agent candidate sets (every other agent) with distinct content."""
+    feat = np.arange(
+        agents * agents * coslight.MSG_FEATURE_DIM, dtype=np.float32
+    ).reshape(agents, agents, coslight.MSG_FEATURE_DIM)
+    age = np.arange(agents * agents, dtype=np.float32).reshape(agents, agents)
+    delay = np.full((agents, agents), 0.05, dtype=np.float32)
+    mask = ~np.eye(agents, dtype=bool)
+    return {
+        "candidate_mask": mask,
+        "message_features": feat,
+        "message_age": age,
+        "message_delay": delay,
+    }
+
+
+def test_vrc_shuffle_mode_permutes_message_content_deterministically(
+    monkeypatch,
+):
+    monkeypatch.setenv("COSLIGHT_VRC_MODE", "shuffle")
+    monkeypatch.setenv("COSLIGHT_VRC_SHUFFLE_SEED", "7")
+    coslight.initialize(_metadata())
+    fake = _shuffle_fake_tensors()
+    monkeypatch.setattr(coslight, "_vrc_policy_tensors", lambda t: fake)
+    kwargs = coslight._vrc_policy_kwargs(5.1)
+    probe = coslight._vrc_probe_tensors(5.1)
+    # Policy input and probe log must observe the same shuffled tensors.
+    assert np.array_equal(
+        probe["message_features"],
+        kwargs["message_features"].squeeze(0).numpy(),
+    )
+    assert np.array_equal(probe["message_age"], kwargs["message_age"].squeeze(0).numpy())
+    assert np.array_equal(probe["message_delay"], kwargs["message_delay"].squeeze(0).numpy())
+    # Candidate validity is unchanged.
+    assert np.array_equal(probe["candidate_mask"], fake["candidate_mask"])
+    # Content is actually permuted (not a no-op).
+    assert not np.array_equal(probe["message_features"], fake["message_features"])
+    # The multiset of messages inside each candidate set is preserved.
+    for agent in range(3):
+        sources = np.flatnonzero(fake["candidate_mask"][agent])
+        assert sorted(probe["message_age"][agent, sources].tolist()) == sorted(
+            fake["message_age"][agent, sources].tolist()
+        )
+
+
+def test_vrc_shuffle_seed_changes_permutation(monkeypatch):
+    monkeypatch.setenv("COSLIGHT_VRC_MODE", "shuffle")
+    monkeypatch.setenv("COSLIGHT_VRC_SHUFFLE_SEED", "7")
+    coslight.initialize(_metadata())
+    fake = _shuffle_fake_tensors()
+    monkeypatch.setattr(coslight, "_vrc_policy_tensors", lambda t: fake)
+    first = coslight._vrc_probe_tensors(5.1)["message_features"]
+    monkeypatch.setenv("COSLIGHT_VRC_SHUFFLE_SEED", "8")
+    coslight._vrc_shuffle_seed = 8
+    second = coslight._vrc_probe_tensors(5.1)["message_features"]
+    assert not np.array_equal(first, second)
+
+
+def test_vrc_shuffle_mode_requires_valid_mode(monkeypatch):
+    monkeypatch.setenv("COSLIGHT_VRC_MODE", "shuffle")
+    monkeypatch.setenv("COSLIGHT_VRC_SHUFFLE_SEED", "not-an-int")
+    # invalid seed is a programming error, not silent fallback
+    with pytest.raises(ValueError):
+        coslight._vrc_initialize(_metadata())
 
 
 def test_vrc_mode_forces_collaboration_flags_after_v16_style_load(monkeypatch):
