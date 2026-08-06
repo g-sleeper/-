@@ -315,6 +315,8 @@ def recompute_logits(
     message_age: torch.Tensor,
     message_delay: torch.Tensor,
     pressure_prior_scale: float,
+    valid_counts: Optional[torch.Tensor] = None,
+    action_masks: Optional[torch.Tensor] = None,
 ) -> Dict[str, torch.Tensor]:
     """Recompute VRC action logits + deterministic Top-K selections.
 
@@ -343,6 +345,8 @@ def recompute_logits(
             collaborators,
             phase_features,
             collaborator_context=collaborator_context,
+            valid_action_counts=valid_counts,
+            action_masks=action_masks,
         )
     finally:
         model.pressure_prior_scale = previous_scale
@@ -498,6 +502,8 @@ def compute_seed_artifacts(
         tensors["message_age"],
         tensors["message_delay"],
         pressure_prior_scale=0.0,
+        valid_counts=tensors["valid_counts"],
+        action_masks=tensors["action_masks"],
     )
     nocollab_tensors = (
         _probe_tensors(model, nocollab_data) if nocollab_data is not None else None
@@ -514,6 +520,8 @@ def compute_seed_artifacts(
                 nocollab_tensors["message_age"],
                 nocollab_tensors["message_delay"],
                 pressure_prior_scale=scale,
+                valid_counts=tensors["valid_counts"],
+                action_masks=tensors["action_masks"],
             )
         else:
             nocollab = recompute_logits(
@@ -525,6 +533,8 @@ def compute_seed_artifacts(
                 tensors["message_age"],
                 tensors["message_delay"],
                 pressure_prior_scale=scale,
+                valid_counts=tensors["valid_counts"],
+                action_masks=tensors["action_masks"],
             )
         full = recompute_logits(
             model,

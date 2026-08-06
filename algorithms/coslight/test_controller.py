@@ -3003,3 +3003,90 @@ def test_ppo_update_passes_vrc_tensors_to_evaluate_actions(monkeypatch):
         coslight.MSG_FEATURE_DIM,
     )
     assert message_features.dtype == torch.float32
+
+
+def _zero_base_actor_heads(model):
+    """Zero every non-collab action-logit source so only collab bias remains."""
+    with torch.no_grad():
+        for module in (model.actor_head, model.phase_actor_head, model.phase_scorer):
+            for parameter in module.parameters():
+                parameter.zero_()
+        model.collab_bias[0].weight.zero_()
+        model.collab_bias[0].bias.zero_()
+        model.collab_bias[2].weight.zero_()
+        model.collab_bias[2].bias[2] = 5.0  # action 2 wins everywhere
+
+
+def test_actor_logits_masks_illegal_slots_when_masks_provided():
+    model = coslight.CoSLightNetwork(
+        num_agents=2,
+        obs_dim=coslight.OBS_DIM,
+        act_dim=3,
+        top_k=1,
+    )
+    model.use_vrc_collaboration = True
+    model.use_local_actor_encoder = True
+    model.use_pressure_prior = True
+    _zero_base_actor_heads(model)
+    model.eval()
+    observations = torch.zeros((1, 2, coslight.OBS_DIM))
+    encoded = model.encode(observations)
+    collaborators = torch.zeros((1, 2, 1), dtype=torch.long)
+    phase_features = torch.zeros((1, 2, 3, coslight.PHASE_FEATURES))
+    valid_counts = torch.tensor([2, 2])
+    action_masks = torch.tensor(
+        [[True, True, False], [True, True, False]]
+    )
+
+    # Legacy (no masks): the raw argmax prefers the illegal action 2.
+    raw = model._actor_logits(encoded, collaborators, phase_features)
+    assert torch.argmax(raw, dim=-1).tolist() == [[2, 2]]
+
+    masked = model._actor_logits(
+        encoded,
+        collaborators,
+        phase_features,
+        valid_action_counts=valid_counts,
+        action_masks=action_masks,
+    )
+    argmax = torch.argmax(masked, dim=-1)
+    assert bool((argmax < 2).all())
+    # Legal-slot logits are untouched; illegal slots get the sentinel.
+    torch.testing.assert_close(masked[:, :, :2], raw[:, :, :2])
+    assert bool((masked[:, :, 2] < -1e7).all())
+
+
+def test_act_action_logits_respect_action_masks():
+    model = coslight.CoSLightNetwork(
+        num_agents=2,
+        obs_dim=coslight.OBS_DIM,
+        act_dim=3,
+        top_k=1,
+    )
+    model.use_vrc_collaboration = True
+    model.use_local_actor_encoder = True
+    model.use_pressure_prior = True
+    _zero_base_actor_heads(model)
+    model.eval()
+    observations = torch.zeros((1, 2, coslight.OBS_DIM))
+    phase_features = torch.zeros((1, 2, 3, coslight.PHASE_FEATURES))
+    valid_counts = torch.tensor([2, 2])
+    action_masks = torch.tensor(
+        [[True, True, False], [True, True, False]]
+    )
+    candidate_mask = torch.tensor(
+        [[[False, True], [True, False]]]
+    )
+    output = model.act(
+        observations,
+        valid_counts,
+        deterministic=True,
+        action_masks=action_masks,
+        phase_features=phase_features,
+        candidate_mask=candidate_mask,
+        message_features=torch.zeros(1, 2, 2, coslight.MSG_FEATURE_DIM),
+        message_age=torch.zeros(1, 2, 2),
+        message_delay=torch.zeros(1, 2, 2),
+    )
+    assert bool((torch.argmax(output.action_logits, dim=-1) < 2).all())
+    assert bool((output.actions < 2).all())

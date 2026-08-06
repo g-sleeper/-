@@ -389,3 +389,60 @@ if __name__ == "__main__":
         collaborators=artifacts["variants"][1.0]["collaborators"],
     )
     print(json.dumps(metrics, indent=2, default=str))
+
+
+
+
+def test_recompute_logits_masks_illegal_slots(tmp_path):
+    """Gate recompute must return logits whose argmax respects legal slots."""
+    net = _make_fake_network()
+    with torch.no_grad():
+        net.collab_bias[0].weight.zero_()
+        net.collab_bias[0].bias.zero_()
+        net.collab_bias[2].weight.zero_()
+        net.collab_bias[2].bias.zero_()
+    net.eval()
+    data = _fake_probe_data()
+    data["valid_counts"] = np.full_like(data["valid_counts"], 2)
+    data["action_masks"][..., 2] = False
+    # Pressure prior prefers the illegal action 2 on every decision moment.
+    data["phase_features"][..., 5] = 0.0
+    data["phase_features"][..., 2, 5] = 5.0
+    tensors = gate._probe_tensors(net, data)
+
+    raw = gate.recompute_logits(
+        net,
+        tensors["observations"],
+        tensors["phase_features"],
+        tensors["candidate_mask"],
+        tensors["message_features"],
+        tensors["message_age"],
+        tensors["message_delay"],
+        1.0,
+    )["action_logits"]
+    # Legacy recompute (no masks): the raw argmax prefers illegal action 2.
+    assert bool((torch.argmax(raw, dim=-1) == 2).any())
+
+    masked = gate.recompute_logits(
+        net,
+        tensors["observations"],
+        tensors["phase_features"],
+        tensors["candidate_mask"],
+        tensors["message_features"],
+        tensors["message_age"],
+        tensors["message_delay"],
+        1.0,
+        valid_counts=tensors["valid_counts"],
+        action_masks=tensors["action_masks"],
+    )["action_logits"]
+    assert bool((torch.argmax(masked, dim=-1) < 2).all())
+
+    metrics = gate.compute_gate_metrics(
+        full_logits=masked,
+        nocollab_logits=masked,
+        local_logits=masked,
+        valid_counts=tensors["valid_counts"],
+        action_masks=tensors["action_masks"],
+        collaborators=torch.full((4, 2, 2), -1, dtype=torch.long),
+    )
+    assert metrics["illegal_action_rate"] == pytest.approx(0.0)

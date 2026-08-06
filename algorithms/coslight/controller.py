@@ -1179,6 +1179,8 @@ class CoSLightNetwork(nn.Module):
         phase_features: Optional[torch.Tensor] = None,
         collaborator_context: Optional[torch.Tensor] = None,
         pressure_prior_weights: Optional[torch.Tensor] = None,
+        valid_action_counts: Optional[torch.Tensor | Sequence[int] | int] = None,
+        action_masks: Optional[torch.Tensor] = None,
     ) -> torch.Tensor:
         batch, agents, hidden = encoded.shape
         if collaborator_context is None:
@@ -1243,13 +1245,21 @@ class CoSLightNetwork(nn.Module):
         collaborator_bias = (
             self.collab_bias(collaborator_context) * valid_rows
         )
-        return (
+        logits = (
             logits
             + pressure_prior
             + legacy_phase_logits
             + conditioned_logits
             + collaborator_bias
         )
+        if valid_action_counts is not None:
+            valid = _legal_action_mask(logits, valid_action_counts, action_masks)
+            if bool(torch.any(~valid.any(dim=-1))):
+                raise ValueError(
+                    "every agent must have at least one valid phase action"
+                )
+            return logits.masked_fill(~valid, -1e8)
+        return logits
 
     def values(self, observations: torch.Tensor) -> torch.Tensor:
         critic_encoded = self.critic_transformer(
@@ -1400,6 +1410,8 @@ class CoSLightNetwork(nn.Module):
             phase_features,
             collaborator_context=collaborator_context,
             pressure_prior_weights=pressure_prior_weights,
+            valid_action_counts=valid_action_counts,
+            action_masks=action_masks,
         )
         action_distribution = _masked_categorical(
             action_logits, valid_action_counts, action_masks
@@ -1532,6 +1544,8 @@ class CoSLightNetwork(nn.Module):
             phase_features,
             collaborator_context=collaborator_context,
             pressure_prior_weights=pressure_prior_weights,
+            valid_action_counts=valid_action_counts,
+            action_masks=action_masks,
         )
         action_distribution = _masked_categorical(
             action_logits,
@@ -1551,12 +1565,18 @@ class CoSLightNetwork(nn.Module):
         )
 
 
-def _masked_categorical(
+def _legal_action_mask(
     logits: torch.Tensor,
     valid_action_counts: torch.Tensor | Sequence[int] | int,
     action_masks: Optional[torch.Tensor] = None,
-) -> torch.distributions.Categorical:
-    """Categorical distribution with zero mass on nonexistent phase slots."""
+) -> torch.Tensor:
+    """Boolean mask of legal action slots: counts ∩ optional action_masks.
+
+    Shared by ``_masked_categorical`` (distribution construction) and
+    ``_actor_logits`` (output contract: the returned logits must never have
+    an argmax on a nonexistent phase slot).  Masking is idempotent, so the
+    two callers can be composed without changing the legal-slot distribution.
+    """
     if logits.ndim < 2:
         raise ValueError("phase logits need a batch dimension")
     action_dim = logits.shape[-1]
@@ -1592,6 +1612,18 @@ def _masked_categorical(
                 f"{(*batch_shape, action_dim)}"
             )
         valid = valid & mask
+    return valid
+
+
+def _masked_categorical(
+    logits: torch.Tensor,
+    valid_action_counts: torch.Tensor | Sequence[int] | int,
+    action_masks: Optional[torch.Tensor] = None,
+) -> torch.distributions.Categorical:
+    """Categorical distribution with zero mass on nonexistent phase slots."""
+    if logits.ndim < 2:
+        raise ValueError("phase logits need a batch dimension")
+    valid = _legal_action_mask(logits, valid_action_counts, action_masks)
     if bool(torch.any(~valid.any(dim=-1))):
         raise ValueError("every agent must have at least one valid phase action")
     return torch.distributions.Categorical(
@@ -4400,6 +4432,8 @@ def _probe_policy(
                 collaborators,
                 phase_features,
                 collaborator_context=collaborator_context,
+                valid_action_counts=valid_counts,
+                action_masks=action_masks,
             ),
             valid_counts,
             action_masks,
@@ -4436,6 +4470,8 @@ def _probe_topology_policy(
                 collaborators,
                 phase_features,
                 collaborator_context=context,
+                valid_action_counts=valid_counts,
+                action_masks=action_masks,
             ),
             valid_counts,
             action_masks,
