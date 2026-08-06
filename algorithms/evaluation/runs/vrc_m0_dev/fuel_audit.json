@@ -1,0 +1,40 @@
+{
+  "status": "blocked",
+  "mode": "protocol_per_vehicle_vs_totals",
+  "checks": {
+    "vehicle_set_equal": true,
+    "unfinished_included": true,
+    "distance_denominator_equal": true,
+    "unit_conversion_only": false
+  },
+  "residual_relative_difference": 0.002877197677541077,
+  "decision_required": true,
+  "block_reason": "Definitional checks pass but unit_conversion_only fails: the two fuel collection paths differ beyond numeric error (per-vehicle protocol path samples/integrates at observer cadence, finish totals are event-driven). Fuel delta re-derivation requires a versioned decision; the audit does not recalibrate.",
+  "numeric_tolerance": 1e-06,
+  "finish_fuel_ml": 222.34297094955147,
+  "finish_fuel_mg": 174036.99401200024,
+  "finish_total_used_ml": 174036.99401200024,
+  "finish_total_source": "finish_fuel_consumed_mg",
+  "per_vehicle_fuel_ml": 173536.2551770227,
+  "per_vehicle_distance_m": 1186128.7089557243,
+  "fuel_vehicle_records": 789,
+  "departed_fuel_vehicles": 789,
+  "active_fuel_records": 730,
+  "unfinished_included_detail": {
+    "active_records": 769,
+    "active_fuel_records": 730
+  },
+  "intensity_per_vehicle_l_per_100km": 14.630474236628602,
+  "intensity_totals_l_per_100km": 14.67269046756516,
+  "fuel_telemetry_unit": "legacy_ml_as_mg",
+  "unit_matches_sumo_version": true,
+  "notes": [
+    "backend finish fuel_consumed_ml (legacy) = fuel_abs/density and is NOT like-for-like with per-vehicle fuel_total_mg (actual mL); official metric uses the per-vehicle path."
+  ],
+  "evidence_files": [
+    "algorithms/evaluation/runs/vrc_m0_dev/raw_fixed_seed66501_fuelaudit.json"
+  ],
+  "hashes": {
+    "per_vehicle_input_hash": "7c545631d46a79b2f5ed144ec8b1d75c60e2e9e7899de9feef8b59d5d6bd21b6"
+  }
+}

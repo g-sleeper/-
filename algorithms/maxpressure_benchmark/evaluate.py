@@ -137,7 +137,7 @@ def _run_evaluation(request: Mapping[str, object]) -> dict:
             "official_metrics": official_metrics,
             "missing_official_metrics": optional_missing,
             **(
-                {"fuel_audit": official.fuel_audit_snapshot()}
+                {"fuel_audit": official.fuel_audit}
                 if bool(request.get("fuel_audit")) and official is not None
                 else {}
             ),

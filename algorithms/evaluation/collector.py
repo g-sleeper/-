@@ -100,6 +100,7 @@ class EvalResult:
     trip_records: Optional[int] = None
     availability: Dict[str, str] = field(default_factory=dict)
     provenance: Dict[str, str] = field(default_factory=dict)
+    fuel_audit: Optional[Dict[str, Any]] = None
     metric_sources: Dict[str, str] = field(default_factory=dict)
     warnings: List[str] = field(default_factory=list)
 
@@ -204,6 +205,7 @@ class HttpMetricsCollector:
         self._total_arrived = 0
         self._final_sim_time = 0.0
         self._final_fuel_ml = 0.0
+        self._final_fuel_mg = 0.0
         self._last_queue_mean: Optional[float] = None
         self._last_queue_time: Optional[float] = None
         self._frame_times: List[float] = []
@@ -247,6 +249,7 @@ class HttpMetricsCollector:
         self._total_arrived = 0
         self._final_sim_time = 0.0
         self._final_fuel_ml = 0.0
+        self._final_fuel_mg = 0.0
         self._safety.initialize(body)
         self._finished = False
 
@@ -397,6 +400,7 @@ class HttpMetricsCollector:
         self._total_arrived = int(body.get("arrived_vehicles", 0))
         self._final_sim_time = float(body.get("simulation_time", 0.0))
         self._final_fuel_ml = float(body.get("fuel_consumed_ml", 0.0))
+        self._final_fuel_mg = float(body.get("fuel_consumed_mg", 0.0))
         frame_stats = body.get("observer_frames", {})
         dropped = int(frame_stats.get("dropped", 0)) if frame_stats else 0
         if dropped:
@@ -501,6 +505,7 @@ class HttpMetricsCollector:
         return {
             "per_vehicle": per_vehicle,
             "finish_fuel_ml": self._final_fuel_ml,
+            "finish_fuel_mg": self._final_fuel_mg,
             "fuel_telemetry_unit": self._fuel_telemetry_unit,
             "departed_fuel_vehicles": len(self._seen_fuel_ids),
             "active_records": len(self._active),
@@ -671,5 +676,6 @@ class HttpMetricsCollector:
             metric_name="emergency_braking_exposure_per_1000",
         )
 
+        result.fuel_audit = self.fuel_audit_snapshot()
         result.warnings = list(self._warnings)
         return result

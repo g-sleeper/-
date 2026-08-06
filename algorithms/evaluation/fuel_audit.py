@@ -52,10 +52,21 @@ def run_four_checks_protocol(
     fuel_telemetry_unit: str,
     departed_fuel_vehicles: int,
     active_records: int,
+    finish_fuel_mg: Optional[float] = None,
     numeric_tolerance: float = DEFAULT_NUMERIC_TOLERANCE,
     evidence_files: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
-    """Four checks on Protocol 2.0 per-vehicle records vs finish totals."""
+    """Four checks on Protocol 2.0 per-vehicle records vs finish totals.
+
+    Like-for-like pairing follows the telemetry unit: under
+    ``legacy_ml_as_mg`` (SUMO < 1.14) the per-vehicle ``fuel_total_mg``
+    field actually carries mL and must be compared against the finish
+    ``fuel_consumed_mg`` total (also actual mL); under ``protocol_ml``
+    (SUMO >= 1.14) the per-vehicle ``fuel_total_ml`` is compared against
+    ``fuel_consumed_ml``.  The backend finish ``fuel_consumed_ml`` under
+    legacy is ``fuel_abs / density`` and is therefore NOT like-for-like;
+    the audit records it as a note instead of using it for the check.
+    """
     fuel_rows = [row for row in per_vehicle if _is_fuel(row)]
     ids = [str(row.get("vehicle_id", "")) for row in fuel_rows]
     per_vehicle_fuel_ml = sum(
@@ -79,10 +90,30 @@ def run_four_checks_protocol(
     distance_denominator_equal = (
         per_vehicle_distance_m > 0 and len(zero_distance) == 0
     )
+    unit = str(fuel_telemetry_unit).lower()
+    if unit == "legacy_ml_as_mg" and finish_fuel_mg is not None:
+        finish_total_ml = float(finish_fuel_mg)
+        finish_source = "finish_fuel_consumed_mg"
+    else:
+        finish_total_ml = float(finish_fuel_ml)
+        finish_source = "finish_fuel_consumed_ml"
     unit_conversion_only = (
-        _relative_difference(float(finish_fuel_ml), per_vehicle_fuel_ml)
+        _relative_difference(finish_total_ml, per_vehicle_fuel_ml)
         <= numeric_tolerance
     )
+    residual_relative_difference = _relative_difference(
+        finish_total_ml, per_vehicle_fuel_ml
+    )
+    notes = []
+    if unit == "legacy_ml_as_mg" and finish_fuel_mg is not None:
+        if float(finish_fuel_ml) > 0 and abs(
+            float(finish_fuel_ml) - per_vehicle_fuel_ml
+        ) / max(1.0, per_vehicle_fuel_ml) > numeric_tolerance:
+            notes.append(
+                "backend finish fuel_consumed_ml (legacy) = fuel_abs/density "
+                "and is NOT like-for-like with per-vehicle fuel_total_mg "
+                "(actual mL); official metric uses the per-vehicle path."
+            )
 
     resolved_unit, _ = _resolve_fuel_telemetry_unit("auto")
     unit_matches_sumo_version = (
@@ -93,7 +124,7 @@ def run_four_checks_protocol(
         per_vehicle_fuel_ml, per_vehicle_distance_m
     )
     intensity_totals = _intensity(
-        float(finish_fuel_ml), per_vehicle_distance_m
+        finish_total_ml, per_vehicle_distance_m
     )
 
     checks = {
@@ -102,12 +133,40 @@ def run_four_checks_protocol(
         "distance_denominator_equal": distance_denominator_equal,
         "unit_conversion_only": unit_conversion_only,
     }
+    definitional_checks = (
+        vehicle_set_equal,
+        unfinished_included,
+        distance_denominator_equal,
+    )
     if not fuel_rows and int(departed_fuel_vehicles) == 0:
         status = "needs_data"
+        decision_required = False
+        block_reason = None
     elif all(checks.values()):
         status = "pass"
+        decision_required = False
+        block_reason = None
+    elif all(definitional_checks):
+        # Vehicle set, unfinished inclusion and distance denominator agree;
+        # only the unit/numeric comparison fails.  This is a definitional
+        # divergence between the two collection paths (e.g. the per-vehicle
+        # protocol path integrates instantaneous fuel_rate at the observer
+        # cadence while the finish totals are event-driven tripinfo fuel_abs).
+        # Per spec 4.1 the fuel delta must then be re-derived through a
+        # versioned decision; the audit itself must not recalibrate.
+        status = "blocked"
+        decision_required = True
+        block_reason = (
+            "Definitional checks pass but unit_conversion_only fails: the two "
+            "fuel collection paths differ beyond numeric error (per-vehicle "
+            "protocol path samples/integrates at observer cadence, finish "
+            "totals are event-driven). Fuel delta re-derivation requires a "
+            "versioned decision; the audit does not recalibrate."
+        )
     else:
         status = "fail"
+        decision_required = False
+        block_reason = None
 
     hashes = {
         "per_vehicle_input_hash": hashlib.sha256(
@@ -120,8 +179,16 @@ def run_four_checks_protocol(
         "status": status,
         "mode": "protocol_per_vehicle_vs_totals",
         "checks": checks,
+        "residual_relative_difference": residual_relative_difference,
+        "decision_required": decision_required,
+        "block_reason": block_reason,
         "numeric_tolerance": numeric_tolerance,
         "finish_fuel_ml": float(finish_fuel_ml),
+        "finish_fuel_mg": (
+            None if finish_fuel_mg is None else float(finish_fuel_mg)
+        ),
+        "finish_total_used_ml": finish_total_ml,
+        "finish_total_source": finish_source,
         "per_vehicle_fuel_ml": per_vehicle_fuel_ml,
         "per_vehicle_distance_m": per_vehicle_distance_m,
         "fuel_vehicle_records": len(fuel_rows),
@@ -135,6 +202,7 @@ def run_four_checks_protocol(
         "intensity_totals_l_per_100km": intensity_totals,
         "fuel_telemetry_unit": str(fuel_telemetry_unit),
         "unit_matches_sumo_version": unit_matches_sumo_version,
+        "notes": notes,
         "evidence_files": list(evidence_files or []),
         "hashes": hashes,
     }
@@ -248,6 +316,7 @@ def audit_collector(
     return run_four_checks_protocol(
         snapshot["per_vehicle"],
         finish_fuel_ml=snapshot["finish_fuel_ml"],
+        finish_fuel_mg=snapshot.get("finish_fuel_mg"),
         fuel_telemetry_unit=snapshot["fuel_telemetry_unit"],
         departed_fuel_vehicles=snapshot["departed_fuel_vehicles"],
         active_records=snapshot["active_records"],
@@ -281,14 +350,23 @@ def main() -> None:
     elif args.raw and args.seed:
         rows = json.loads(Path(args.raw).read_text(encoding="utf-8"))
         if isinstance(rows, dict):
-            rows = rows.get("results", [])
+            rows = rows.get("runs", rows.get("results", []))
         selected = [row for row in rows if int(row.get("seed", -1)) == args.seed]
         if not selected:
             parser.error(f"seed {args.seed} not found in {args.raw}")
         snapshot = selected[0]["fuel_audit"]
+        # Raw files produced before the collector recorded ``finish_fuel_mg``
+        # still carry the same backend finish total at row level (snapshot
+        # metrics ``fuel_consumed_mg``); fall back to it for like-for-like
+        # legacy pairing instead of silently using the non-like-for-like
+        # ``fuel_consumed_ml``.
+        finish_fuel_mg = snapshot.get("finish_fuel_mg")
+        if finish_fuel_mg is None:
+            finish_fuel_mg = selected[0].get("fuel_mg")
         result = run_four_checks_protocol(
             snapshot["per_vehicle"],
             finish_fuel_ml=snapshot["finish_fuel_ml"],
+            finish_fuel_mg=finish_fuel_mg,
             fuel_telemetry_unit=snapshot["fuel_telemetry_unit"],
             departed_fuel_vehicles=snapshot["departed_fuel_vehicles"],
             active_records=snapshot["active_records"],
