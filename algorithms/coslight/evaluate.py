@@ -61,6 +61,10 @@ DEFAULT_METHODS = (
     "stochastic_model",
 )
 MODEL_METHODS = {"model", "stochastic_model"}
+
+# 预注册 1.1：communication_base_seed = traffic_seed + 1_000_000
+# （capability_seed = network_seed = communication_base_seed，数值相同）
+V2X_COMM_SEED_OFFSET = 1_000_000
 SUMMARY_METRICS = (
     "arrived",
     "remaining",
@@ -277,6 +281,10 @@ def _run_evaluation(request: Mapping[str, object]) -> dict:
             "method": method,
             "seed": seed,
             "vrc_mode": str(request["vrc_mode"]),
+            "v2x_capability_seed": int(request["v2x_capability_seed"]),
+            "v2x_network_seed": int(request["v2x_network_seed"]),
+            "v2x_capability_seed": int(request["v2x_capability_seed"]),
+            "v2x_network_seed": int(request["v2x_network_seed"]),
             "session_id": session_id,
             "elapsed_s": time.monotonic() - started_at,
             **_snapshot_metrics(snapshot),
@@ -470,6 +478,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--v2x-penetration", type=float, default=1.0)
     parser.add_argument("--v2x-capability-seed", type=int, default=0)
     parser.add_argument("--v2x-network-seed", type=int, default=0)
+    parser.add_argument(
+        "--v2x-paired-seeds", action="store_true",
+        help="derive per-episode capability/network seed = traffic_seed + 1_000_000 "
+             "(pre-reg 1.1); overrides --v2x-capability-seed/--v2x-network-seed",
+    )
     parser.add_argument("--v2x-default-latency-ms", type=float, default=20.0)
     parser.add_argument("--v2x-latency-jitter-ms", type=float, default=0.0)
     parser.add_argument("--v2x-drop-rate", type=float, default=0.0)
@@ -647,8 +660,14 @@ def main(argv: list[str] | None = None) -> int:
             ),
             "vrc_ttl_s": args.vrc_ttl_s,
             "v2x_penetration": args.v2x_penetration,
-            "v2x_capability_seed": args.v2x_capability_seed,
-            "v2x_network_seed": args.v2x_network_seed,
+            "v2x_capability_seed": (
+                seed + V2X_COMM_SEED_OFFSET
+                if args.v2x_paired_seeds else args.v2x_capability_seed
+            ),
+            "v2x_network_seed": (
+                seed + V2X_COMM_SEED_OFFSET
+                if args.v2x_paired_seeds else args.v2x_network_seed
+            ),
             "v2x_default_latency_ms": args.v2x_default_latency_ms,
             "v2x_latency_jitter_ms": args.v2x_latency_jitter_ms,
             "v2x_drop_rate": args.v2x_drop_rate,
@@ -758,6 +777,7 @@ def main(argv: list[str] | None = None) -> int:
             "v2x_penetration": args.v2x_penetration,
             "v2x_capability_seed": args.v2x_capability_seed,
             "v2x_network_seed": args.v2x_network_seed,
+            "v2x_paired_seeds": args.v2x_paired_seeds,
             "v2x_default_latency_ms": args.v2x_default_latency_ms,
             "v2x_latency_jitter_ms": args.v2x_latency_jitter_ms,
             "v2x_drop_rate": args.v2x_drop_rate,

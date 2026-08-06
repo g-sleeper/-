@@ -393,3 +393,67 @@ def test_vrc_mode_nocollab_cli_runs_and_writes_vrc_mode(
     assert report["runs"][0]["vrc_mode"] == "nocollab"
     assert os.environ["COSLIGHT_VRC_MODE"] == "nocollab"
     assert os.environ["COSLIGHT_VRC_NOCOLLAB"] == "1"
+
+
+def test_v2x_paired_seeds_derives_per_episode_comm_seed(
+    preserved_rng, monkeypatch, tmp_path
+):
+    """预注册 1.1：配对模式下 comm seed = traffic_seed + 1_000_000（逐 episode）。"""
+    monkeypatch.setattr(os, "environ", dict(os.environ))
+    output = tmp_path / "evaluation.json"
+    monkeypatch.setattr(
+        evaluate,
+        "SimulationManager",
+        lambda: _FakeSimulationManager(tmp_path),
+    )
+    monkeypatch.setattr(evaluate, "ProcessPoolExecutor", _SyncPool)
+    monkeypatch.setattr(evaluate, "as_completed", lambda futures: futures)
+
+    code = evaluate.main(
+        [
+            "--methods", "fixed",
+            "--episodes", "2",
+            "--seed", "5",
+            "--v2x-paired-seeds",
+            "--output", str(output),
+        ]
+    )
+
+    assert code == 0
+    report = json.loads(output.read_text(encoding="utf-8"))
+    assert report["config"]["v2x_paired_seeds"] is True
+    runs = {int(row["seed"]): row for row in report["runs"]}
+    for seed in (6, 7):
+        assert runs[seed]["v2x_capability_seed"] == seed + 1_000_000
+        assert runs[seed]["v2x_network_seed"] == seed + 1_000_000
+
+
+def test_v2x_unpaired_seeds_keep_cli_values(
+    preserved_rng, monkeypatch, tmp_path
+):
+    monkeypatch.setattr(os, "environ", dict(os.environ))
+    output = tmp_path / "evaluation.json"
+    monkeypatch.setattr(
+        evaluate,
+        "SimulationManager",
+        lambda: _FakeSimulationManager(tmp_path),
+    )
+    monkeypatch.setattr(evaluate, "ProcessPoolExecutor", _SyncPool)
+    monkeypatch.setattr(evaluate, "as_completed", lambda futures: futures)
+
+    code = evaluate.main(
+        [
+            "--methods", "fixed",
+            "--episodes", "1",
+            "--seed", "5",
+            "--v2x-capability-seed", "7",
+            "--v2x-network-seed", "8",
+            "--output", str(output),
+        ]
+    )
+
+    assert code == 0
+    report = json.loads(output.read_text(encoding="utf-8"))
+    assert report["config"]["v2x_paired_seeds"] is False
+    assert report["runs"][0]["v2x_capability_seed"] == 7
+    assert report["runs"][0]["v2x_network_seed"] == 8
