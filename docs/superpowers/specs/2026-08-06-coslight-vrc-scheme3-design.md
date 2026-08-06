@@ -1,7 +1,7 @@
 # CoSLight VRC 方案 3 技术路线设计（Scheme 3 Technical Design）
 
 - 日期：2026-08-06
-- 状态：**设计冻结（v1.1）**（v1 评审通过；v1.1 按评审收紧：候选集三条件公式、消息新鲜度软特征、α 选择稳定性条款、TTL 时间粒度/发布相位/冷启动）
+- 状态：**设计冻结（v1.2）**（v1.1 按评审收紧：候选集三条件公式、消息新鲜度软特征、α 选择稳定性条款、TTL 时间粒度/发布相位/冷启动；v1.2 为版本化修订：actor 编码措辞对齐实际实现 `use_local_actor_encoder=True`，并冻结训练/评估执行配置对齐，见 §6.4/§10）
 - 前置依赖：`docs/superpowers/specs/2026-08-06-vrc-preregistration-design.md`（v1.1，冻结）
 - 分支：`feature/rl`
 - 范围：只定义 VRC 技术结构与验证规程；性能成功标准全部由预注册 spec 定义，本文不重复、不修改
@@ -23,7 +23,7 @@
 z_{i,a} = z^local_{i,a} + α · z^pressure_{i,a} + z^collab_{i,a}
 ```
 
-- `z^local`：本地策略 logits。**严格只依赖 `i` 自身观测**：actor 编码路径的注意力掩码恒为“仅自身”（Full 与 NoCollab 相同，见 2.4），协作消息不进入 `z^local` 的计算图。该约束保证预注册 1.2 的冻结公式在 tensor 级成立（Full 与 NoCollab 的 `z^policy` 逐元素相同）。
+- `z^local`：本地策略 logits。**严格只依赖 `i` 自身观测**：actor 编码路径在冻结配置 `use_local_actor_encoder=True` 下完全逐 agent 编码（`encode()` 直接返回 `obs_embed` 的逐 agent 嵌入，不经过 transformer，不存在跨 agent 混合；Full 与 NoCollab 相同，见 2.4），协作消息不进入 `z^local` 的计算图。该约束保证预注册 1.2 的冻结公式在 tensor 级成立（Full 与 NoCollab 的 `z^policy` 逐元素相同）。
 - `z^pressure`：pressure prior。沿用现有实现 `pressure_prior_scale · (pressure_feature + (w−1)) + hold_prior_bias · current_phase_feature`（`controller.py` `_actor_logits`）。`α = pressure_prior_scale`，扫描规程见 §4。
 - `z^collab`：协作 logits。`z^collab_{i,a} = collab_bias( collab_ctx_i )[a]`，其中 `collab_ctx_i = mean_{j ∈ TopK_i(C_i(t))} m_j`，`m_j` = 经 V2X Hub 实际投递的交叉口 `j` 的状态消息编码（见 2.3）。`collab_bias` 为动作/相位相关的 per-action 偏置（已实现，`controller.py:639-645`，末层 zero-init）。
 - **候选为空**（`C_i(t) = ∅`）：`collab_ctx_i = 0`、`z^collab_{i,a} = 0`（精确零，不含残差噪声）。
@@ -76,7 +76,7 @@ m_j(t) = [ encoded_state_j , age_norm_j , delivery_delay_norm_j ]
 
 ### 2.4 禁止信息旁路（冻结，结构上保证）
 
-1. **本地分支严格自身**：actor 编码路径（`encode()` → `actor_head`/`phase_actor_head`/`phase_scorer`）的 transformer 注意力掩码**恒为“仅自身”**——Full 与 NoCollab 使用同一掩码，delivered 协作者信息不进入 `z^local`。保留 transformer 权重（warm-start 兼容），仅自身注意力等效于 per-agent 非线性变换。
+1. **本地分支严格自身（v1.2 措辞对齐实现）**：actor 编码路径（`encode()` → `actor_head`/`phase_actor_head`/`phase_scorer`）在冻结配置 `use_local_actor_encoder=True` 下**完全绕过 transformer**——`encode()` 直接返回 `obs_embed(observations)`（`controller.py:685-687`），即逐 agent 的 per-agent 非线性变换，结构上不存在跨 agent 混合。**结构门控必须校验该开关恒为 True**（禁止切换为全局 transformer 编码路径）；transformer 权重仅保留用于历史/兼容路径，不参与 VRC actor 编码。delivered 协作者信息不进入 `z^local` 的计算图。
 2. **协作分支只消费 Hub 消息**：`z^collab` 的输入只能是 `C_i(t)` 中消息经 `msg_encoder` 的编码；actor 分支只消费 `i` 自身 obs 与已投递消息（critic 分支仍可用全局观测，但不参与动作决策），从结构上排除旁路。
 3. **Top-K 候选掩码** = `C_i(t)`（不含自身）；未投递/过期/非法消息不出现在候选分布中。
 
@@ -158,7 +158,7 @@ delivered V2X messages → [NoCollab: C_i(t) := ∅] → Top-K 聚合 → collab
 
 - `algorithms/coslight/controller.py`：
   - `act()` / `_actor_logits()` 新增 `candidate_mask` 与 `message_age` 参数（缺省 None = 全候选，兼容旧 checkpoint/测试）；
-  - actor 编码路径注意力掩码恒为“仅自身”（Full/NoCollab 一致）；`select_collaborators()` 的 `available` 掩码改为 `C_i(t)`（现为全 True）；
+  - actor 编码路径恒为 `use_local_actor_encoder=True`（`encode()` 直接返回逐 agent 的 `obs_embed`，不经 transformer；Full/NoCollab 一致，禁止切换全局编码）；`select_collaborators()` 的 `available` 掩码改为 `C_i(t)`（现为全 True）；
   - 新增 `msg_encoder`（reinit，可从 `context_projection` 拷贝初始化）；`selected_collaborator_context()` 改为聚合消息特征并支持 `k_eff = min(K, |C_i(t)|)` 变长聚合（`validity_mask` 区分真实消息与 padding）；
   - 消息向量 = `[encoded_state, age_norm, delivery_delay_norm]`（2.3），Top-K 输入严格来自 `C_i(t)`。
 - `algorithms/coslight/parallel_train.py`：训练路径接入 `coslight_learned` 桥（当前完全未接 hub）；`pressure_prior_scale` 参数化；α 扫描 CLI/env 入口。
@@ -170,6 +170,17 @@ delivered V2X messages → [NoCollab: C_i(t) := ∅] → Top-K 聚合 → collab
 ### 6.3 明确不动
 
 - SUMO 路网/需求/仿真核心、backend、frontend、`main` 分支、预注册 v1.1 的已冻结阈值/种子/统计规程。
+
+### 6.4 训练/评估执行配置对齐（v1.2 冻结决策）
+
+- 现状（2026-08-06 核对）：`parallel_train.py:243` 与 `evaluate.py:105` 的 `SimulationConfig.step_length` 均硬编码 `0.05`；coslight 评估未显式设置 `ai_frame_interval_seconds`（session 默认 0.5），而预注册 v1.1 要求评估统一 step 0.1 / `ai_frame_interval_seconds=1.0`。
+- 冻结决策：**VRC 训练与结构门控评估统一 `step_length = 0.1`、`ai_frame_interval_seconds = 1.0`**，避免训练/评估动力学不一致（分布偏移风险）。
+- 实现要求：
+  1. `parallel_train.py` 新增 `--step-length`（默认 0.05，保持历史命令可复现）与 `--ai-frame-interval`（默认 1.0），传入训练 worker 的 `SimulationConfig`；VRC 训练命令显式传 `--step-length 0.1 --ai-frame-interval 1.0`。
+  2. `evaluate.py` 新增 `--step-length`（默认 0.05）与 `--ai-frame-interval`（默认 1.0，预注册 2b 要求所有方法显式 1.0），传入 `_simulation_config`；VRC 评估命令显式传 `--step-length 0.1 --ai-frame-interval 1.0`。
+  3. 实际生效值写入 manifest（预注册 5 的 `V2X config hash` 与 M0 项 2b）。
+- 该决策只新增参数化与 VRC 命令默认值，不改任何既有命令的隐含行为（历史命令不传新参数时行为不变）；后续若要让 `--step-length` 默认值整体改为 0.1，须版本化修订。
+
 
 ## 7. 验证与测试（冻结）
 
@@ -184,7 +195,7 @@ delivered V2X messages → [NoCollab: C_i(t) := ∅] → Top-K 聚合 → collab
 
 | 风险 | 对策 |
 |---|---|
-| Top-K 退化成全局状态通信 / transformer 全 agent 混合造成旁路 | 结构分离：本地分支注意力掩码恒为仅自身 + Top-K 输入严格为 `C_i(t)` 消息集（2.1 禁止全局邻居 attention）+ 扰动单测（§2.4/§7） |
+| Top-K 退化成全局状态通信 / 全 agent 混合造成旁路 | 结构分离：actor 编码恒为 `use_local_actor_encoder=True`（逐 agent，不经 transformer）+ Top-K 输入严格为 `C_i(t)` 消息集（2.1 禁止全局邻居 attention）+ 扰动单测（§2.4/§7） |
 | “渗透率改变候选集合”在交叉口级消息下不成立 | 已冻结为“渗透率改内容 + 无连接车辆时消息失效”（§2.1）；若实现中发现更合理语义，须版本化修订 |
 | α 扫描全部 FAIL | Step A FAIL → 重开门禁（§4/§5），禁止静默放宽 |
 | 训练成本：hub 接线后训练吞吐下降、8 seeds 开发集有限 | 开发集仅做结构/α 决策；最终只在 Step B 模型上跑一次 77501-77510 |
