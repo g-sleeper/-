@@ -89,6 +89,17 @@ class EvalResult:
     emergency_braking_availability: Optional[Dict[str, Any]] = None
     departed: int = 0
     arrived: int = 0
+    all_waiting_total_s: Optional[float] = None
+    unfinished_waiting_total_s: Optional[float] = None
+    end_waiting_total_s: Optional[float] = None
+    end_queue_veh: Optional[float] = None
+    ai_frame_interval_seconds: Optional[float] = None
+    simulation_duration_s: Optional[float] = None
+    departed_count: Optional[int] = None
+    arrived_count: Optional[int] = None
+    trip_records: Optional[int] = None
+    availability: Dict[str, str] = field(default_factory=dict)
+    provenance: Dict[str, str] = field(default_factory=dict)
     metric_sources: Dict[str, str] = field(default_factory=dict)
     warnings: List[str] = field(default_factory=list)
 
@@ -129,6 +140,33 @@ class EvalResult:
             ),
             "departed": self.departed,
             "arrived": self.arrived,
+            "all_waiting_total_s": _rounded(self.all_waiting_total_s, 2),
+            "unfinished_waiting_total_s": _rounded(
+                self.unfinished_waiting_total_s, 2
+            ),
+            "end_waiting_total_s": _rounded(self.end_waiting_total_s, 2),
+            "end_queue_veh": _rounded(self.end_queue_veh, 2),
+            "simulation_duration_s": _rounded(self.simulation_duration_s, 2),
+            "ai_frame_interval_seconds": (
+                None
+                if self.ai_frame_interval_seconds is None
+                else round(self.ai_frame_interval_seconds, 6)
+            ),
+            "departed_count": (
+                self.departed_count
+                if self.departed_count is not None
+                else self.departed
+            ),
+            "arrived_count": (
+                self.arrived_count
+                if self.arrived_count is not None
+                else self.arrived
+            ),
+            "trip_records": self.trip_records,
+            "passage_count": self.controlled_intersection_passages,
+            "emergency_braking_event_count": self.emergency_braking_events,
+            "availability": dict(self.availability),
+            "provenance": dict(self.provenance),
             "metric_sources": dict(self.metric_sources),
             "warnings": list(self.warnings),
         }
@@ -165,6 +203,10 @@ class HttpMetricsCollector:
         self._total_arrived = 0
         self._final_sim_time = 0.0
         self._final_fuel_ml = 0.0
+        self._last_queue_mean: Optional[float] = None
+        self._last_queue_time: Optional[float] = None
+        self._frame_times: List[float] = []
+        self._frame_deltas: List[float] = []
         self._safety = SafetyExposureTracker()
         self._finished = False
 
@@ -191,6 +233,10 @@ class HttpMetricsCollector:
         self._arrived.clear()
         self._seen_vehicle_ids.clear()
         self._queue_samples.clear()
+        self._last_queue_mean = None
+        self._last_queue_time = None
+        self._frame_times.clear()
+        self._frame_deltas.clear()
         self._latency_samples.clear()
         self._arrival_tracking_complete = True
         self._observer_frames_dropped = 0
@@ -216,7 +262,9 @@ class HttpMetricsCollector:
         if value >= 0:
             self._latency_samples.append(value)
 
-    def _record_queue(self, body: Mapping[str, Any]) -> None:
+    def _record_queue(
+        self, body: Mapping[str, Any], sim_time: float
+    ) -> None:
         lane_values: List[float] = []
         intersections = body.get("intersections", {})
         for intersection_id, incoming_lane_ids in self._incoming_lanes.items():
@@ -228,6 +276,8 @@ class HttpMetricsCollector:
                     )
         if lane_values:
             self._queue_samples.append(sum(lane_values) / len(lane_values))
+            self._last_queue_mean = self._queue_samples[-1]
+            self._last_queue_time = sim_time
         else:
             self._warn("实时帧没有可用的进口车道数据，部分排队样本缺失。")
 
@@ -285,11 +335,16 @@ class HttpMetricsCollector:
             if sim_time == self._last_step_time:
                 return
         self._last_step_time = sim_time
+        if self._frame_times:
+            delta = sim_time - self._frame_times[-1]
+            if delta > 1e-9:
+                self._frame_deltas.append(delta)
+        self._frame_times.append(sim_time)
         current_vehicles: Dict[str, Any] = body.get("vehicles", {})
         current_ids = set(current_vehicles)
         previous_ids = set(self._active)
 
-        self._record_queue(body)
+        self._record_queue(body, sim_time)
         self._safety.observe(current_vehicles)
 
         disappeared = previous_ids - current_ids
@@ -432,12 +487,58 @@ class HttpMetricsCollector:
             result.metric_sources[
                 "avg_queue_length_veh"
             ] = "incoming_lane_halting_count"
+            result.provenance[
+                "avg_queue_length_veh"
+            ] = "incoming_lane_halting_count"
+            result.availability["avg_queue_length_veh"] = "available"
 
         if self._final_sim_time > 0:
             result.throughput_veh_per_h = (
                 self._total_arrived / self._final_sim_time * 3600.0
             )
             result.metric_sources["throughput_veh_per_h"] = "finish_totals"
+
+        # Unified per-run schema fields (Task A).
+        end_queue_ready = (
+            self._observer_frames_dropped == 0
+            and self._last_queue_mean is not None
+            and self._last_queue_time is not None
+            and (
+                self._final_sim_time <= 0
+                or abs(self._last_queue_time - self._final_sim_time) <= 1e-6
+            )
+        )
+        if end_queue_ready:
+            result.end_queue_veh = self._last_queue_mean
+            result.provenance[
+                "end_queue_veh"
+            ] = "collector_last_observer_frame"
+            result.availability["end_queue_veh"] = "available"
+        elif self._last_queue_mean is not None:
+            result.availability["end_queue_veh"] = "unavailable"
+
+        if self._final_sim_time > 0:
+            result.simulation_duration_s = self._final_sim_time
+            result.provenance[
+                "simulation_duration_s"
+            ] = "collector_finish_summary"
+            result.availability["simulation_duration_s"] = "available"
+
+        if self._frame_deltas:
+            first_delta = self._frame_deltas[0]
+            if all(
+                abs(delta - first_delta) <= 1e-6
+                for delta in self._frame_deltas
+            ):
+                result.ai_frame_interval_seconds = first_delta
+                result.provenance[
+                    "ai_frame_interval_seconds"
+                ] = "observed_frame_delta_s"
+                result.availability["ai_frame_interval_seconds"] = "available"
+            else:
+                result.availability[
+                    "ai_frame_interval_seconds"
+                ] = "inconsistent"
 
         if self._latency_samples:
             result.avg_decision_latency_ms = sum(self._latency_samples) / len(
@@ -459,9 +560,27 @@ class HttpMetricsCollector:
                 if self._fuel_telemetry_unit == "legacy_ml_as_mg"
                 else "fuel_powertrain_vehicle_totals"
             )
+            result.metric_sources[
+                "fuel_intensity_l_per_100km"
+            ] = result.metric_sources["fuel_intensity_L_per_100km"]
+            result.availability["fuel_intensity_l_per_100km"] = "available"
+        else:
+            result.availability["fuel_intensity_l_per_100km"] = "missing"
 
         result.controlled_intersection_passages = self._safety.passages
         result.emergency_braking_events = self._safety.emergency_braking_events
+        result.provenance[
+            "passage_count"
+        ] = "protocol_controlled_intersection_passages"
+        result.provenance[
+            "emergency_braking_event_count"
+        ] = "protocol_hard_braking_onset_delta"
+        result.availability["passage_count"] = (
+            "available" if self._safety.passage_tracking_complete else "unavailable"
+        )
+        result.availability["emergency_braking_event_count"] = (
+            "available" if self._safety.braking_tracking_complete else "unavailable"
+        )
         safety_frames_complete = self._observer_frames_dropped == 0
         if not safety_frames_complete:
             self._warn("高频观察数据不完整，紧急制动暴露率记为不可用。")

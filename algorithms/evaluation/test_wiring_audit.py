@@ -72,14 +72,12 @@ def test_mappo_fully_wired_at_1s():
     assert row["status"] == "ok"
 
 
-def test_coslight_vrc_not_yet_wired_needs_fix():
+def test_coslight_vrc_wired_after_task_a():
     for method in ("vrc_full", "vrc_nocollab"):
         row = audit_method(REPO_ROOT, method)
-        assert row["observer_wired"] is False
-        assert row["collector_wired"] is False
-        assert row["official_metrics_wired"] is False
-        assert row["end_frame_capable"] is False
-        assert row["status"] == "needs_fix"
-        assert {"observer", "collector", "official_metrics"} <= set(
-            row["missing"]
-        )
+        assert row["observer_wired"] is True
+        assert row["collector_wired"] is True
+        assert row["official_metrics_wired"] is True
+        assert row["observer_interval_s"] == 1.0
+        assert row["end_frame_capable"] is True
+        assert row["status"] == "ok"

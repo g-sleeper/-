@@ -110,6 +110,7 @@ def _simulation_config(
         seed=seed,
         step_length=step_length,
         ai_frame_interval_seconds=ai_frame_interval_seconds,
+        ai_observer_module="algorithms.evaluation.observer",
     )
 
 
@@ -276,11 +277,25 @@ def _run_evaluation(request: Mapping[str, object]) -> dict:
                 f"SUMO state={snapshot.state} error={snapshot.error or ''}".strip()
             )
         tripinfo_path = manager.session_root / session_id / "tripinfo.xml"
+        from algorithms.evaluation.metrics import (
+            apply_tripinfo_completed_metrics,
+        )
+        from algorithms.evaluation.runtime import last_result
+
+        official = last_result(session_id)
+        if official is not None:
+            official = apply_tripinfo_completed_metrics(
+                official, str(tripinfo_path)
+            )
+        official_metrics = (
+            official.to_dict() if official is not None else None
+        )
         result = {
             "status": "complete",
             "method": method,
             "seed": seed,
             "vrc_mode": str(request["vrc_mode"]),
+            "official_metrics": official_metrics,
             "v2x_capability_seed": int(request["v2x_capability_seed"]),
             "v2x_network_seed": int(request["v2x_network_seed"]),
             "v2x_capability_seed": int(request["v2x_capability_seed"]),
