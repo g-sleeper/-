@@ -491,10 +491,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--step-length", type=float, default=0.05)
     parser.add_argument("--ai-frame-interval", type=float, default=1.0)
     parser.add_argument(
-        "--vrc-mode", choices=("off", "ideal", "real", "nocollab"),
+        "--vrc-mode", choices=("off", "ideal", "real", "nocollab", "shuffle"),
         default="off",
     )
     parser.add_argument("--vrc-probe-log", type=Path)
+    parser.add_argument("--vrc-shuffle-seed", type=int, default=0)
     parser.add_argument("--v2x-penetration", type=float, default=1.0)
     parser.add_argument("--v2x-capability-seed", type=int, default=0)
     parser.add_argument("--v2x-network-seed", type=int, default=0)
@@ -678,6 +679,7 @@ def main(argv: list[str] | None = None) -> int:
             "vrc_probe_log": (
                 str(args.vrc_probe_log) if args.vrc_probe_log else ""
             ),
+            "vrc_shuffle_seed": args.vrc_shuffle_seed,
             "vrc_ttl_s": args.vrc_ttl_s,
             "v2x_penetration": args.v2x_penetration,
             "v2x_capability_seed": (
