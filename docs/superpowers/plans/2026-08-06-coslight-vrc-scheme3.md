@@ -753,17 +753,17 @@ git commit -m "feat(coslight): wire VRC bridge tensors into model act + probe lo
 - 门禁判定（spec §5 表）：全部在 `66501-66508` 聚合。
 - 输出 JSON：每指标值 + PASS/FAIL + 总体 Step A PASS/FAIL。
 
-- [ ] **Step 1: 写失败测试**（伪造 2×2 网络 + 固定 tensors，断言 `argmax_flip`/`illegal_action_rate` 等数值）
+- [x] **Step 1: 写失败测试**（伪造 2×2 网络 + 固定 tensors，断言 `argmax_flip`/`illegal_action_rate` 等数值）
 
-- [ ] **Step 2: 实现**
+- [x] **Step 2: 实现**
 
-- [ ] **Step 3: 运行单测通过**
+- [x] **Step 3: 运行单测通过**
 
 ```bash
 cd /home/kemove/devdata1/gsb/citypulse-v2x-sim && /home/kemove/anaconda3/envs/v2x-ai-py310/bin/python -m pytest algorithms/coslight/test_vrc_gate.py -q --tb=short
 ```
 
-- [ ] **Step 4: Step A 训练（smoke → 正式）**
+- [x] **Step 4: Step A 训练（smoke → 正式）**
 
 先 smoke（2 episodes，1 worker）确认链路：
 
@@ -778,7 +778,7 @@ cd /home/kemove/devdata1/gsb/citypulse-v2x-sim && export PYTHONPATH=/usr/share/s
 
 （V16 warm-start checkpoint 路径：参照 V17 训练记录；若仓库内无现成 V16，可先用 `--episodes 4` 从零训一个 format 18 骨架 smoke，再进入正式训练——正式 Step A 训练必须从 V16 warm-start 或 format 18 骨架开始，禁止从 format 17 checkpoint 直接“续训”改变既有 V17 语义。正式训练命令在 smoke 通过后、作为独立运行任务执行，本计划只给出模板，训练时长/轮次由执行者按资源门禁确认后记录到 Step A 报告。）
 
-- [ ] **Step 5: 结构门禁运行（开发集 66501–66508，ideal）**
+- [x] **Step 5: 结构门禁运行（开发集 66501–66508，ideal）**
 
 ```bash
 cd /home/kemove/devdata1/gsb/citypulse-v2x-sim && export PYTHONPATH=/usr/share/sumo/tools && \
@@ -798,7 +798,7 @@ cd /home/kemove/devdata1/gsb/citypulse-v2x-sim && export PYTHONPATH=/usr/share/s
 
 Expected: gate_report.json 输出 6 项门禁 + PASS/FAIL；**任一 FAIL → Step A FAIL，停止并版本化修订 spec**（spec §5），不得继续 Step B。
 
-- [ ] **Step 6: Commit（报告产物不入库，只提交脚本与测试）**
+- [x] **Step 6: Commit（报告产物不入库，只提交脚本与测试）**
 
 ```bash
 git add algorithms/coslight/vrc_gate_report.py algorithms/coslight/test_vrc_gate.py
@@ -816,11 +816,11 @@ git commit -m "feat(coslight): Step A structural gate report tool"
 - 选择规则：取通过结构门禁（§5）的最大 α 且 `prior_flip_rate(α) ≥ 0.05`；若 α=1.0 满足则用 1.0。
 - 输出：`alpha_scan.json`（7 项 × 4 个 α + 结论 + 选中的 α + K 冻结建议）。
 
-- [ ] **Step 1: 写失败测试**（伪造 tensors：α=0 时 prior_flip_rate=0，α 大时 prior_flip_rate 增大）
+- [x] **Step 1: 写失败测试**（伪造 tensors：α=0 时 prior_flip_rate=0，α 大时 prior_flip_rate 增大）
 
-- [ ] **Step 2: 实现**
+- [x] **Step 2: 实现**
 
-- [ ] **Step 3: 单测通过 + 正式运行**
+- [x] **Step 3: 单测通过 + 正式运行**
 
 ```bash
 cd /home/kemove/devdata1/gsb/citypulse-v2x-sim && /home/kemove/anaconda3/envs/v2x-ai-py310/bin/python -m pytest algorithms/coslight/test_vrc_alpha_scan.py -q --tb=short
@@ -829,7 +829,7 @@ cd /home/kemove/devdata1/gsb/citypulse-v2x-sim && /home/kemove/anaconda3/envs/v2
   --alphas 1.0 0.5 0.3 0.1 --output algorithms/coslight/runs/vrc/step_a/alpha_scan.json
 ```
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add algorithms/coslight/vrc_alpha_scan.py algorithms/coslight/test_vrc_alpha_scan.py
@@ -837,6 +837,17 @@ git commit -m "feat(coslight): alpha scan on fixed rollout tensors"
 ```
 
 **阶段 1 出口检查：** Step A 结构门禁 PASS；α 已选定（`alpha_selected`）；Step A 报告（gate_report + alpha_scan + 训练/运行记录）写入 `runs/vrc/step_a/`；`git status` 干净。
+
+### Stage 1 执行结果（2026-08-07，代码 HEAD=`5c7a04e`）
+
+- **训练**：Step A ideal，48 eps / 8 workers / 300 s / off_peak / 20 路口 / step 0.1 / ai_frame 1.0 / α=1.0，warm-start V16
+  `runs/stage1_local_v16_curriculum600_ppo1_ep12/final.pt`；wall=656.9 s。首次 8-worker 运行因 ssh 会话 `ulimit -n=1024` 触发 `Too many open files`，以 `ulimit -n 65535` 重启后完成（**运行前提：worker 数 >1 时必须提升 nofile 软限制**）。
+- **结构门禁（66501–66508，formal）**：`argmax_flip=0.3809`（[0.05,0.90] PASS）、`illegal_action_rate=0.0`（PASS）、`selection_nonlocal=1.0`（PASS）、`selection_self=0.0`（PASS）、`probe_topk_churn=0.5173`（PASS）、`mean_kl=0.003556`（[0.001,1.0] PASS）→ **step_a_pass=true**。
+- **非法动作修复（结构性，非重开冻结门禁）**：`_actor_logits` 在传入 `valid_action_counts`/`action_masks` 时对非法槽 `masked_fill(-1e8)`（与 `_masked_categorical` 共用 `_legal_action_mask`，分布行为不变）；`act`/`evaluate_actions`/`_probe_policy`/`_probe_topology_policy` 与 `vrc_gate_report.recompute_logits`/`compute_seed_artifacts`（含 Full 变体）全部转发 mask。commit `f0ca48f` + `5c7a04e`。
+- **α 扫描（同一批 rollout，3200 rows / 160 决策）**：`prior_flip_rate`：α=1.0→0.1488、0.5→0.1222、0.3→0.0991、0.1→0.0491；`argmax_flip`：0.381→0.439→0.486→（0.1 略增）；全部 α 结构门禁 PASS → **`alpha_selected=1.0`**（冻结规则：最大通过值，不降权）。
+- **产物（`runs/vrc/step_a/`，不入库）**：`step_a.pt`（sha256 `5416f4a8…`）、`eval.json`、`probe_logs/probe_log_66501..66508.npz`、`gate_report.json`、`alpha_scan.json`、`step_a_manifest.json`、`train.log`/`eval.log`。
+- **出口状态**：`git status` 干净；Stage 1 通过 → 进入 Step B。
+
 
 ---
 
