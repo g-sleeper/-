@@ -861,7 +861,7 @@ git commit -m "feat(coslight): alpha scan on fixed rollout tensors"
 
 冻结配置（预注册 1.1）：渗透率 0.6；基础延迟 100 ms + 抖动 uniform ±50 ms（`latency_jitter_ms=50` → 最终 uniform[50,150]）；丢包 5%；四类消息周期 5 s；`capability_seed = network_seed = traffic_seed + 1_000_000`；TTL 10 s。
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```python
 def test_real_mode_applies_frozen_comm_config():
@@ -879,20 +879,32 @@ def test_cold_start_empty_candidate():
 
 Expected: FAIL（real 模式/TTL/冷启动未实现）
 
-- [ ] **Step 2: 实现**（`policy_tensors` 增加 real 模式分支：按 `delivered_at` 计算 age、按 `sim_time` 与 `delivered_at` 计算 delay；`VRC_TTL` 从 env/构造参数读取；发布相位记录 `first_publish_times` 供 manifest）
+- [x] **Step 2: 实现**（`policy_tensors` 增加 real 模式分支：按 `delivered_at` 计算 age、按 `sim_time` 与 `delivered_at` 计算 delay；`VRC_TTL` 从 env/构造参数读取；发布相位记录 `first_publish_times` 供 manifest）
 
-- [ ] **Step 3: 运行确认通过**
+- [x] **Step 3: 运行确认通过**
 
 ```bash
 cd /home/kemove/devdata1/gsb/citypulse-v2x-sim && /home/kemove/anaconda3/envs/v2x-ai-py310/bin/python -m pytest algorithms/v2x/tests/test_coslight_learned.py -q --tb=short
 ```
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add algorithms/v2x/adapters/coslight_learned.py algorithms/v2x/tests/test_coslight_learned.py
 git commit -m "feat(v2x): real-mode VRC bridge - TTL, freshness, penetration subset, cold start"
 ```
+
+
+### Task 2.1 执行结果（2026-08-07，代码 HEAD=`d03effa`）
+
+- **实现**：real 模式/TTL/冷启动语义在 Task 1.1（`02f3040` 等）已落地，本任务无需再改 `coslight_learned.py`；只补桥级真实语义单测。
+- **新增单测（`test_coslight_learned.py`，7 passed）**：
+  - `test_cold_start_empty_candidate`：首个决策时刻候选 mask 全 False、message_features/age/delay 全 0；
+  - `test_ttl_hard_filter_and_soft_age_feature`：age 5.1→0.51、9.9→0.99 均在候选且可区分；10.0→严格 `<TTL` 移出候选、age 特征 clamp 到 1；delay=(delivered_at−sim_time)/TTL；
+  - `test_real_mode_frozen_config_partial_penetration`：pen=0.6 + capability_seed=7 → car_a 网联 / car_b 非网联；仅 car_a 产生 BSM/INTENT；52 帧 SPaT 窗口内确定性丢包（51 delivered < 52 published）。
+- **hub 时序语义**：`ingest_step` 内部已 `_advance(sim_time)`；测试显式 `hub.advance(sim_time)` 仅用于投递同帧消息（延迟 50–150 ms），生产路径不额外调用。
+- **验证**：`pytest algorithms` 688 passed（685 + 3 新增）。
+- **Commit**：`d03effa` test(v2x): real-mode VRC bridge - TTL, freshness, penetration subset, cold start
 
 ## Task 2.2: 训练路径接入 learned 桥（Step B 训练 smoke）
 
