@@ -291,3 +291,29 @@ def test_real_mode_frozen_config_partial_penetration():
         published += 2                  # a、b 各一帧
     assert len(delivered) <= published
     assert len(delivered) < published   # 0.95^52 ≈ 0.07（seed=7 下确定性成立）
+
+def test_pre_step_delivers_spat_before_policy_tensors():
+    """回归：决策前先 ingest/advance，使决策看到最新投递 SPaT（age≈0.49TTL）。
+
+    旧顺序（decision → ingest）：t=20 决策只能看到 t=10 发布、10.1 投递的
+    SPaT，age_norm=(20-10.1)/10=0.99；新顺序（pre_step → decision）：
+    t=20 决策看到 t=15 发布、15.1 投递的 SPaT，age_norm=(20-15.1)/10=0.49。
+    """
+    bridge = LearnedV2XBridge(config=V2XConfig(
+        penetration_rate=1.0, default_latency_ms=100.0, latency_jitter_ms=0.0,
+        drop_rate=0.0, bsm_interval_s=5.0, intent_interval_s=5.0,
+        spat_interval_s=5.0, rsm_interval_s=5.0))
+    _init(bridge)
+    for t in (0.0, 5.0, 10.0, 15.0):
+        bridge.on_step(_step(t), {})     # 只 advance 到 t；15.1 尚未投递
+    # 旧顺序（先决策后 ingest）：只能看到 10.1 投递的消息 → age=0.99
+    stale = bridge.policy_tensors(20.0, ["a", "b"])
+    assert stale["message_age"][0, 1] == pytest.approx(0.99, abs=0.01)
+    # 新顺序（先 pre_step 再决策）：15.1 投递的消息已可见 → age=4.9/10=0.49
+    frame = bridge.pre_step(_step(20.0))
+    tensors = bridge.policy_tensors(20.0, ["a", "b"])
+    assert tensors["candidate_mask"][0, 1]               # 4.9s < TTL=10s → fresh
+    assert tensors["message_age"][0, 1] == pytest.approx(0.49, abs=0.02)
+    # post_step 沿用 pre_step 的 frame（ingest_actions 要求最新 step frame）
+    bridge.post_step(_step(20.0), {}, frame)
+    assert frame.frame_id in bridge._hub._consumed_frames

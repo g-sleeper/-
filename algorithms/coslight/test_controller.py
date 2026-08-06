@@ -3090,3 +3090,31 @@ def test_act_action_logits_respect_action_masks():
     )
     assert bool((torch.argmax(output.action_logits, dim=-1) < 2).all())
     assert bool((output.actions < 2).all())
+
+def test_step_orders_vrc_pre_before_decision_and_post_after(monkeypatch):
+    """回归：step() 必须 pre_step（hub 投递最新 SPaT）先于 _step_impl 决策。
+
+    旧顺序 decision → _vrc_step（ingest）会让决策恒看到 10s 旧消息
+    （age≈0.99TTL）；新顺序 pre_step → decision → post_step 才能让
+    决策看到 ≤5s 新消息（age≈0.49TTL）。
+    """
+    coslight.initialize(_metadata())
+    calls: list[str] = []
+    monkeypatch.setattr(
+        coslight, "_vrc_pre_step",
+        lambda payload: calls.append("pre_step") or "frame",
+    )
+    monkeypatch.setattr(
+        coslight, "_step_impl",
+        lambda payload: calls.append("step_impl") or {},
+    )
+    monkeypatch.setattr(
+        coslight, "_v2x_step",
+        lambda payload, result: calls.append("v2x_step"),
+    )
+    monkeypatch.setattr(
+        coslight, "_vrc_post_step",
+        lambda payload, result, frame: calls.append("post_step"),
+    )
+    coslight.step(_step_payload(0, a_in=5, a_out=1, b_in=5, b_out=1))
+    assert calls == ["pre_step", "step_impl", "v2x_step", "post_step"]

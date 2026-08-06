@@ -128,10 +128,16 @@ def _vrc_initialize(payload: dict) -> None:
     )
 
 
-def _vrc_step(payload: dict, actions: dict) -> None:
+def _vrc_pre_step(payload: dict):
+    if _vrc_bridge is None:
+        return None
+    return _vrc_bridge.pre_step(payload)
+
+
+def _vrc_post_step(payload: dict, actions: dict, frame) -> None:
     if _vrc_bridge is None:
         return
-    _vrc_bridge.on_step(payload, actions)
+    _vrc_bridge.post_step(payload, actions, frame)
 
 
 def _vrc_finish(payload: dict) -> None:
@@ -3928,9 +3934,13 @@ def _step_impl(payload: dict) -> dict:
 
 
 def step(payload: dict) -> dict:
+    # 决策前先 ingest/advance：让 _step_impl 内的 policy_tensors 看到最新
+    # 已投递 SPaT（age≈0.49TTL），而不是先决策后 ingest 导致的 10s 旧消息
+    # （age≈0.99TTL）。post_step 在决策后消费 actions 到同一 frame。
+    vrc_frame = _vrc_pre_step(payload)
     result = _step_impl(payload)
     _v2x_step(payload, result)
-    _vrc_step(payload, result)
+    _vrc_post_step(payload, result, vrc_frame)
     return result
 
 

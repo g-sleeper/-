@@ -33,7 +33,7 @@ from ..entities import (
     build_rsu_covered_lanes,
     resolve_v2x_enabled,
 )
-from ..hub import V2XHub
+from ..hub import FrameContext, V2XHub
 from ..logger import JSONLSink
 from ..messages import V2XMessage
 from ..protocol import (
@@ -248,16 +248,18 @@ class LearnedV2XBridge:
             payload, run_id=run_id, episode_id=episode_id,
             scenario=scenario, initial_sim_time=initial_sim_time)
 
-    def on_step(self, payload: Mapping[str, Any],
-                actions: Mapping[str, Any]) -> Optional[Mapping[str, Any]]:
+    def pre_step(self, payload: Mapping[str, Any]) -> Optional[FrameContext]:
+        """决策前 ingest：advance 投递到期消息并发布本帧草稿，返回最新 step frame。
+
+        返回的 frame 必须原样传给 post_step（ingest_actions 要求最新 step frame）。
+        修复调用顺序：controller 先 pre_step 再决策，使 policy_tensors 能看到
+        决策时刻已投递的最新 SPaT（age≈0.49TTL），而不是 10s 旧消息（0.99TTL）。
+        """
         if self._hub is None:
             return None
         sim_time = float(payload.get("simulation_time", 0.0))
         hub = self._hub
         frame = hub.ingest_step(payload)
-        raw_actions = actions
-        if isinstance(actions, Mapping) and isinstance(actions.get("actions"), Mapping):
-            raw_actions = actions["actions"]
         intersections = payload.get("intersections") or {}
         vehicles = payload.get("vehicles") or {}
         init_intersections = (self._init_payload or {}).get("intersections") or {}
@@ -336,7 +338,25 @@ class LearnedV2XBridge:
             if hub.should_send(hub._episode_id or "", rid, "RSM", sim_time):
                 hub.publish(rsm, frame_id=frame.frame_id)
                 hub.mark_sent(hub._episode_id or "", rid, "RSM", sim_time)
-        hub.ingest_actions(raw_actions, frame=frame)
+        return frame
+
+    def post_step(self, payload: Mapping[str, Any],
+                  actions: Mapping[str, Any],
+                  frame: Optional[FrameContext] = None) -> None:
+        """决策后下行影子：把 actions 消费到 pre_step 返回的最新 frame。"""
+        if self._hub is None:
+            return None
+        raw_actions = actions
+        if isinstance(actions, Mapping) and isinstance(actions.get("actions"), Mapping):
+            raw_actions = actions["actions"]
+        self._hub.ingest_actions(raw_actions, frame=frame)
+        return None
+
+    def on_step(self, payload: Mapping[str, Any],
+                actions: Mapping[str, Any]) -> Optional[Mapping[str, Any]]:
+        """兼容入口：pre_step + post_step（既有测试与调用保持可用）。"""
+        frame = self.pre_step(payload)
+        self.post_step(payload, actions, frame)
         return None
 
     def on_finish(self, final_sim_time: float) -> dict:
