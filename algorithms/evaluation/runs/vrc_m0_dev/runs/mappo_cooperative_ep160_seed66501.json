@@ -1,0 +1,912 @@
+{
+  "status": "complete",
+  "seed": 66501,
+  "session_id": "7e3950c1-a4f0-462e-82ab-27a49c32e9bc",
+  "elapsed_s": 255.39136410001083,
+  "active": 759,
+  "departed": 837,
+  "arrived": 78,
+  "remaining": 759,
+  "halting": 20,
+  "waiting": 401.9,
+  "mean_speed": 11.408052420217134,
+  "fuel_mg": 178210.22227500007,
+  "hard_braking": 1974,
+  "trip_records": 837,
+  "completed_trips": 78,
+  "unfinished_trips": 759,
+  "completion_rate": 0.0931899641577061,
+  "completed_duration_mean_s": 103.15384615384616,
+  "completed_duration_median_s": 104.7,
+  "completed_duration_p95_s": 227.345,
+  "completed_waiting_mean_s": 9.003846153846155,
+  "completed_time_loss_mean_s": 16.259871794871792,
+  "unfinished_waiting_total_s": 13985.0,
+  "unfinished_time_loss_total_s": 22204.119999999988,
+  "all_waiting_total_s": 14687.3,
+  "end_waiting_total_s": 14687.3,
+  "end_waiting_mean_s": 17.547550776583037,
+  "all_time_loss_total_s": 23472.389999999996,
+  "official_metrics": {
+    "avg_travel_time_s": 147.42,
+    "avg_waiting_time_s": 17.55,
+    "avg_queue_length_veh": 0.08,
+    "throughput_veh_per_h": 936.0,
+    "avg_decision_latency_ms": 11.058,
+    "decision_latency_p95_ms": 28.506,
+    "fuel_intensity_L_per_100km": 13.76,
+    "emergency_braking_exposure_per_1000": 980.84,
+    "controlled_intersection_passages": 783,
+    "emergency_braking_events": 768,
+    "controlled_avg_waiting_time_s": 6.46,
+    "controlled_waiting_availability": {
+      "status": "available",
+      "reason": null
+    },
+    "emergency_braking_availability": {
+      "status": "available",
+      "reason": null
+    },
+    "departed": 837,
+    "arrived": 78,
+    "all_waiting_total_s": 14687.3,
+    "unfinished_waiting_total_s": 13985.0,
+    "end_waiting_total_s": 14687.3,
+    "end_queue_veh": 0.09,
+    "simulation_duration_s": 300.0,
+    "ai_frame_interval_seconds": 1.0,
+    "departed_count": 837,
+    "arrived_count": 78,
+    "trip_records": 837,
+    "passage_count": 783,
+    "emergency_braking_event_count": 768,
+    "availability": {
+      "avg_queue_length_veh": "available",
+      "end_queue_veh": "available",
+      "simulation_duration_s": "available",
+      "ai_frame_interval_seconds": "available",
+      "fuel_intensity_l_per_100km": "available",
+      "passage_count": "available",
+      "emergency_braking_event_count": "available",
+      "all_waiting_total_s": "available",
+      "unfinished_waiting_total_s": "available",
+      "end_waiting_total_s": "available",
+      "departed_count": "available",
+      "arrived_count": "available",
+      "avg_travel_time_s": "available",
+      "avg_waiting_time_s": "available"
+    },
+    "provenance": {
+      "avg_queue_length_veh": "incoming_lane_halting_count",
+      "end_queue_veh": "collector_last_observer_frame",
+      "simulation_duration_s": "collector_finish_summary",
+      "ai_frame_interval_seconds": "observed_frame_delta_s",
+      "passage_count": "protocol_controlled_intersection_passages",
+      "emergency_braking_event_count": "protocol_hard_braking_onset_delta",
+      "all_waiting_total_s": "tripinfo_all_departed",
+      "unfinished_waiting_total_s": "tripinfo_unfinished",
+      "end_waiting_total_s": "tripinfo_all_departed (== all_waiting_total_s, frozen redundancy)",
+      "departed_count": "tripinfo_records",
+      "arrived_count": "tripinfo_completed",
+      "avg_travel_time_s": "tripinfo_all_departed",
+      "avg_waiting_time_s": "tripinfo_all_departed"
+    },
+    "metric_sources": {
+      "avg_queue_length_veh": "incoming_lane_halting_count",
+      "throughput_veh_per_h": "finish_totals",
+      "avg_decision_latency_ms": "algorithm_perf_counter",
+      "fuel_intensity_L_per_100km": "fuel_powertrain_vehicle_totals_legacy_ml",
+      "fuel_intensity_l_per_100km": "fuel_powertrain_vehicle_totals_legacy_ml",
+      "emergency_braking_exposure_per_1000": "protocol_hard_braking_per_controlled_intersection_passage",
+      "avg_travel_time_s": "tripinfo_all_departed",
+      "avg_waiting_time_s": "tripinfo_all_departed"
+    },
+    "warnings": [
+      "检测到 SUMO 1.12：按 1.14 以前的 mL/s 单位修正燃油遥测。"
+    ]
+  },
+  "missing_official_metrics": [],
+  "action_diagnostics": {
+    "schema": "mappo_action_service_v1",
+    "intersections": {
+      "demo_1": {
+        "decision_count": 20,
+        "candidates": [
+          {
+            "candidate_index": 0,
+            "phase": 1,
+            "available_count": 20,
+            "selected_count": 5,
+            "selection_rate_when_available": 0.25,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 4,
+            "green_observation_count": 17,
+            "green_entry_count": 6,
+            "max_observed_service_gap_s": 60.0
+          },
+          {
+            "candidate_index": 1,
+            "phase": 2,
+            "available_count": 20,
+            "selected_count": 6,
+            "selection_rate_when_available": 0.3,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 4,
+            "green_observation_count": 17,
+            "green_entry_count": 6,
+            "max_observed_service_gap_s": 60.0
+          },
+          {
+            "candidate_index": 2,
+            "phase": 3,
+            "available_count": 20,
+            "selected_count": 4,
+            "selection_rate_when_available": 0.2,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 4,
+            "green_observation_count": 12,
+            "green_entry_count": 4,
+            "max_observed_service_gap_s": 60.0
+          },
+          {
+            "candidate_index": 3,
+            "phase": 4,
+            "available_count": 20,
+            "selected_count": 5,
+            "selection_rate_when_available": 0.25,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 4,
+            "green_observation_count": 15,
+            "green_entry_count": 5,
+            "max_observed_service_gap_s": 60.0
+          }
+        ]
+      },
+      "demo_2": {
+        "decision_count": 20,
+        "candidates": [
+          {
+            "candidate_index": 0,
+            "phase": 1,
+            "available_count": 20,
+            "selected_count": 10,
+            "selection_rate_when_available": 0.5,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 1,
+            "green_observation_count": 31,
+            "green_entry_count": 11,
+            "max_observed_service_gap_s": 15.0
+          },
+          {
+            "candidate_index": 1,
+            "phase": 2,
+            "available_count": 20,
+            "selected_count": 10,
+            "selection_rate_when_available": 0.5,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 1,
+            "green_observation_count": 30,
+            "green_entry_count": 10,
+            "max_observed_service_gap_s": 15.0
+          }
+        ]
+      },
+      "demo_3": {
+        "decision_count": 20,
+        "candidates": [
+          {
+            "candidate_index": 0,
+            "phase": 1,
+            "available_count": 20,
+            "selected_count": 10,
+            "selection_rate_when_available": 0.5,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 2,
+            "green_observation_count": 31,
+            "green_entry_count": 9,
+            "max_observed_service_gap_s": 30.0
+          },
+          {
+            "candidate_index": 1,
+            "phase": 2,
+            "available_count": 20,
+            "selected_count": 10,
+            "selection_rate_when_available": 0.5,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 2,
+            "green_observation_count": 30,
+            "green_entry_count": 8,
+            "max_observed_service_gap_s": 30.0
+          }
+        ]
+      },
+      "demo_4": {
+        "decision_count": 20,
+        "candidates": [
+          {
+            "candidate_index": 0,
+            "phase": 1,
+            "available_count": 20,
+            "selected_count": 9,
+            "selection_rate_when_available": 0.45,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 2,
+            "green_observation_count": 28,
+            "green_entry_count": 10,
+            "max_observed_service_gap_s": 30.0
+          },
+          {
+            "candidate_index": 1,
+            "phase": 2,
+            "available_count": 20,
+            "selected_count": 7,
+            "selection_rate_when_available": 0.35,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 3,
+            "green_observation_count": 21,
+            "green_entry_count": 7,
+            "max_observed_service_gap_s": 45.0
+          },
+          {
+            "candidate_index": 2,
+            "phase": 3,
+            "available_count": 20,
+            "selected_count": 4,
+            "selection_rate_when_available": 0.2,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 7,
+            "green_observation_count": 12,
+            "green_entry_count": 4,
+            "max_observed_service_gap_s": 105.0
+          }
+        ]
+      },
+      "demo_5": {
+        "decision_count": 20,
+        "candidates": [
+          {
+            "candidate_index": 0,
+            "phase": 1,
+            "available_count": 20,
+            "selected_count": 10,
+            "selection_rate_when_available": 0.5,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 1,
+            "green_observation_count": 31,
+            "green_entry_count": 11,
+            "max_observed_service_gap_s": 15.0
+          },
+          {
+            "candidate_index": 1,
+            "phase": 2,
+            "available_count": 20,
+            "selected_count": 10,
+            "selection_rate_when_available": 0.5,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 1,
+            "green_observation_count": 30,
+            "green_entry_count": 10,
+            "max_observed_service_gap_s": 15.0
+          }
+        ]
+      },
+      "demo_6": {
+        "decision_count": 20,
+        "candidates": [
+          {
+            "candidate_index": 0,
+            "phase": 1,
+            "available_count": 20,
+            "selected_count": 5,
+            "selection_rate_when_available": 0.25,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 5,
+            "green_observation_count": 16,
+            "green_entry_count": 6,
+            "max_observed_service_gap_s": 75.0
+          },
+          {
+            "candidate_index": 1,
+            "phase": 2,
+            "available_count": 20,
+            "selected_count": 8,
+            "selection_rate_when_available": 0.4,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 2,
+            "green_observation_count": 24,
+            "green_entry_count": 8,
+            "max_observed_service_gap_s": 30.0
+          },
+          {
+            "candidate_index": 2,
+            "phase": 3,
+            "available_count": 20,
+            "selected_count": 7,
+            "selection_rate_when_available": 0.35,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 3,
+            "green_observation_count": 21,
+            "green_entry_count": 7,
+            "max_observed_service_gap_s": 45.0
+          }
+        ]
+      },
+      "demo_7": {
+        "decision_count": 20,
+        "candidates": [
+          {
+            "candidate_index": 0,
+            "phase": 1,
+            "available_count": 20,
+            "selected_count": 10,
+            "selection_rate_when_available": 0.5,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 1,
+            "green_observation_count": 32,
+            "green_entry_count": 10,
+            "max_observed_service_gap_s": 15.0
+          },
+          {
+            "candidate_index": 1,
+            "phase": 2,
+            "available_count": 20,
+            "selected_count": 10,
+            "selection_rate_when_available": 0.5,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 2,
+            "green_observation_count": 29,
+            "green_entry_count": 10,
+            "max_observed_service_gap_s": 30.0
+          }
+        ]
+      },
+      "demo_8": {
+        "decision_count": 20,
+        "candidates": [
+          {
+            "candidate_index": 0,
+            "phase": 1,
+            "available_count": 20,
+            "selected_count": 3,
+            "selection_rate_when_available": 0.15,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 6,
+            "green_observation_count": 11,
+            "green_entry_count": 4,
+            "max_observed_service_gap_s": 90.0
+          },
+          {
+            "candidate_index": 1,
+            "phase": 2,
+            "available_count": 20,
+            "selected_count": 6,
+            "selection_rate_when_available": 0.3,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 5,
+            "green_observation_count": 18,
+            "green_entry_count": 6,
+            "max_observed_service_gap_s": 75.0
+          },
+          {
+            "candidate_index": 2,
+            "phase": 3,
+            "available_count": 20,
+            "selected_count": 7,
+            "selection_rate_when_available": 0.35,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 4,
+            "green_observation_count": 20,
+            "green_entry_count": 7,
+            "max_observed_service_gap_s": 60.0
+          },
+          {
+            "candidate_index": 3,
+            "phase": 4,
+            "available_count": 20,
+            "selected_count": 4,
+            "selection_rate_when_available": 0.2,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 7,
+            "green_observation_count": 12,
+            "green_entry_count": 4,
+            "max_observed_service_gap_s": 105.0
+          }
+        ]
+      },
+      "demo_9": {
+        "decision_count": 20,
+        "candidates": [
+          {
+            "candidate_index": 0,
+            "phase": 1,
+            "available_count": 20,
+            "selected_count": 7,
+            "selection_rate_when_available": 0.35,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 3,
+            "green_observation_count": 23,
+            "green_entry_count": 8,
+            "max_observed_service_gap_s": 45.0
+          },
+          {
+            "candidate_index": 1,
+            "phase": 2,
+            "available_count": 20,
+            "selected_count": 6,
+            "selection_rate_when_available": 0.3,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 3,
+            "green_observation_count": 17,
+            "green_entry_count": 6,
+            "max_observed_service_gap_s": 45.0
+          },
+          {
+            "candidate_index": 2,
+            "phase": 3,
+            "available_count": 20,
+            "selected_count": 7,
+            "selection_rate_when_available": 0.35,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 3,
+            "green_observation_count": 21,
+            "green_entry_count": 7,
+            "max_observed_service_gap_s": 45.0
+          }
+        ]
+      },
+      "demo_10": {
+        "decision_count": 20,
+        "candidates": [
+          {
+            "candidate_index": 0,
+            "phase": 1,
+            "available_count": 20,
+            "selected_count": 10,
+            "selection_rate_when_available": 0.5,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 1,
+            "green_observation_count": 31,
+            "green_entry_count": 11,
+            "max_observed_service_gap_s": 15.0
+          },
+          {
+            "candidate_index": 1,
+            "phase": 2,
+            "available_count": 20,
+            "selected_count": 10,
+            "selection_rate_when_available": 0.5,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 1,
+            "green_observation_count": 30,
+            "green_entry_count": 10,
+            "max_observed_service_gap_s": 15.0
+          }
+        ]
+      },
+      "demo_11": {
+        "decision_count": 20,
+        "candidates": [
+          {
+            "candidate_index": 0,
+            "phase": 1,
+            "available_count": 20,
+            "selected_count": 5,
+            "selection_rate_when_available": 0.25,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 4,
+            "green_observation_count": 16,
+            "green_entry_count": 6,
+            "max_observed_service_gap_s": 60.0
+          },
+          {
+            "candidate_index": 1,
+            "phase": 2,
+            "available_count": 20,
+            "selected_count": 3,
+            "selection_rate_when_available": 0.15,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 7,
+            "green_observation_count": 9,
+            "green_entry_count": 3,
+            "max_observed_service_gap_s": 105.0
+          },
+          {
+            "candidate_index": 2,
+            "phase": 3,
+            "available_count": 20,
+            "selected_count": 8,
+            "selection_rate_when_available": 0.4,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 2,
+            "green_observation_count": 24,
+            "green_entry_count": 8,
+            "max_observed_service_gap_s": 35.0
+          },
+          {
+            "candidate_index": 3,
+            "phase": 4,
+            "available_count": 20,
+            "selected_count": 4,
+            "selection_rate_when_available": 0.2,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 5,
+            "green_observation_count": 12,
+            "green_entry_count": 4,
+            "max_observed_service_gap_s": 75.0
+          }
+        ]
+      },
+      "demo_12": {
+        "decision_count": 20,
+        "candidates": [
+          {
+            "candidate_index": 0,
+            "phase": 1,
+            "available_count": 20,
+            "selected_count": 6,
+            "selection_rate_when_available": 0.3,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 6,
+            "green_observation_count": 20,
+            "green_entry_count": 7,
+            "max_observed_service_gap_s": 90.0
+          },
+          {
+            "candidate_index": 1,
+            "phase": 2,
+            "available_count": 20,
+            "selected_count": 4,
+            "selection_rate_when_available": 0.2,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 5,
+            "green_observation_count": 12,
+            "green_entry_count": 4,
+            "max_observed_service_gap_s": 75.0
+          },
+          {
+            "candidate_index": 2,
+            "phase": 3,
+            "available_count": 20,
+            "selected_count": 5,
+            "selection_rate_when_available": 0.25,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 4,
+            "green_observation_count": 14,
+            "green_entry_count": 5,
+            "max_observed_service_gap_s": 65.0
+          },
+          {
+            "candidate_index": 3,
+            "phase": 4,
+            "available_count": 20,
+            "selected_count": 5,
+            "selection_rate_when_available": 0.25,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 4,
+            "green_observation_count": 15,
+            "green_entry_count": 5,
+            "max_observed_service_gap_s": 60.0
+          }
+        ]
+      },
+      "demo_13": {
+        "decision_count": 20,
+        "candidates": [
+          {
+            "candidate_index": 0,
+            "phase": 1,
+            "available_count": 20,
+            "selected_count": 20,
+            "selection_rate_when_available": 1.0,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 0,
+            "green_observation_count": 61,
+            "green_entry_count": 1,
+            "max_observed_service_gap_s": 0.0
+          }
+        ]
+      },
+      "demo_14": {
+        "decision_count": 20,
+        "candidates": [
+          {
+            "candidate_index": 0,
+            "phase": 1,
+            "available_count": 20,
+            "selected_count": 11,
+            "selection_rate_when_available": 0.55,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 1,
+            "green_observation_count": 34,
+            "green_entry_count": 10,
+            "max_observed_service_gap_s": 15.0
+          },
+          {
+            "candidate_index": 1,
+            "phase": 2,
+            "available_count": 20,
+            "selected_count": 9,
+            "selection_rate_when_available": 0.45,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 3,
+            "green_observation_count": 27,
+            "green_entry_count": 9,
+            "max_observed_service_gap_s": 45.0
+          }
+        ]
+      },
+      "demo_15": {
+        "decision_count": 20,
+        "candidates": [
+          {
+            "candidate_index": 0,
+            "phase": 1,
+            "available_count": 20,
+            "selected_count": 10,
+            "selection_rate_when_available": 0.5,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 1,
+            "green_observation_count": 31,
+            "green_entry_count": 11,
+            "max_observed_service_gap_s": 15.0
+          },
+          {
+            "candidate_index": 1,
+            "phase": 2,
+            "available_count": 20,
+            "selected_count": 10,
+            "selection_rate_when_available": 0.5,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 1,
+            "green_observation_count": 30,
+            "green_entry_count": 10,
+            "max_observed_service_gap_s": 15.0
+          }
+        ]
+      },
+      "demo_16": {
+        "decision_count": 20,
+        "candidates": [
+          {
+            "candidate_index": 0,
+            "phase": 1,
+            "available_count": 20,
+            "selected_count": 9,
+            "selection_rate_when_available": 0.45,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 2,
+            "green_observation_count": 29,
+            "green_entry_count": 10,
+            "max_observed_service_gap_s": 30.0
+          },
+          {
+            "candidate_index": 1,
+            "phase": 2,
+            "available_count": 20,
+            "selected_count": 11,
+            "selection_rate_when_available": 0.55,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 1,
+            "green_observation_count": 32,
+            "green_entry_count": 10,
+            "max_observed_service_gap_s": 15.0
+          }
+        ]
+      },
+      "demo_17": {
+        "decision_count": 20,
+        "candidates": [
+          {
+            "candidate_index": 0,
+            "phase": 1,
+            "available_count": 20,
+            "selected_count": 10,
+            "selection_rate_when_available": 0.5,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 1,
+            "green_observation_count": 31,
+            "green_entry_count": 11,
+            "max_observed_service_gap_s": 15.0
+          },
+          {
+            "candidate_index": 1,
+            "phase": 2,
+            "available_count": 20,
+            "selected_count": 10,
+            "selection_rate_when_available": 0.5,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 1,
+            "green_observation_count": 30,
+            "green_entry_count": 10,
+            "max_observed_service_gap_s": 15.0
+          }
+        ]
+      },
+      "demo_18": {
+        "decision_count": 20,
+        "candidates": [
+          {
+            "candidate_index": 0,
+            "phase": 1,
+            "available_count": 20,
+            "selected_count": 10,
+            "selection_rate_when_available": 0.5,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 1,
+            "green_observation_count": 31,
+            "green_entry_count": 11,
+            "max_observed_service_gap_s": 15.0
+          },
+          {
+            "candidate_index": 1,
+            "phase": 2,
+            "available_count": 20,
+            "selected_count": 10,
+            "selection_rate_when_available": 0.5,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 1,
+            "green_observation_count": 30,
+            "green_entry_count": 10,
+            "max_observed_service_gap_s": 15.0
+          }
+        ]
+      },
+      "demo_19": {
+        "decision_count": 20,
+        "candidates": [
+          {
+            "candidate_index": 0,
+            "phase": 1,
+            "available_count": 20,
+            "selected_count": 10,
+            "selection_rate_when_available": 0.5,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 1,
+            "green_observation_count": 31,
+            "green_entry_count": 11,
+            "max_observed_service_gap_s": 15.0
+          },
+          {
+            "candidate_index": 1,
+            "phase": 2,
+            "available_count": 20,
+            "selected_count": 10,
+            "selection_rate_when_available": 0.5,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 1,
+            "green_observation_count": 30,
+            "green_entry_count": 10,
+            "max_observed_service_gap_s": 15.0
+          }
+        ]
+      },
+      "demo_20": {
+        "decision_count": 20,
+        "candidates": [
+          {
+            "candidate_index": 0,
+            "phase": 1,
+            "available_count": 20,
+            "selected_count": 6,
+            "selection_rate_when_available": 0.3,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 3,
+            "green_observation_count": 19,
+            "green_entry_count": 7,
+            "max_observed_service_gap_s": 45.0
+          },
+          {
+            "candidate_index": 1,
+            "phase": 2,
+            "available_count": 20,
+            "selected_count": 6,
+            "selection_rate_when_available": 0.3,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 4,
+            "green_observation_count": 18,
+            "green_entry_count": 6,
+            "max_observed_service_gap_s": 60.0
+          },
+          {
+            "candidate_index": 2,
+            "phase": 3,
+            "available_count": 20,
+            "selected_count": 4,
+            "selection_rate_when_available": 0.2,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 5,
+            "green_observation_count": 12,
+            "green_entry_count": 4,
+            "max_observed_service_gap_s": 75.0
+          },
+          {
+            "candidate_index": 3,
+            "phase": 4,
+            "available_count": 20,
+            "selected_count": 4,
+            "selection_rate_when_available": 0.2,
+            "never_selected_while_available": false,
+            "max_available_opportunities_without_selection": 4,
+            "green_observation_count": 12,
+            "green_entry_count": 4,
+            "max_observed_service_gap_s": 60.0
+          }
+        ]
+      }
+    }
+  },
+  "method": "mappo_cooperative_ep160",
+  "avg_travel_time_s": 147.42,
+  "avg_waiting_time_s": 17.55,
+  "avg_queue_length_veh": 0.08,
+  "throughput_veh_per_h": 936.0,
+  "avg_decision_latency_ms": 11.058,
+  "decision_latency_p95_ms": 28.506,
+  "emergency_braking_exposure_per_1000": 980.84,
+  "controlled_intersection_passages": 783,
+  "emergency_braking_events": 768,
+  "controlled_avg_waiting_time_s": 6.46,
+  "controlled_waiting_availability": {
+    "status": "available",
+    "reason": null
+  },
+  "emergency_braking_availability": {
+    "status": "available",
+    "reason": null
+  },
+  "end_queue_veh": 0.09,
+  "simulation_duration_s": 300.0,
+  "ai_frame_interval_seconds": 1.0,
+  "departed_count": 837,
+  "arrived_count": 78,
+  "passage_count": 783,
+  "emergency_braking_event_count": 768,
+  "availability": {
+    "all_waiting_total_s": "available",
+    "unfinished_waiting_total_s": "available",
+    "departed_count": "available",
+    "end_waiting_total_s": "available",
+    "end_queue_veh": "available",
+    "avg_travel_time_s": "available",
+    "avg_waiting_time_s": "available",
+    "avg_queue_length_veh": "available",
+    "arrived_count": "available",
+    "simulation_duration_s": "available",
+    "emergency_braking_event_count": "available",
+    "passage_count": "available",
+    "ai_frame_interval_seconds": "available",
+    "fuel_intensity_l_per_100km": "available"
+  },
+  "provenance": {
+    "all_waiting_total_s": "tripinfo_all_departed",
+    "unfinished_waiting_total_s": "tripinfo_unfinished",
+    "departed_count": "tripinfo_records",
+    "end_waiting_total_s": "tripinfo_all_departed (== all_waiting_total_s, frozen redundancy)",
+    "end_queue_veh": "collector_last_observer_frame",
+    "avg_travel_time_s": "tripinfo_all_departed",
+    "avg_waiting_time_s": "tripinfo_all_departed",
+    "avg_queue_length_veh": "incoming_lane_halting_count",
+    "arrived_count": "tripinfo_completed",
+    "simulation_duration_s": "collector_finish_summary",
+    "emergency_braking_event_count": "protocol_hard_braking_onset_delta",
+    "passage_count": "protocol_controlled_intersection_passages",
+    "ai_frame_interval_seconds": "observed_frame_delta_s",
+    "fuel_intensity_l_per_100km": "fuel_powertrain_vehicle_totals_legacy_ml"
+  },
+  "metric_sources": {
+    "avg_queue_length_veh": "incoming_lane_halting_count",
+    "throughput_veh_per_h": "finish_totals",
+    "avg_decision_latency_ms": "algorithm_perf_counter",
+    "fuel_intensity_L_per_100km": "fuel_powertrain_vehicle_totals_legacy_ml",
+    "fuel_intensity_l_per_100km": "fuel_powertrain_vehicle_totals_legacy_ml",
+    "emergency_braking_exposure_per_1000": "protocol_hard_braking_per_controlled_intersection_passage",
+    "avg_travel_time_s": "tripinfo_all_departed",
+    "avg_waiting_time_s": "tripinfo_all_departed"
+  },
+  "warnings": [
+    "检测到 SUMO 1.12：按 1.14 以前的 mL/s 单位修正燃油遥测。"
+  ],
+  "fuel_intensity_l_per_100km": 13.76,
+  "valid": true,
+  "invalid_reasons": []
+}
