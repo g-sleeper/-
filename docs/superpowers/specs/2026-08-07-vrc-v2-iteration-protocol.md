@@ -113,3 +113,52 @@ NoCollab < senior（-12%），后者需单独归因（模型策略 vs MaxPressur
 4. **NoCollab-vs-senior 归因**：动作级对比（模型压力先验权重、
    决策频率 15s vs MaxPressure 5s）单独立项。
 5. 在以上证据后重训方案 3 v2；开发集门禁通过前不跑最终集。
+
+## 7. 修复投递时序（2026-08-07，commit b250b24）+ v3 验证
+
+### 7.1 修复内容（P0，单变量：只改环境时序，不动结构/超参/alpha）
+
+- `controller.step()` 顺序改为：`_vrc_pre_step`（决策前 ingest/advance，
+  投递到期 SPaT）→ `_step_impl`（决策，policy_tensors 读到最新已投递消息）
+  → `_v2x_step` → `_vrc_post_step`（决策后在同一 frame 消费 actions）。
+- `LearnedV2XBridge.on_step` 拆为 `pre_step`（advance+发布，返回最新
+  step frame）与 `post_step`（ingest_actions）；`on_step` 保留为兼容入口。
+- TDD：桥级测试断言 pre_step(20) 后 policy_tensors 看到 age≈0.49
+  （修复前先决策后 ingest 为 0.99）；controller 测试断言
+  pre_step → step_impl → post_step 顺序。全量 `pytest algorithms` 793 passed。
+
+### 7.2 v3 验证结果（同 8 dev seeds，旧 final.pt 即 OOD 模型，修复后环境）
+
+probe（`diagnosis_v3.json`，seeds 66501–66508）：
+
+- 决策时刻 fresh SPaT 归一化 age：mean **0.5104**，age>0.9 占比 **4.08%**
+  （v2 修复前 ≈0.99、占比 100%）；投递延迟 mean 10ms / max 15ms（冻结预算内）。
+- Full vs NoCollab argmax flip rate：**49.03%**（v2 为 50.84%，基本不变——
+  旧模型按陈旧消息训练，翻转行为是协作强度本身，不是新鲜度造成的）。
+- 候选集合：mean 17.6/19，zero-candidate agent-steps 42（首决策点 20 路口 + 后续）。
+
+交通对照（M=网络平均等待，8 seeds mean；旧模型在修复后环境 = OOD）：
+
+| 线 | v2 waiting | v3 waiting | v3 arrived | v3 halting |
+| --- | --- | --- | --- | --- |
+| senior（锚点） | 197.1 | 197.1 | 77.6 | 12.8 |
+| VRC Full | 2016.7 | **2423.2** | 70.1 | 42.3 |
+| NoCollab | 426.3 | 426.3 | 74.3 | 22.8 |
+
+- 修复后 Full 反而更差（2016.7 → 2423.2）：旧模型训练时只见过
+  age≈0.99 的陈旧 SPaT，现在推理输入变为 age≈0.51 的新鲜 SPaT → OOD，
+  协作 logits 对新鲜状态的映射是错的。NoCollab / senior 不变（无 hub 或
+  无协作，不受时序影响）。
+- 结论：**环境修复单独不能救旧模型，必须重训 Step B-v2**
+  （同结构、同超参、同 alpha=1.0，单变量 = 修复后的时序）。
+
+### 7.3 决策 D-2026-08-07-04：重训 Step B-v2
+
+- 配置与 step_b 完全相同（200 episodes、300s、workers 8、20 路口、
+  off_peak、traffic seeds 43..242、paired comm seeds、top-k 5、
+  alpha=1.0、real 配置、warm start stage1_local_v16.../final.pt），
+  唯一变量为修复后的投递时序。
+- 输出：`algorithms/coslight/runs/vrc/step_b_v2/final.pt`。
+- 重训后走三线 dev 门禁（Full vs NoCollab、vs senior、二级门禁）；
+  **不跑最终集**。若重训后 Full 仍 < NoCollab，再进入方案 3 v3
+  （协作 gate/β(t)、Top-K churn、ideal/shuffle 消融），不提前调 alpha。

@@ -102,19 +102,9 @@ def diagnose(probe_dir_full: Path, probe_dir_nc: Path, seeds, ttl: float = 10.0)
             "zero_candidate_agent_steps": int(zero_candidate_steps),
             "zero_candidate_frac": float(zero_candidate_steps / (total_steps * 20)) if total_steps else None,
         },
-        "findings": [
-            "F1: full vs nocollab argmax flip rate ~50% (collaboration changes half of all decisions).",
-            "F2: fresh SPaT messages have normalized age ~0.99 at every decision step "
-            "(9.9s of TTL=10s), i.e. the newest delivered message is always ~10s old.",
-            "F3: root cause is decision/delivery ordering: controller.step() decides first, "
-            "then _vrc_step -> hub.ingest_step advances delivery. With a 15s joint decision "
-            "interval and 5s SPaT cadence, the decision always observes the message delivered "
-            "~10s earlier (one 5s cycle later than the newest available).",
-            "F4: frozen spec requires SPaT=5s freshness benefit; the implementation never "
-            "delivers it at decision time (effective observed cadence at decision = 15s, phase-offset).",
-            "F5: training (step_b) used the same real wiring, so the model learned from stale "
-            "messages; collaboration logits are therefore driven by outdated neighbor states.",
-        ],
+        "findings": _build_findings(
+            flip_rate_total, fresh_age, delay, cc, zero_candidate_steps,
+            total_steps, ttl),
         "recommendations": [
             "R1: fix delivery ordering (advance/ingest before policy_tensors) so decisions see <=5s-old SPaT, "
             "then re-run three-line dev comparison; do not tune alpha before this fix.",
@@ -124,6 +114,46 @@ def diagnose(probe_dir_full: Path, probe_dir_nc: Path, seeds, ttl: float = 10.0)
             "Full<NoCollab but does not explain NoCollab<senior (separate diagnosis).",
         ],
     }
+
+
+def _build_findings(flip_rate_total, fresh_age, delay, cc,
+                    zero_candidate_steps, total_steps, ttl) -> list[str]:
+    """按实测数据生成 findings：修复投递时序后 age 应显著低于 0.9。"""
+    stale = bool(len(fresh_age) and float(np.mean(fresh_age)) > 0.7)
+    findings = [
+        "F1: full vs nocollab argmax flip rate "
+        f"{flip_rate_total:.4f} (collaboration changes "
+        f"{100.0 * flip_rate_total:.1f}% of decisions).",
+    ]
+    if stale:
+        findings += [
+            "F2: decision-time fresh SPaT age mean "
+            f"{float(fresh_age.mean()):.4f} (TTL={ttl}s), age>0.9 frac "
+            f"{float((fresh_age > 0.9).mean()):.4f}; messages are still stale "
+            "(ordering bug not fixed or model trained on stale messages).",
+            "F3: root cause is decision/delivery ordering: controller.step() decides "
+            "before hub.ingest_step advances delivery, so decisions observe messages "
+            "delivered ~10s earlier than the newest available.",
+        ]
+    else:
+        findings += [
+            "F2: decision-time fresh SPaT age mean "
+            f"{float(fresh_age.mean()):.4f} (TTL={ttl}s), age>0.9 frac "
+            f"{float((fresh_age > 0.9).mean()):.4f}; ordering fixed, decisions now "
+            "see <=5s-old SPaT.",
+            "F3: delivery delay mean/max "
+            f"{float(delay.mean()):.4f}/{float(delay.max()):.4f} s (frozen "
+            "100±50ms budget); freshness benefit is now delivered at decision time.",
+        ]
+    findings += [
+        "F4: candidate set: mean "
+        f"{float(cc.mean()):.2f}/19 neighbors, zero-candidate agent-steps "
+        f"{zero_candidate_steps} ({zero_candidate_steps / (total_steps * 20):.4f}).",
+        "F5: interpretation requires pairing with traffic metrics: if Full<NoCollab "
+        "persists with fresh messages, the model (trained under stale wiring) is OOD "
+        "and must be retrained with the fixed ordering before judging the mechanism.",
+    ]
+    return findings
 
 
 def main() -> None:
