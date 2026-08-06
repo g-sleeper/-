@@ -86,6 +86,11 @@ TRANS_HIDDEN = 64
 TRANS_HEADS = 4
 TRANS_LAYERS = 2
 DEFAULT_TOP_K = 5
+# VRC (vehicle-road-cloud) message payload width: 8 locally extracted
+# intersection features + 6 derived connected-vehicle features (frozen by
+# Task 0.3; this must equal VRC_LOCAL_FEATURE_DIM + VRC_DERIVED_FEATURE_DIM).
+MSG_FEATURE_DIM = 14
+VRC_TTL_DEFAULT = 10.0
 # Protocol callbacks stay at 5 seconds so vehicle guidance remains responsive,
 # but signal PPO transitions use a fixed horizon.  This interval is longer than
 # the production yellow + all-red transition (3 + 2 seconds) plus minimum green.
@@ -581,6 +586,10 @@ class CoSLightNetwork(nn.Module):
         # checkpoints toggle this off while loading so their original direct-
         # neighbor inference remains reproducible.
         self.use_learned_topk_collaboration = True
+        # V18 VRC (vehicle-road-cloud) collaboration: message-based candidate
+        # selection with variable k_eff.  Older checkpoints keep this off so
+        # their inference semantics remain reproducible.
+        self.use_vrc_collaboration = False
         self.use_pressure_prior = True
         # New policies encode every intersection locally, then aggregate only
         # the selected Top-K messages. Old checkpoints toggle this off during
@@ -643,6 +652,13 @@ class CoSLightNetwork(nn.Module):
         )
         nn.init.zeros_(self.collab_bias[-1].weight)
         nn.init.zeros_(self.collab_bias[-1].bias)
+        # VRC message encoder: per-source message payload plus normalized
+        # age/delay produce a hidden representation used for both candidate
+        # scoring and selected-message aggregation.
+        self.msg_encoder = nn.Sequential(
+            nn.Linear(MSG_FEATURE_DIM + 2, hidden),
+            nn.ReLU(),
+        )
         # v7/v8 inference uses the fixed-index actor head. New training uses
         # action-conditioned phase features plus a direct residual scorer.
         for parameter in self.actor_head.parameters():
@@ -759,13 +775,54 @@ class CoSLightNetwork(nn.Module):
         )
         return context, collaborators, entropy, masked_logits
 
+    def vrc_collaboration_logits(
+        self,
+        encoded: torch.Tensor,
+        message_features: torch.Tensor,
+        message_age: torch.Tensor,
+        message_delay: torch.Tensor,
+        candidate_mask: torch.Tensor,
+    ) -> torch.Tensor:
+        """Score every candidate message source for the VRC collaborator policy.
+
+        message_features: [b,a,a,MSG_FEATURE_DIM]; age/delay: [b,a,a].
+        Non-candidates are masked to -1e8 so they can never be selected.
+        """
+        padded = torch.cat(
+            (
+                message_features,
+                message_age.unsqueeze(-1),
+                message_delay.unsqueeze(-1),
+            ),
+            dim=-1,
+        )  # [b,a,a,MSG_FEATURE_DIM+2]
+        msg_repr = self.msg_encoder(padded)  # [b,a,a,hidden]
+        # Zero the padding rows explicitly: the encoder's first Linear layer has
+        # a non-zero bias by default, so unselected rows must not leak bias.
+        msg_repr = msg_repr * candidate_mask.unsqueeze(-1).to(msg_repr.dtype)
+        target = self.target_projection(encoded).unsqueeze(2)  # [b,a,1,hidden]
+        source = self.source_projection(msg_repr)  # [b,a,a,hidden]
+        scores = (
+            torch.matmul(target, source.transpose(-1, -2)).squeeze(2)
+            / math.sqrt(float(self.hidden))
+        )
+        return scores.masked_fill(~candidate_mask, -1e8)
+
     def select_collaborators(
         self,
         logits: torch.Tensor,
         deterministic: bool = False,
         selections: Optional[torch.Tensor] = None,
+        candidate_mask: Optional[torch.Tensor] = None,
     ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-        """Sample/evaluate unique collaborators with a Plackett-Luce policy."""
+        """Sample/evaluate unique collaborators with a Plackett-Luce policy.
+
+        ``candidate_mask`` [batch, agents, agents] restricts the per-agent
+        candidate set (VRC).  Each agent draws ``min(k_eff, top_k)`` unique
+        collaborators and pads the remaining slots with -1; padded slots
+        contribute nothing to the log-probability or entropy.  ``None`` keeps
+        the legacy behavior: every agent draws exactly ``top_k`` collaborators.
+        """
         batch, agents, candidates = logits.shape
         if agents != self.num_agents or candidates != self.num_agents:
             raise ValueError("collaboration logits must be [batch, agents, agents]")
@@ -776,55 +833,166 @@ class CoSLightNetwork(nn.Module):
                     "stored collaborators must be [batch, agents, top_k]"
                 )
 
-        available = torch.ones_like(logits, dtype=torch.bool)
+        variable_k = candidate_mask is not None
+        if variable_k:
+            candidate_mask = candidate_mask.to(
+                device=logits.device, dtype=torch.bool
+            )
+        else:
+            candidate_mask = torch.ones_like(logits, dtype=torch.bool)
+        k_eff = candidate_mask.sum(dim=-1)
+        iteration_count = min(int(k_eff.max().item()), self.top_k)
+        if variable_k:
+            effective_k = k_eff.clamp(min=1).to(logits.dtype)
+        else:
+            effective_k = torch.full(
+                (batch, agents), float(self.top_k), device=logits.device
+            )
+
+        available = candidate_mask.clone()
         chosen: List[torch.Tensor] = []
         total_log_prob = torch.zeros(batch, agents, device=logits.device)
         total_entropy = torch.zeros(batch, agents, device=logits.device)
-        for selection_index in range(self.top_k):
-            distribution = torch.distributions.Categorical(
-                logits=logits.masked_fill(~available, -1e8)
+        for selection_index in range(iteration_count):
+            # Rows whose candidate set is already exhausted get a uniform
+            # distribution for numeric safety; their selections are replaced
+            # with -1 and contribute nothing to log-probability/entropy.
+            safe_logits = logits.masked_fill(~available, -1e8)
+            exhausted = ~available.any(dim=-1, keepdim=True)
+            safe_logits = torch.where(
+                exhausted, torch.zeros_like(safe_logits), safe_logits
             )
+            distribution = torch.distributions.Categorical(logits=safe_logits)
             if selections is not None:
                 selected = selections[..., selection_index]
-                if not bool(
-                    torch.gather(available, -1, selected.unsqueeze(-1)).all()
-                ):
-                    raise ValueError("stored collaborator sequence contains duplicates")
-            elif deterministic:
-                selected = torch.argmax(distribution.probs, dim=-1)
+                real = (selected != -1) & (k_eff > selection_index)
+                picked = selected.clamp(min=0)
+                if bool(real.any()):
+                    ok = torch.gather(
+                        available, -1, picked.unsqueeze(-1)
+                    ).squeeze(-1)
+                    if bool((~ok & real).any()):
+                        raise ValueError(
+                            "stored collaborator sequence is inconsistent"
+                        )
+                chosen.append(selected)
+                total_log_prob = total_log_prob + torch.where(
+                    real,
+                    distribution.log_prob(picked),
+                    torch.zeros_like(total_log_prob),
+                )
+                total_entropy = total_entropy + torch.where(
+                    real,
+                    distribution.entropy(),
+                    torch.zeros_like(total_entropy),
+                )
+                scattered = available.scatter(-1, picked.unsqueeze(-1), False)
+                available = torch.where(
+                    real.unsqueeze(-1), scattered, available
+                )
             else:
-                selected = distribution.sample()
-            chosen.append(selected)
-            total_log_prob = total_log_prob + distribution.log_prob(selected)
-            total_entropy = total_entropy + distribution.entropy()
-            available = available.scatter(-1, selected.unsqueeze(-1), False)
+                if deterministic:
+                    selected = torch.argmax(distribution.probs, dim=-1)
+                else:
+                    selected = distribution.sample()
+                pad = ~(k_eff > selection_index)
+                selected = torch.where(
+                    pad, torch.full_like(selected, -1), selected
+                )
+                chosen.append(selected)
+                # clamp before log_prob: padded rows are -1 and their value
+                # is discarded, but Categorical validates it eagerly.
+                picked = selected.clamp(min=0)
+                total_log_prob = total_log_prob + torch.where(
+                    pad,
+                    torch.zeros_like(total_log_prob),
+                    distribution.log_prob(picked),
+                )
+                total_entropy = total_entropy + torch.where(
+                    pad,
+                    torch.zeros_like(total_entropy),
+                    distribution.entropy(),
+                )
+                scattered = available.scatter(
+                    -1, selected.clamp(min=0).unsqueeze(-1), False
+                )
+                available = torch.where(
+                    (~pad).unsqueeze(-1), scattered, available
+                )
 
-        return (
-            torch.stack(chosen, dim=-1),
-            total_log_prob,
-            total_entropy / float(self.top_k),
-        )
+        if chosen:
+            collaborators = torch.stack(chosen, dim=-1)
+            if collaborators.shape[-1] < self.top_k:
+                padding = torch.full(
+                    (batch, agents, self.top_k - collaborators.shape[-1]),
+                    -1,
+                    dtype=collaborators.dtype,
+                    device=collaborators.device,
+                )
+                collaborators = torch.cat((collaborators, padding), dim=-1)
+        else:
+            collaborators = torch.full(
+                (batch, agents, self.top_k),
+                -1,
+                dtype=torch.long,
+                device=logits.device,
+            )
+        return collaborators, total_log_prob, total_entropy / effective_k
 
     def selected_collaborator_context(
         self,
         encoded: torch.Tensor,
         collaborators: torch.Tensor,
+        message_features: Optional[torch.Tensor] = None,
+        message_age: Optional[torch.Tensor] = None,
+        message_delay: Optional[torch.Tensor] = None,
     ) -> torch.Tensor:
-        """Aggregate exactly the selected Top-K local messages."""
+        """Aggregate exactly the selected collaborators' local messages.
+
+        With ``message_features`` (VRC), the aggregation is a mean over the
+        selected message encodings; agents with no selected collaborators get
+        an exact zero context.  Without it, the legacy Top-K path projects the
+        encoded observations through ``context_projection`` and averages.
+        """
 
         batch, agents, hidden = encoded.shape
-        expected = (batch, agents, self.top_k)
-        if tuple(collaborators.shape) != expected:
-            raise ValueError(
-                f"collaborators must be {expected}, got {tuple(collaborators.shape)}"
+        if message_features is None:
+            expected = (batch, agents, self.top_k)
+            if tuple(collaborators.shape) != expected:
+                raise ValueError(
+                    f"collaborators must be {expected}, got {tuple(collaborators.shape)}"
+                )
+            messages = self.context_projection(encoded)
+            gathered = torch.gather(
+                messages.unsqueeze(1).expand(-1, agents, -1, -1),
+                2,
+                collaborators.long().unsqueeze(-1).expand(-1, -1, -1, hidden),
             )
-        messages = self.context_projection(encoded)
+            return gathered.mean(dim=2)
+        padded = torch.cat(
+            (
+                message_features,
+                message_age.unsqueeze(-1),
+                message_delay.unsqueeze(-1),
+            ),
+            dim=-1,
+        )  # [b,a,a,MSG_FEATURE_DIM+2]
+        msg_repr = self.context_projection(
+            self.msg_encoder(padded)
+        )  # [b,a,a,hidden] with dim 1 = target, dim 2 = source
+        valid = (collaborators != -1).unsqueeze(-1).to(msg_repr.dtype)
         gathered = torch.gather(
-            messages.unsqueeze(1).expand(-1, agents, -1, -1),
+            msg_repr,
             2,
-            collaborators.long().unsqueeze(-1).expand(-1, -1, -1, hidden),
-        )
-        return gathered.mean(dim=2)
+            collaborators.clamp(min=0).long()
+            .unsqueeze(-1)
+            .expand(-1, -1, -1, hidden),
+        )  # [b,a,K,hidden]
+        numerator = (gathered * valid).sum(dim=2)
+        denom = valid.sum(dim=2).clamp(min=1.0)
+        context = numerator / denom
+        empty = valid.sum(dim=2) == 0
+        return torch.where(empty, torch.zeros_like(context), context)
 
     def _actor_logits(
         self,
@@ -888,7 +1056,15 @@ class CoSLightNetwork(nn.Module):
         # Action-dependent collaborator bias: the selected Top-K messages add
         # a per-phase-action logit bias, so they can change action-relative
         # logits instead of only shifting every action by the same amount.
-        collaborator_bias = self.collab_bias(collaborator_context)
+        valid_rows = (collaborators >= 0).any(dim=-1).unsqueeze(-1).to(
+            collaborator_context.dtype
+        )
+        # Rows with no selected collaborators (VRC NoCollab) must contribute
+        # an exact zero bias; the collab_bias first layer has a non-zero bias
+        # by default, so masking the context alone is not sufficient.
+        collaborator_bias = (
+            self.collab_bias(collaborator_context) * valid_rows
+        )
         return (
             logits
             + pressure_prior
@@ -921,6 +1097,7 @@ class CoSLightNetwork(nn.Module):
             self.phase_scorer,
             self.phase_actor_head,
             self.collab_bias,
+            self.msg_encoder,
         ):
             parameters.extend(module.parameters())
         return tuple(parameters)
@@ -943,6 +1120,10 @@ class CoSLightNetwork(nn.Module):
         action_masks: Optional[torch.Tensor] = None,
         phase_features: Optional[torch.Tensor] = None,
         pressure_prior_weights: Optional[torch.Tensor] = None,
+        candidate_mask: Optional[torch.Tensor] = None,
+        message_features: Optional[torch.Tensor] = None,
+        message_age: Optional[torch.Tensor] = None,
+        message_delay: Optional[torch.Tensor] = None,
     ) -> PolicyOutput:
         encoded = self.encode(observations)
         if self.use_legacy_collaboration:
@@ -953,6 +1134,70 @@ class CoSLightNetwork(nn.Module):
                 )
             )
             collaborator_context = None
+        elif self.use_vrc_collaboration:
+            # ``candidate_mask=None`` means no messages are available, i.e.
+            # C_i(t) = empty, identical to NoCollab (exact zero collaboration
+            # context/bias).  The controller path always passes real tensors.
+            if candidate_mask is None:
+                candidate_mask = torch.zeros(
+                    encoded.shape[0],
+                    self.num_agents,
+                    self.num_agents,
+                    dtype=torch.bool,
+                    device=encoded.device,
+                )
+                message_features = torch.zeros(
+                    encoded.shape[0],
+                    self.num_agents,
+                    self.num_agents,
+                    MSG_FEATURE_DIM,
+                    device=encoded.device,
+                )
+                message_age = torch.zeros_like(
+                    candidate_mask, dtype=encoded.dtype
+                )
+                message_delay = torch.zeros_like(
+                    candidate_mask, dtype=encoded.dtype
+                )
+            else:
+                candidate_mask = candidate_mask.to(
+                    device=encoded.device, dtype=torch.bool
+                )
+                if message_features is None:
+                    message_features = torch.zeros(
+                        encoded.shape[0],
+                        self.num_agents,
+                        self.num_agents,
+                        MSG_FEATURE_DIM,
+                        device=encoded.device,
+                    )
+                    message_age = torch.zeros_like(
+                        candidate_mask, dtype=encoded.dtype
+                    )
+                    message_delay = torch.zeros_like(
+                        candidate_mask, dtype=encoded.dtype
+                    )
+            collaboration_logits = self.vrc_collaboration_logits(
+                encoded,
+                message_features,
+                message_age,
+                message_delay,
+                candidate_mask,
+            )
+            collaborators, collaborator_log_probs, collaborator_entropy = (
+                self.select_collaborators(
+                    collaboration_logits,
+                    deterministic=deterministic,
+                    candidate_mask=candidate_mask,
+                )
+            )
+            collaborator_context = self.selected_collaborator_context(
+                encoded,
+                collaborators,
+                message_features,
+                message_age,
+                message_delay,
+            )
         elif self.use_learned_topk_collaboration:
             collaboration_logits = self.learned_collaboration_logits(encoded)
             collaborators, collaborator_log_probs, collaborator_entropy = (
@@ -1007,6 +1252,10 @@ class CoSLightNetwork(nn.Module):
         action_masks: Optional[torch.Tensor] = None,
         phase_features: Optional[torch.Tensor] = None,
         pressure_prior_weights: Optional[torch.Tensor] = None,
+        candidate_mask: Optional[torch.Tensor] = None,
+        message_features: Optional[torch.Tensor] = None,
+        message_age: Optional[torch.Tensor] = None,
+        message_delay: Optional[torch.Tensor] = None,
     ) -> PolicyOutput:
         encoded = self.encode(observations)
         if self.use_legacy_collaboration:
@@ -1017,6 +1266,70 @@ class CoSLightNetwork(nn.Module):
                 )
             )
             collaborator_context = None
+        elif self.use_vrc_collaboration:
+            # ``candidate_mask=None`` means no messages are available, i.e.
+            # C_i(t) = empty, identical to NoCollab (exact zero collaboration
+            # context/bias).  The controller path always passes real tensors.
+            if candidate_mask is None:
+                candidate_mask = torch.zeros(
+                    encoded.shape[0],
+                    self.num_agents,
+                    self.num_agents,
+                    dtype=torch.bool,
+                    device=encoded.device,
+                )
+                message_features = torch.zeros(
+                    encoded.shape[0],
+                    self.num_agents,
+                    self.num_agents,
+                    MSG_FEATURE_DIM,
+                    device=encoded.device,
+                )
+                message_age = torch.zeros_like(
+                    candidate_mask, dtype=encoded.dtype
+                )
+                message_delay = torch.zeros_like(
+                    candidate_mask, dtype=encoded.dtype
+                )
+            else:
+                candidate_mask = candidate_mask.to(
+                    device=encoded.device, dtype=torch.bool
+                )
+                if message_features is None:
+                    message_features = torch.zeros(
+                        encoded.shape[0],
+                        self.num_agents,
+                        self.num_agents,
+                        MSG_FEATURE_DIM,
+                        device=encoded.device,
+                    )
+                    message_age = torch.zeros_like(
+                        candidate_mask, dtype=encoded.dtype
+                    )
+                    message_delay = torch.zeros_like(
+                        candidate_mask, dtype=encoded.dtype
+                    )
+            collaboration_logits = self.vrc_collaboration_logits(
+                encoded,
+                message_features,
+                message_age,
+                message_delay,
+                candidate_mask,
+            )
+            collaborators, collaborator_log_probs, collaborator_entropy = (
+                self.select_collaborators(
+                    collaboration_logits,
+                    selections=collaborators,
+                    candidate_mask=candidate_mask,
+                )
+            )
+            collaborator_context = self.selected_collaborator_context(
+                encoded,
+                collaborators,
+                message_features,
+                message_age,
+                message_delay,
+            )
         elif self.use_learned_topk_collaboration:
             collaboration_logits = self.learned_collaboration_logits(encoded)
             collaborators, collaborator_log_probs, collaborator_entropy = (

@@ -2640,3 +2640,46 @@ def test_install_parallel_initial_policy_tolerates_missing_collab_bias(
                 if name != "obs_embed.0.weight"
             }
         )
+
+
+def test_vrc_candidate_mask_and_k_eff_aggregation():
+    net = coslight.CoSLightNetwork(num_agents=3, obs_dim=8, act_dim=4, top_k=2)
+    obs = torch.randn(1, 3, 8)
+    encoded = net.encode(obs)
+    msg_feat = torch.randn(1, 3, 3, coslight.MSG_FEATURE_DIM)
+    age = torch.rand(1, 3, 3)
+    delay = torch.rand(1, 3, 3)
+    mask = torch.tensor([[[False, True, False],
+                          [True, False, True],
+                          [False, False, False]]]).bool()
+    logits = net.vrc_collaboration_logits(encoded, msg_feat, age, delay, mask)
+    assert logits.shape == (1, 3, 3)
+    assert bool(torch.all(logits[..., ~mask] <= -1e7))  # 非候选被 mask 掉
+    collaborators, lp, ent = net.select_collaborators(logits, deterministic=True, candidate_mask=mask)
+    assert collaborators[0, 0].tolist() == [1, -1]      # k_eff=1 → 第二槽 padding
+    assert collaborators[0, 1].tolist() == [0, 2] or collaborators[0, 1].tolist() == [2, 0]
+    assert collaborators[0, 2].tolist() == [-1, -1]     # k_eff=0 → 全 padding
+    ctx = net.selected_collaborator_context(encoded, collaborators, msg_feat, age, delay)
+    # agent 2 无候选 → context 精确零
+    assert torch.allclose(ctx[0, 2], torch.zeros(net.hidden), atol=1e-6)
+
+
+def test_vrc_nocollab_is_exact_zero_collab():
+    net = coslight.CoSLightNetwork(num_agents=3, obs_dim=8, act_dim=4, top_k=2)
+    net.use_vrc_collaboration = True
+    obs = torch.randn(1, 3, 8)
+    msg_feat = torch.randn(1, 3, 3, coslight.MSG_FEATURE_DIM)
+    age = torch.rand(1, 3, 3)
+    delay = torch.rand(1, 3, 3)
+    mask_empty = torch.zeros(1, 3, 3, dtype=torch.bool)
+    out_nocollab = net.act(obs, [4, 4, 4], deterministic=True,
+                           action_masks=torch.ones(1, 3, 4, dtype=torch.bool),
+                           phase_features=None,
+                           candidate_mask=mask_empty,
+                           message_features=msg_feat, message_age=age, message_delay=delay)
+    out_local = net.act(obs, [4, 4, 4], deterministic=True,
+                        action_masks=torch.ones(1, 3, 4, dtype=torch.bool),
+                        phase_features=None)   # candidate_mask=None → 视为 C=∅
+    # NoCollab（显式空 mask）与“仅自身输入”（None 默认空）逐元素相等（容差 1e-6）
+    assert torch.allclose(out_nocollab.action_logits, out_local.action_logits, atol=1e-6)
+    assert torch.allclose(out_nocollab.actions, out_local.actions)
