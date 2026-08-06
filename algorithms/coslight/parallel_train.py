@@ -862,6 +862,44 @@ def main(argv: list[str] | None = None) -> int:
                 )
 
             if not learner_initialized:
+                # Align the learner process with the SUMO workers so the
+                # central model also runs in VRC mode (Task 0.5 only set
+                # these in _run_sumo_worker); otherwise evaluate_actions
+                # falls back to legacy Top-K and gathers -1 padding.
+                os.environ["COSLIGHT_VRC_MODE"] = args.vrc_mode
+                os.environ["COSLIGHT_VRC_TTL"] = str(args.vrc_ttl_s)
+                if args.vrc_mode == "nocollab":
+                    os.environ["COSLIGHT_VRC_NOCOLLAB"] = "1"
+                else:
+                    os.environ.pop("COSLIGHT_VRC_NOCOLLAB", None)
+                os.environ["COSLIGHT_V2X_PENETRATION"] = str(
+                    args.v2x_penetration
+                )
+                os.environ["COSLIGHT_V2X_CAPABILITY_SEED"] = str(
+                    args.v2x_capability_seed
+                )
+                os.environ["COSLIGHT_V2X_NETWORK_SEED"] = str(
+                    args.v2x_network_seed
+                )
+                os.environ["COSLIGHT_V2X_DEFAULT_LATENCY_MS"] = str(
+                    args.v2x_default_latency_ms
+                )
+                os.environ["COSLIGHT_V2X_LATENCY_JITTER_MS"] = str(
+                    args.v2x_latency_jitter_ms
+                )
+                os.environ["COSLIGHT_V2X_DROP_RATE"] = str(args.v2x_drop_rate)
+                os.environ["COSLIGHT_V2X_BSM_INTERVAL_S"] = str(
+                    args.v2x_interval_s
+                )
+                os.environ["COSLIGHT_V2X_INTENT_INTERVAL_S"] = str(
+                    args.v2x_interval_s
+                )
+                os.environ["COSLIGHT_V2X_SPAT_INTERVAL_S"] = str(
+                    args.v2x_interval_s
+                )
+                os.environ["COSLIGHT_V2X_RSM_INTERVAL_S"] = str(
+                    args.v2x_interval_s
+                )
                 torch.manual_seed(args.seed)
                 controller.initialize(rollouts[0]["metadata"])
                 controller._model.pressure_prior_scale = (

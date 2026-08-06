@@ -1771,6 +1771,10 @@ def _new_trajectory() -> Dict[str, Any]:
         "valid_action_counts": [],
         "action_masks": [],
         "phase_features": [],
+        "candidate_mask": [],
+        "message_features": [],
+        "message_age": [],
+        "message_delay": [],
         "last_values": None,
     }
 
@@ -2644,6 +2648,18 @@ def _complete_pending_transition(payload: Dict[str, Any]) -> None:
     trajectory["action_masks"].append(_pending_transition["action_masks"])
     trajectory["phase_features"].append(
         _pending_transition["phase_features"]
+    )
+    trajectory["candidate_mask"].append(
+        _pending_transition["candidate_mask"]
+    )
+    trajectory["message_features"].append(
+        _pending_transition["message_features"]
+    )
+    trajectory["message_age"].append(
+        _pending_transition["message_age"]
+    )
+    trajectory["message_delay"].append(
+        _pending_transition["message_delay"]
     )
     end_time = float(
         payload.get("simulation_time", _pending_transition["decision_time"])
@@ -3836,6 +3852,7 @@ def _step_impl(payload: dict) -> dict:
     _last_joint_decision_time = simulation_time
 
     if _mode in {"train", "collect"} and policy_output is not None:
+        vrc_transition_tensors = _vrc_probe_tensors(simulation_time)
         _pending_transition = {
             "obs": observations.copy(),
             "actions": action_indices.copy(),
@@ -3856,6 +3873,11 @@ def _step_impl(payload: dict) -> dict:
             "valid_action_counts": valid_counts.copy(),
             "action_masks": action_masks.copy(),
             "phase_features": phase_features.copy(),
+            "candidate_mask": vrc_transition_tensors["candidate_mask"].copy(),
+            "message_features": vrc_transition_tensors[
+                "message_features"].copy(),
+            "message_age": vrc_transition_tensors["message_age"].copy(),
+            "message_delay": vrc_transition_tensors["message_delay"].copy(),
             "phases": phases,
             "decision_time": simulation_time,
         }
@@ -4246,6 +4268,10 @@ def _build_training_batch(episodes: Sequence[Dict[str, Any]]) -> Dict[str, np.nd
         "valid_action_counts": [],
         "action_masks": [],
         "phase_features": [],
+        "candidate_mask": [],
+        "message_features": [],
+        "message_age": [],
+        "message_delay": [],
         "advantages": [],
         "returns": [],
     }
@@ -4275,6 +4301,26 @@ def _build_training_batch(episodes: Sequence[Dict[str, Any]]) -> Dict[str, np.nd
                 f"expected {expected_phase_shape}, got {phase_features.shape}"
             )
         episode["phase_features"] = phase_features
+        n_agents = rewards.shape[1]
+        episode.setdefault(
+            "candidate_mask",
+            np.zeros((*rewards.shape, n_agents), dtype=np.bool_),
+        )
+        episode.setdefault(
+            "message_features",
+            np.zeros(
+                (*rewards.shape, n_agents, MSG_FEATURE_DIM),
+                dtype=np.float32,
+            ),
+        )
+        episode.setdefault(
+            "message_age",
+            np.zeros((*rewards.shape, n_agents), dtype=np.float32),
+        )
+        episode.setdefault(
+            "message_delay",
+            np.zeros((*rewards.shape, n_agents), dtype=np.float32),
+        )
         advantages, returns = _compute_gae(
             rewards, values, np.asarray(episode["last_values"], dtype=np.float32)
         )
@@ -4291,6 +4337,10 @@ def _build_training_batch(episodes: Sequence[Dict[str, Any]]) -> Dict[str, np.nd
             "valid_action_counts",
             "action_masks",
             "phase_features",
+            "candidate_mask",
+            "message_features",
+            "message_age",
+            "message_delay",
         ):
             fields[name].append(np.asarray(episode[name]))
         fields["advantages"].append(advantages)
@@ -4437,6 +4487,16 @@ def _ppo_update(episode_count: Optional[int] = None) -> None:
     phase_features = torch.from_numpy(
         batch["phase_features"].astype(np.float32)
     )
+    candidate_mask = torch.from_numpy(
+        batch["candidate_mask"].astype(np.bool_)
+    )
+    message_features = torch.from_numpy(
+        batch["message_features"].astype(np.float32)
+    )
+    message_age = torch.from_numpy(batch["message_age"].astype(np.float32))
+    message_delay = torch.from_numpy(
+        batch["message_delay"].astype(np.float32)
+    )
     advantage_tensor = torch.from_numpy(advantages)
     returns = torch.from_numpy(batch["returns"].astype(np.float32))
     _value_normalizer.update(returns)
@@ -4523,6 +4583,10 @@ def _ppo_update(episode_count: Optional[int] = None) -> None:
                 collaborators[indices],
                 action_masks[indices],
                 phase_features[indices],
+                candidate_mask=candidate_mask[indices],
+                message_features=message_features[indices],
+                message_age=message_age[indices],
+                message_delay=message_delay[indices],
             )
             policy_loss, log_ratio, ratio = (
                 _phase_clipped_surrogate(

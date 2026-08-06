@@ -2842,3 +2842,164 @@ def test_vrc_off_does_not_force_collaboration_flags(monkeypatch):
     coslight._vrc_initialize(_metadata())
     assert coslight._vrc_enabled is False
     assert coslight._model.use_vrc_collaboration is False
+
+
+# --- Task 2.2: VRC tensors through the PPO training path ---
+
+
+def test_pending_transition_includes_vrc_tensors(monkeypatch):
+    monkeypatch.setenv("COSLIGHT_VRC_MODE", "nocollab")
+    coslight.initialize(_metadata())
+    coslight.step(_step_payload(0, a_in=5, a_out=1, b_in=5, b_out=1))
+    pending = coslight._pending_transition
+    assert pending is not None
+    for name in (
+        "candidate_mask",
+        "message_features",
+        "message_age",
+        "message_delay",
+    ):
+        assert name in pending
+    assert pending["candidate_mask"].shape == (2, 2)
+    assert pending["candidate_mask"].dtype == np.bool_
+    assert pending["message_features"].shape == (
+        2,
+        2,
+        coslight.MSG_FEATURE_DIM,
+    )
+    assert pending["message_features"].dtype == np.float32
+    assert pending["message_age"].shape == (2, 2)
+    assert pending["message_delay"].shape == (2, 2)
+
+
+def test_build_training_batch_includes_vrc_fields():
+    n, d, k = 2, 4, 1
+    trajectory = {
+        "obs": [np.full((n, d), fill_value=t, dtype=np.float32) for t in (1, 2)],
+        "actions": [np.array([0, 0])] * 2,
+        "action_log_probs": [np.zeros(n, dtype=np.float32)] * 2,
+        "collaborators": [np.zeros((n, k), dtype=np.int64)] * 2,
+        "collaborator_log_probs": [np.zeros(n, dtype=np.float32)] * 2,
+        "values": [np.zeros(n, dtype=np.float32)] * 2,
+        "normalized_values": [np.full(n, 0.25, dtype=np.float32)] * 2,
+        "rewards": [np.array([1.0, 2.0], dtype=np.float32)] * 2,
+        "raw_rewards": [np.array([1.0, 2.0], dtype=np.float32)] * 2,
+        "valid_action_counts": [np.array([2, 1], dtype=np.int64)] * 2,
+        "action_masks": [
+            np.array([[True, True], [True, False]], dtype=np.bool_)
+        ] * 2,
+        "phase_features": [
+            np.zeros((n, 2, coslight.PHASE_FEATURES), dtype=np.float32)
+        ] * 2,
+        "last_values": np.zeros(n, dtype=np.float32),
+        "candidate_mask": [np.zeros((n, n), dtype=np.bool_)] * 2,
+        "message_features": [
+            np.zeros((n, n, coslight.MSG_FEATURE_DIM), dtype=np.float32)
+        ] * 2,
+        "message_age": [np.zeros((n, n), dtype=np.float32)] * 2,
+        "message_delay": [np.zeros((n, n), dtype=np.float32)] * 2,
+    }
+
+    batch = coslight._build_training_batch([trajectory])
+
+    assert batch["candidate_mask"].shape == (2, 2, 2)
+    assert batch["candidate_mask"].dtype == np.bool_
+    assert batch["message_features"].shape == (
+        2,
+        2,
+        2,
+        coslight.MSG_FEATURE_DIM,
+    )
+    assert batch["message_features"].dtype == np.float32
+    assert batch["message_age"].shape == (2, 2, 2)
+    assert batch["message_delay"].shape == (2, 2, 2)
+
+
+def test_ppo_update_passes_vrc_tensors_to_evaluate_actions(monkeypatch):
+    monkeypatch.setenv("COSLIGHT_VRC_MODE", "nocollab")
+    coslight.initialize(_metadata())
+    assert coslight._model.use_vrc_collaboration is True
+    n, d = 2, coslight.OBS_DIM
+    steps = 3
+    obs = np.random.default_rng(0).normal(size=(steps, n, d)).astype(np.float32)
+    # Fabricate a non-empty candidate mask so the VRC branch produces
+    # gradient-carrying collaborator log-probs (all-padding selections would
+    # make the PPO collaborator loss constant).  Message content stays zero;
+    # the point is that the stored tensors flow through the whole PPO path.
+    candidate_mask = np.array([[False, True], [True, False]], dtype=np.bool_)
+    message_features = np.zeros(
+        (n, n, coslight.MSG_FEATURE_DIM), dtype=np.float32
+    )
+    message_age = np.zeros((n, n), dtype=np.float32)
+    message_delay = np.zeros((n, n), dtype=np.float32)
+    with torch.no_grad():
+        rollout = coslight._model.act(
+            torch.from_numpy(obs),
+            torch.tensor([2, 1]),
+            candidate_mask=torch.from_numpy(
+                np.tile(candidate_mask, (steps, 1, 1))
+            ),
+            message_features=torch.from_numpy(
+                np.tile(message_features, (steps, 1, 1, 1))
+            ),
+            message_age=torch.from_numpy(
+                np.tile(message_age, (steps, 1, 1))
+            ),
+            message_delay=torch.from_numpy(
+                np.tile(message_delay, (steps, 1, 1))
+            ),
+        )
+    assert (rollout.collaborators.numpy() != -1).any()
+    trajectory = {
+        "obs": list(obs),
+        "actions": list(rollout.actions.numpy()),
+        "action_log_probs": list(rollout.action_log_probs.numpy()),
+        "collaborators": list(rollout.collaborators.numpy()),
+        "collaborator_log_probs": list(rollout.collaborator_log_probs.numpy()),
+        "values": list(rollout.values.numpy()),
+        "rewards": [np.array([1.0, 0.5], dtype=np.float32)] * steps,
+        "raw_rewards": [np.array([1.0, 0.5], dtype=np.float32)] * steps,
+        "valid_action_counts": [np.array([2, 1], dtype=np.int64)] * steps,
+        "action_masks": [
+            np.array([[True, True], [True, False]], dtype=np.bool_)
+        ] * steps,
+        "last_values": np.zeros(n, dtype=np.float32),
+        "candidate_mask": [candidate_mask] * steps,
+        "message_features": [message_features] * steps,
+        "message_age": [message_age] * steps,
+        "message_delay": [message_delay] * steps,
+    }
+    coslight._buffer_episodes.append(trajectory)
+    monkeypatch.setattr(coslight, "ACCUMULATE_EPISODES", 1)
+    monkeypatch.setattr(coslight, "PPO_EPOCHS", 1)
+    monkeypatch.setattr(coslight, "BATCH_SIZE", 2)
+
+    seen_kwargs = []
+    original_evaluate = coslight._model.evaluate_actions
+
+    def checked_evaluate(obs_t, *args, **kwargs):
+        seen_kwargs.append(kwargs)
+        return original_evaluate(obs_t, *args, **kwargs)
+
+    monkeypatch.setattr(coslight._model, "evaluate_actions", checked_evaluate)
+    coslight._ppo_update()
+
+    assert seen_kwargs
+    for name in (
+        "candidate_mask",
+        "message_features",
+        "message_age",
+        "message_delay",
+    ):
+        assert name in seen_kwargs[0]
+    candidate_mask = seen_kwargs[0]["candidate_mask"]
+    assert candidate_mask.shape == (2, 2, 2)
+    assert candidate_mask.dtype == torch.bool
+    message_features = seen_kwargs[0]["message_features"]
+    assert message_features.shape == (
+        2,
+        2,
+        2,
+        coslight.MSG_FEATURE_DIM,
+    )
+    assert message_features.dtype == torch.float32
