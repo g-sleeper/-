@@ -196,3 +196,92 @@ def test_signal_diagnostics_are_aggregated_with_observation_weighted_delay():
     assert diagnostics["max_observed_green_s"] == pytest.approx(75.0)
     assert diagnostics["mean_phase_dominance"] == pytest.approx(0.7)
     assert diagnostics["max_phase_dominance"] == pytest.approx(1.0)
+
+
+def test_vrc_mode_rejects_default_step_length(monkeypatch, tmp_path, capsys):
+    def boom(**kwargs):
+        raise RuntimeError("sentinel: training must not start")
+
+    monkeypatch.setattr(parallel_train, "_run_policy_batch", boom)
+    with pytest.raises(SystemExit, match="2"):
+        parallel_train.main(
+            [
+                "--vrc-mode",
+                "real",
+                "--episodes",
+                "1",
+                "--workers",
+                "1",
+                "--save",
+                str(tmp_path / "final.pt"),
+                "--checkpoint-dir",
+                str(tmp_path / "ckpts"),
+            ]
+        )
+    assert "--step-length 0.1" in capsys.readouterr().err
+
+
+def test_vrc_mode_rejects_nonstandard_ai_frame_interval(
+    monkeypatch, tmp_path, capsys
+):
+    def boom(**kwargs):
+        raise RuntimeError("sentinel: training must not start")
+
+    monkeypatch.setattr(parallel_train, "_run_policy_batch", boom)
+    with pytest.raises(SystemExit, match="2"):
+        parallel_train.main(
+            [
+                "--vrc-mode",
+                "real",
+                "--step-length",
+                "0.1",
+                "--ai-frame-interval",
+                "0.5",
+                "--episodes",
+                "1",
+                "--workers",
+                "1",
+                "--save",
+                str(tmp_path / "final.pt"),
+                "--checkpoint-dir",
+                str(tmp_path / "ckpts"),
+            ]
+        )
+    assert "--ai-frame-interval 1.0" in capsys.readouterr().err
+
+
+def test_vrc_mode_accepts_required_dynamics_config(monkeypatch):
+    original_parse_args = argparse.ArgumentParser.parse_args
+
+    def parse_and_stop(parser, args=None, namespace=None):
+        parsed = original_parse_args(parser, args, namespace)
+        assert parsed.vrc_mode == "real"
+        assert parsed.step_length == 0.1
+        assert parsed.ai_frame_interval == 1.0
+        raise SystemExit(0)
+
+    monkeypatch.setattr(argparse.ArgumentParser, "parse_args", parse_and_stop)
+    with pytest.raises(SystemExit, match="0"):
+        parallel_train.main(
+            [
+                "--vrc-mode",
+                "real",
+                "--step-length",
+                "0.1",
+                "--ai-frame-interval",
+                "1.0",
+            ]
+        )
+
+
+def test_v2x_paired_seeds_derives_per_episode_comm_seed():
+    base = {"v2x_capability_seed": 7, "v2x_network_seed": 8, "seed": 0}
+    req = parallel_train._worker_request(base, seed=5, v2x_paired_seeds=True)
+    assert req["seed"] == 5
+    assert req["v2x_capability_seed"] == 1_000_005
+    assert req["v2x_network_seed"] == 1_000_005
+    assert parallel_train.V2X_COMM_SEED_OFFSET == 1_000_000
+    req2 = parallel_train._worker_request(base, seed=6, v2x_paired_seeds=False)
+    assert req2["seed"] == 6
+    assert req2["v2x_capability_seed"] == 7
+    assert req2["v2x_network_seed"] == 8

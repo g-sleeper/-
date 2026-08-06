@@ -54,6 +54,11 @@ DEFAULT_INTERSECTIONS = tuple(f"demo_{index}" for index in range(1, 21))
 DEFAULT_OUTPUT = Path(__file__).with_name("runs") / "coslight_parallel"
 
 
+# 预注册 1.1：communication_base_seed = traffic_seed + 1_000_000
+# （capability_seed = network_seed = communication_base_seed，数值相同）
+V2X_COMM_SEED_OFFSET = 1_000_000
+
+
 def _seed_batches(
     *, first_seed: int, episodes: int, workers: int
 ) -> Iterable[tuple[int, ...]]:
@@ -365,6 +370,20 @@ def _training_seed_range(
     return first_seed, first_seed + episodes - 1, recorded_start
 
 
+def _worker_request(
+    request_base: Mapping[str, object],
+    seed: int,
+    v2x_paired_seeds: bool,
+) -> dict:
+    """每 seed 的 worker 请求；配对模式下 comm seed = traffic_seed + 1_000_000。"""
+    request = {**request_base, "seed": seed}
+    if v2x_paired_seeds:
+        comm_seed = seed + V2X_COMM_SEED_OFFSET
+        request["v2x_capability_seed"] = comm_seed
+        request["v2x_network_seed"] = comm_seed
+    return request
+
+
 def _run_policy_batch(
     *,
     seeds: Sequence[int],
@@ -391,6 +410,7 @@ def _run_policy_batch(
     v2x_latency_jitter_ms: float,
     v2x_drop_rate: float,
     v2x_interval_s: float,
+    v2x_paired_seeds: bool,
 ) -> list[dict]:
     request_base = {
         "intersection_ids": tuple(intersections),
@@ -421,7 +441,10 @@ def _run_policy_batch(
     results = []
     with ProcessPoolExecutor(max_workers=len(seeds), mp_context=context) as executor:
         futures = {
-            executor.submit(_run_sumo_worker, {**request_base, "seed": seed}): seed
+            executor.submit(
+                _run_sumo_worker,
+                _worker_request(request_base, seed, v2x_paired_seeds),
+            ): seed
             for seed in seeds
         }
         for future in as_completed(futures):
@@ -491,6 +514,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--v2x-penetration", type=float, default=1.0)
     parser.add_argument("--v2x-capability-seed", type=int, default=0)
     parser.add_argument("--v2x-network-seed", type=int, default=0)
+    parser.add_argument(
+        "--v2x-paired-seeds", action="store_true",
+        help="derive per-episode capability/network seed = traffic_seed + 1_000_000 "
+             "(pre-reg 1.1); overrides --v2x-capability-seed/--v2x-network-seed",
+    )
     parser.add_argument("--v2x-default-latency-ms", type=float, default=20.0)
     parser.add_argument("--v2x-latency-jitter-ms", type=float, default=0.0)
     parser.add_argument("--v2x-drop-rate", type=float, default=0.0)
@@ -530,6 +558,13 @@ def main(argv: list[str] | None = None) -> int:
     _nonnegative(parser, "max-green-factor", args.max_green_factor)
     _positive(parser, "step-length", args.step_length)
     _positive(parser, "ai-frame-interval", args.ai_frame_interval)
+    if args.vrc_mode != "off":
+        if not math.isclose(args.step_length, 0.1, rel_tol=0.0, abs_tol=1e-9):
+            parser.error("vrc training requires --step-length 0.1 (pre-reg §1)")
+        if not math.isclose(
+            args.ai_frame_interval, 1.0, rel_tol=0.0, abs_tol=1e-9
+        ):
+            parser.error("vrc training requires --ai-frame-interval 1.0 (pre-reg §1)")
     _positive(parser, "vrc-ttl-s", args.vrc_ttl_s)
     _nonnegative(parser, "pressure-prior-scale", args.pressure_prior_scale)
     if args.ai_frame_interval + 1e-9 < args.step_length:
@@ -836,6 +871,7 @@ def main(argv: list[str] | None = None) -> int:
                 v2x_latency_jitter_ms=args.v2x_latency_jitter_ms,
                 v2x_drop_rate=args.v2x_drop_rate,
                 v2x_interval_s=args.v2x_interval_s,
+                v2x_paired_seeds=args.v2x_paired_seeds,
             )
             rollouts = [result["rollout"] for result in results]
             signatures = {
