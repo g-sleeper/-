@@ -162,3 +162,54 @@ probe（`diagnosis_v3.json`，seeds 66501–66508）：
 - 重训后走三线 dev 门禁（Full vs NoCollab、vs senior、二级门禁）；
   **不跑最终集**。若重训后 Full 仍 < NoCollab，再进入方案 3 v3
   （协作 gate/β(t)、Top-K churn、ideal/shuffle 消融），不提前调 alpha。
+
+## 8. Step B-v2 重训结果（2026-08-07，commit 82a6451 之后）
+
+### 8.1 已执行
+
+- 重训 Step B-v2：`algorithms/coslight/runs/vrc/step_b_v2/final.pt`
+  （sha256 `a37879d9...`，与旧 final.pt `bfd3c99a...` 不同）。
+  200 episodes、300s、workers 8、20 路口、off_peak、traffic seeds 43..242、
+  paired comm seeds、top-k 5、alpha=1.0、real 配置、warm start
+  stage1 V16；唯一变量 = 投递时序修复（b250b24）。
+- 注：首次启动因 ssh 会话软 limit `ulimit -n=1024` 触发
+  `OSError: Too many open files`（第二批种子失败）；加 `ulimit -n 1048576`
+  后重训完成（06:31）。
+- 重训后三线 dev 评估（v4，同 8 seeds）：senior / Full / NoCollab，
+  Full/NoCollab 开启 `--vrc-probe-log`。
+
+### 8.2 v4 probe（`diagnosis_v4.json`）
+
+- 决策时刻 fresh SPaT age mean **0.5106**、age>0.9 占比 **4.12%**
+  （与 v3 一致，修复后的环境在重训模型下保持新鲜）；
+  投递延迟 mean 10ms / max 15ms。
+- Full vs NoCollab argmax flip rate **47.94%**（v2 50.8% / v3 49.0%），
+  协作仍改变近半决策。
+
+### 8.3 v4 交通结果（M = all_waiting/departed，8 seeds 中位）
+
+| 线 | v2 M | v3 M | v4 M（重训后） |
+| --- | --- | --- | --- |
+| senior（锚点） | 16.015 | 16.025 | 16.025 |
+| NoCollab | 18.003 | 17.67 | 17.666 |
+| VRC Full | 22.501 | ~24（waiting 口径 2423） | **21.707** |
+
+- Full vs senior：**0/8**；Full vs NoCollab：**0/8**。
+- 修复+重训使 Full 从 M≈22.5 改善到 **21.7**（约 −3.5%），
+  但协作仍净有害：Full 比 NoCollab 差 **+4.04s M**，比 senior 差 **+5.68s M**。
+- 结论：**投递时序修复是必要但不充分条件**。模型学会利用新鲜消息后
+  协作仍然大幅降性能 → 问题在协作机制本身（α=1.0 过强、Top-K 选择、
+  无 gate/β(t)），不是陈旧消息。
+
+### 8.4 决策 D-2026-08-07-05：Step B-v2 不通过，进入方案 3 v3 机制诊断
+
+- 按 §7.3 预注册规则：**不调 alpha**（α∈{1.0,0.5,0.3,0.1} 不在此阶段扫）。
+- v3 候选机制（按优先级，需先写技术 spec 再实现）：
+  1. 协作 residual gate `β_i(t) ∈ [0,1]`：根据消息质量/新鲜度/需求相关性
+     学习协作权重，接近 0 初始化；
+  2. Top-K churn 控制（选择平滑/最短保持时间；K=2/3 与 5 的 dev 比较）；
+  3. ideal-delivery 与 shuffle-message 消融（区分"机制本身"与"消息内容"）。
+- 在此之前，NoCollab-vs-senior 归因（§6.3 第 4 项）单独立项，
+  不阻塞 v3 机制工作。
+- 二级门禁（travel time/queue/throughput/unfinished/fuel/safety）本轮未重跑：
+  H1 主指标 Full 0/8 vs senior 已决定性 FAIL，迭代按协议停止在门禁处。
