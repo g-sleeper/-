@@ -194,6 +194,7 @@ class HttpMetricsCollector:
         self._closed: List[Dict[str, Any]] = []
         self._arrived: List[Dict[str, Any]] = []
         self._seen_vehicle_ids: set[str] = set()
+        self._seen_fuel_ids: set[str] = set()
         self._queue_samples: List[float] = []
         self._latency_samples: List[float] = []
         self._arrival_tracking_complete = True
@@ -232,6 +233,7 @@ class HttpMetricsCollector:
         self._closed.clear()
         self._arrived.clear()
         self._seen_vehicle_ids.clear()
+        self._seen_fuel_ids.clear()
         self._queue_samples.clear()
         self._last_queue_mean = None
         self._last_queue_time = None
@@ -283,9 +285,13 @@ class HttpMetricsCollector:
 
     @staticmethod
     def _new_vehicle_record(
-        sim_time: float, vehicle_data: Mapping[str, Any]
+        sim_time: float,
+        vehicle_id: str,
+        vehicle_data: Mapping[str, Any],
     ) -> Dict[str, Any]:
         return {
+            "vehicle_id": vehicle_id,
+            "active": True,
             "first_seen_s": sim_time,
             "last_seen_s": sim_time,
             "type_id": str(vehicle_data.get("type_id", "")),
@@ -360,6 +366,7 @@ class HttpMetricsCollector:
 
         for vehicle_id in disappeared:
             record = self._active.pop(vehicle_id)
+            record["active"] = False
             record["disappeared_s"] = sim_time
             self._closed.append(record)
             self._arrived.append(record)
@@ -367,8 +374,17 @@ class HttpMetricsCollector:
         for vehicle_id, vehicle_data in current_vehicles.items():
             if vehicle_id not in self._active:
                 self._active[vehicle_id] = self._new_vehicle_record(
-                    sim_time, vehicle_data
+                    sim_time, str(vehicle_id), vehicle_data
                 )
+                if (
+                    str(
+                        self._powertrain_by_type.get(
+                            str(vehicle_data.get("type_id", "")), ""
+                        )
+                    ).lower()
+                    in FUEL_POWERTRAINS
+                ):
+                    self._seen_fuel_ids.add(str(vehicle_id))
             self._update_vehicle_record(
                 self._active[vehicle_id], sim_time, vehicle_data
             )
@@ -463,6 +479,32 @@ class HttpMetricsCollector:
                 "reason": "no controlled-intersection passages observed",
             }
         return {"status": "available", "reason": None}
+
+    def fuel_audit_snapshot(self) -> Dict[str, Any]:
+        """Expose the per-vehicle fuel records and totals for the M0 audit."""
+        records = self._closed + list(self._active.values())
+        per_vehicle = []
+        for record in records:
+            type_id = str(record.get("type_id", ""))
+            per_vehicle.append(
+                {
+                    "vehicle_id": str(record.get("vehicle_id", "")),
+                    "type_id": type_id,
+                    "powertrain": str(
+                        self._powertrain_by_type.get(type_id, "")
+                    ),
+                    "fuel_ml": float(record.get("last_fuel_ml", 0.0)),
+                    "distance_m": float(record.get("last_distance", 0.0)),
+                    "active": bool(record.get("active", False)),
+                }
+            )
+        return {
+            "per_vehicle": per_vehicle,
+            "finish_fuel_ml": self._final_fuel_ml,
+            "fuel_telemetry_unit": self._fuel_telemetry_unit,
+            "departed_fuel_vehicles": len(self._seen_fuel_ids),
+            "active_records": len(self._active),
+        }
 
     def result(self) -> EvalResult:
         """Compute traffic and safety metrics without changing prior definitions."""
