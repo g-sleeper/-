@@ -58,6 +58,164 @@ def _v2x_finish(payload: dict) -> None:
         return
     bridge_finish(payload)
 
+
+# --- VRC learned-mode 钩子（默认 off；env COSLIGHT_VRC_MODE 开启）---
+def _vrc_initialize(payload: dict) -> None:
+    global _vrc_enabled, _vrc_bridge, _vrc_mode, _vrc_ttl
+    global _vrc_probe_log, _vrc_probe_seed, _vrc_probe_records
+    try:
+        from algorithms.v2x.adapters.coslight_learned import LearnedV2XBridge
+        from algorithms.v2x.config import v2x_config_from_env
+    except Exception:
+        _vrc_enabled = False
+        _vrc_bridge = None
+        _vrc_probe_log = None
+        _vrc_probe_seed = None
+        _vrc_probe_records = []
+        return
+    _vrc_mode = os.environ.get("COSLIGHT_VRC_MODE", "off").strip().lower()
+    _vrc_probe_log = os.environ.get("COSLIGHT_VRC_PROBE_LOG")
+    probe_seed = payload.get("seed")
+    _vrc_probe_seed = (
+        str(probe_seed)
+        if probe_seed is not None
+        else str(payload.get("episode_id") or "episode")
+    )
+    _vrc_probe_records = []
+    if _vrc_mode == "off":
+        _vrc_enabled = False
+        _vrc_bridge = None
+        return
+    if _vrc_mode not in {"ideal", "real", "nocollab"}:
+        raise ValueError(
+            "COSLIGHT_VRC_MODE must be one of 'off', 'ideal', 'real', "
+            f"'nocollab', got {_vrc_mode!r}"
+        )
+    ttl_env = os.environ.get("COSLIGHT_VRC_TTL")
+    _vrc_ttl = float(ttl_env) if ttl_env is not None else VRC_TTL_DEFAULT
+    if not math.isfinite(_vrc_ttl) or _vrc_ttl < 0.0:
+        raise ValueError("COSLIGHT_VRC_TTL must be finite and non-negative")
+    nocollab = (
+        _vrc_mode == "nocollab"
+        or os.environ.get("COSLIGHT_VRC_NOCOLLAB", "") == "1"
+    )
+    if nocollab:
+        _vrc_bridge = LearnedV2XBridge(config=None)
+    elif _vrc_mode == "ideal":
+        _vrc_bridge = LearnedV2XBridge(
+            config=v2x_config_from_env(), mode="ideal"
+        )
+    else:  # real（默认）
+        _vrc_bridge = LearnedV2XBridge(config=v2x_config_from_env())
+    _vrc_enabled = True
+    episode_id = str(payload.get("episode_id") or "episode")
+    _vrc_bridge.on_initialize(
+        payload,
+        run_id=_vrc_bridge.run_id,
+        episode_id=episode_id,
+        scenario={"source": "coslight"},
+    )
+
+
+def _vrc_step(payload: dict, actions: dict) -> None:
+    if _vrc_bridge is None:
+        return
+    _vrc_bridge.on_step(payload, actions)
+
+
+def _vrc_finish(payload: dict) -> None:
+    global _vrc_bridge, _vrc_probe_records
+    bridge = _vrc_bridge
+    _vrc_bridge = None
+    if bridge is not None:
+        try:
+            final_sim_time = float(payload.get("simulation_time", 0.0))
+            bridge.on_finish(final_sim_time)
+        finally:
+            bridge.close()
+    _write_vrc_probe_log(payload)
+    _vrc_probe_records = []
+
+
+def _vrc_policy_tensors(simulation_time: float) -> Dict[str, np.ndarray]:
+    if _vrc_bridge is None:
+        raise RuntimeError("VRC bridge is not initialized")
+    return _vrc_bridge.policy_tensors(simulation_time, _tls_order)
+
+
+def _vrc_policy_kwargs(simulation_time: float) -> Dict[str, torch.Tensor]:
+    if not _vrc_enabled:
+        return {}
+    tensors = _vrc_policy_tensors(simulation_time)
+    return {
+        "candidate_mask": torch.from_numpy(tensors["candidate_mask"]).unsqueeze(0),
+        "message_features": torch.from_numpy(
+            tensors["message_features"]
+        ).unsqueeze(0),
+        "message_age": torch.from_numpy(tensors["message_age"]).unsqueeze(0),
+        "message_delay": torch.from_numpy(tensors["message_delay"]).unsqueeze(0),
+    }
+
+
+def _vrc_probe_tensors(simulation_time: float) -> Dict[str, np.ndarray]:
+    if _vrc_enabled:
+        return _vrc_policy_tensors(simulation_time)
+    agents = len(_tls_order)
+    return {
+        "candidate_mask": np.zeros((agents, agents), dtype=bool),
+        "message_features": np.zeros(
+            (agents, agents, MSG_FEATURE_DIM), dtype=np.float32
+        ),
+        "message_age": np.zeros((agents, agents), dtype=np.float32),
+        "message_delay": np.zeros((agents, agents), dtype=np.float32),
+    }
+
+
+def _write_vrc_probe_log(payload: dict) -> None:
+    if not _vrc_probe_log or not _vrc_probe_records:
+        return
+    seed = _vrc_probe_seed
+    if seed is None:
+        seed = payload.get("seed")
+        if seed is None:
+            seed = payload.get("episode_id") or "episode"
+    log_dir = Path(_vrc_probe_log)
+    log_dir.mkdir(parents=True, exist_ok=True)
+    arrays = {
+        "simulation_time": np.asarray(
+            [record["simulation_time"] for record in _vrc_probe_records]
+        ),
+        "observations": np.asarray(
+            [record["observations"] for record in _vrc_probe_records]
+        ),
+        "valid_counts": np.asarray(
+            [record["valid_counts"] for record in _vrc_probe_records]
+        ),
+        "action_masks": np.asarray(
+            [record["action_masks"] for record in _vrc_probe_records]
+        ),
+        "phase_features": np.asarray(
+            [record["phase_features"] for record in _vrc_probe_records]
+        ),
+        "candidate_mask": np.asarray(
+            [record["candidate_mask"] for record in _vrc_probe_records]
+        ),
+        "message_features": np.asarray(
+            [record["message_features"] for record in _vrc_probe_records]
+        ),
+        "message_age": np.asarray(
+            [record["message_age"] for record in _vrc_probe_records]
+        ),
+        "message_delay": np.asarray(
+            [record["message_delay"] for record in _vrc_probe_records]
+        ),
+        "actions": np.asarray(
+            [record["actions"] for record in _vrc_probe_records]
+        ),
+    }
+    np.savez_compressed(log_dir / f"probe_log_{seed}.npz", **arrays)
+
+
 # Observation layout: phase one-hot + stage elapsed + fixed lane slots.
 MAX_PHASES = 8
 # The current 20-intersection production topology peaks at 32 observed lanes
@@ -1517,6 +1675,14 @@ _residual_min_best_pressure = DEFAULT_RESIDUAL_MIN_BEST_PRESSURE
 _switch_logit_margin = DEFAULT_SWITCH_LOGIT_MARGIN
 _cloud_mode = "off"
 _cloud_coordinator: Optional[RegionalCloudCoordinator] = None
+# VRC learned-mode runtime state (COSLIGHT_VRC_MODE != off enables).
+_vrc_enabled = False
+_vrc_bridge: Optional[Any] = None
+_vrc_mode = "off"
+_vrc_ttl = VRC_TTL_DEFAULT
+_vrc_probe_log: Optional[str] = None
+_vrc_probe_seed: Optional[str] = None
+_vrc_probe_records: List[Dict[str, Any]] = []
 
 _mode = "random"
 _model_path: Optional[str] = None
@@ -1608,6 +1774,8 @@ def _reset_runtime_state() -> None:
     global _pressure_shield_margin, _residual_min_best_pressure
     global _switch_logit_margin
     global _cloud_mode, _cloud_coordinator
+    global _vrc_enabled, _vrc_bridge, _vrc_mode, _vrc_ttl
+    global _vrc_probe_log, _vrc_probe_seed, _vrc_probe_records
     global _mode, _model_path, _loaded_resume_path
     global _top_k, _reward_mode, _episode
     global _episode_trajectory, _pending_transition, _last_joint_decision_time
@@ -1644,6 +1812,18 @@ def _reset_runtime_state() -> None:
     _residual_min_best_pressure = DEFAULT_RESIDUAL_MIN_BEST_PRESSURE
     _switch_logit_margin = DEFAULT_SWITCH_LOGIT_MARGIN
     _cloud_mode = "off"
+    if _vrc_bridge is not None:
+        try:
+            _vrc_bridge.close()
+        except Exception:
+            pass
+    _vrc_enabled = False
+    _vrc_bridge = None
+    _vrc_mode = "off"
+    _vrc_ttl = VRC_TTL_DEFAULT
+    _vrc_probe_log = None
+    _vrc_probe_seed = None
+    _vrc_probe_records = []
     _cloud_coordinator = None
     _mode = "random"
     _model_path = None
@@ -2245,6 +2425,7 @@ def initialize(payload: dict) -> dict:
         _cloud_mode,
     )
     _v2x_initialize(payload)
+    _vrc_initialize(payload)
     return {
         "protocol_version": "2.0",
         "episode_id": payload["episode_id"],
@@ -3536,6 +3717,7 @@ def _step_impl(payload: dict) -> dict:
             policy_kwargs["pressure_prior_weights"] = torch.from_numpy(
                 pressure_prior_weights
             ).unsqueeze(0)
+        policy_kwargs.update(_vrc_policy_kwargs(simulation_time))
         with torch.no_grad():
             policy_output = _model.act(
                 torch.from_numpy(observations).unsqueeze(0).float(),
@@ -3613,6 +3795,22 @@ def _step_impl(payload: dict) -> dict:
             simulation_time=simulation_time,
             residual_guarded=residual_guarded,
         )
+        if _vrc_probe_log:
+            probe_tensors = _vrc_probe_tensors(simulation_time)
+            _vrc_probe_records.append(
+                {
+                    "simulation_time": simulation_time,
+                    "observations": observations.copy(),
+                    "valid_counts": valid_counts.copy(),
+                    "action_masks": action_masks.copy(),
+                    "phase_features": phase_features.copy(),
+                    "candidate_mask": probe_tensors["candidate_mask"].copy(),
+                    "message_features": probe_tensors["message_features"].copy(),
+                    "message_age": probe_tensors["message_age"].copy(),
+                    "message_delay": probe_tensors["message_delay"].copy(),
+                    "actions": action_indices.copy(),
+                }
+            )
 
     phases = {
         tid: _phase_orders[tid][int(action_indices[agent_index])]
@@ -3667,6 +3865,7 @@ def _step_impl(payload: dict) -> dict:
 def step(payload: dict) -> dict:
     result = _step_impl(payload)
     _v2x_step(payload, result)
+    _vrc_step(payload, result)
     return result
 
 
@@ -3682,6 +3881,7 @@ def finish(payload: dict) -> None:
 
     reset_lane_state()
     _v2x_finish(payload)
+    _vrc_finish(payload)
     if _mode not in {"train", "collect"} or _model is None:
         return
 

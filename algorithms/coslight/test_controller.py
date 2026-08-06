@@ -140,6 +140,10 @@ def reset_controller(monkeypatch, tmp_path):
     monkeypatch.delenv("COSLIGHT_SWITCH_LOGIT_MARGIN", raising=False)
     monkeypatch.delenv("COSLIGHT_CLOUD_MODE", raising=False)
     monkeypatch.delenv("COSLIGHT_CLOUD_TOPOLOGY", raising=False)
+    monkeypatch.delenv("COSLIGHT_VRC_MODE", raising=False)
+    monkeypatch.delenv("COSLIGHT_VRC_TTL", raising=False)
+    monkeypatch.delenv("COSLIGHT_VRC_PROBE_LOG", raising=False)
+    monkeypatch.delenv("COSLIGHT_VRC_NOCOLLAB", raising=False)
     monkeypatch.delenv("COSLIGHT_CLOUD_UPDATE_INTERVAL", raising=False)
     monkeypatch.delenv("COSLIGHT_CLOUD_MAX_WEIGHT", raising=False)
     monkeypatch.delenv("COSLIGHT_CLOUD_TARGET_QUEUE", raising=False)
@@ -2718,3 +2722,92 @@ def test_warm_start_v17_tolerates_missing_msg_encoder(monkeypatch):
     coslight.initialize(_metadata())
     coslight._load_model_weights(state)   # 不应抛错
     assert hasattr(coslight._model, "msg_encoder")
+
+
+# --- Task 1.2: VRC 控制器接线（bridge tensors → act kwargs + probe-log）---
+
+
+def test_vrc_policy_kwargs_builds_tensors_from_bridge(monkeypatch):
+    coslight.initialize(_metadata())          # 2 agent（a/b）
+    coslight._vrc_enabled = True
+    fake = {
+        "candidate_mask": np.array([[False, True], [True, False]], dtype=bool),
+        "message_features": np.zeros(
+            (2, 2, coslight.MSG_FEATURE_DIM), dtype=np.float32
+        ),
+        "message_age": np.zeros((2, 2), dtype=np.float32),
+        "message_delay": np.zeros((2, 2), dtype=np.float32),
+    }
+    monkeypatch.setattr(coslight, "_vrc_policy_tensors", lambda t: fake)
+    kwargs = coslight._vrc_policy_kwargs(5.0)
+    assert kwargs["candidate_mask"].shape == (1, 2, 2)
+    assert kwargs["message_features"].shape == (1, 2, 2, coslight.MSG_FEATURE_DIM)
+    assert kwargs["message_age"].shape == (1, 2, 2)
+    assert kwargs["message_delay"].shape == (1, 2, 2)
+    assert kwargs["candidate_mask"].dtype == torch.bool
+    assert kwargs["message_features"].dtype == torch.float32
+
+
+def test_vrc_disabled_returns_empty_kwargs(monkeypatch):
+    coslight.initialize(_metadata())
+    coslight._vrc_enabled = False
+    assert coslight._vrc_policy_kwargs(5.0) == {}
+
+
+def test_vrc_nocollab_policy_tensors_are_all_false(monkeypatch):
+    monkeypatch.setenv("COSLIGHT_VRC_MODE", "nocollab")
+    coslight.initialize(_metadata())
+    assert coslight._vrc_enabled is True
+    tensors = coslight._vrc_policy_tensors(5.0)
+    assert set(tensors) == {
+        "candidate_mask",
+        "message_features",
+        "message_age",
+        "message_delay",
+    }
+    assert tensors["candidate_mask"].shape == (2, 2)
+    assert tensors["candidate_mask"].dtype == np.bool_
+    assert not tensors["candidate_mask"].any()
+    assert tensors["message_features"].shape == (2, 2, coslight.MSG_FEATURE_DIM)
+    assert tensors["message_features"].dtype == np.float32
+    assert tensors["message_age"].shape == (2, 2)
+    assert tensors["message_delay"].shape == (2, 2)
+
+
+def test_vrc_probe_log_writes_npz_on_finish(monkeypatch, tmp_path):
+    monkeypatch.setenv("COSLIGHT_VRC_MODE", "nocollab")
+    monkeypatch.setenv("COSLIGHT_VRC_PROBE_LOG", str(tmp_path))
+    coslight.initialize(_metadata())
+    coslight.step(_step_payload(0, a_in=5, a_out=1, b_in=5, b_out=1))
+    coslight.step(_step_payload(3, a_in=4, a_out=1, b_in=4, b_out=1))
+    coslight.finish(
+        {
+            "reason": "completed",
+            "departed_vehicles": 1,
+            "arrived_vehicles": 0,
+            "simulation_time": 15.0,
+        }
+    )
+
+    path = tmp_path / "probe_log_coslight-test.npz"
+    assert path.is_file()
+    data = np.load(path)
+    expected_keys = {
+        "simulation_time",
+        "observations",
+        "valid_counts",
+        "action_masks",
+        "phase_features",
+        "candidate_mask",
+        "message_features",
+        "message_age",
+        "message_delay",
+        "actions",
+    }
+    assert expected_keys <= set(data.files)
+    assert data["observations"].ndim == 3
+    assert data["observations"].shape[1:] == (2, coslight.OBS_DIM)
+    assert data["candidate_mask"].shape == (2, 2, 2)
+    assert data["message_features"].shape == (2, 2, 2, coslight.MSG_FEATURE_DIM)
+    assert data["actions"].shape == (2, 2)
+    assert list(data["simulation_time"]) == [0.0, 15.0]
