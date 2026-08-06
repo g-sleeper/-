@@ -51,15 +51,16 @@ def test_maxpressure_fixed_and_senior_fully_wired_at_1s():
         assert row["missing"] == []
 
 
-def test_ippo_wired_but_observer_interval_needs_fix():
+def test_ippo_fully_wired_at_1s_after_task_b():
     row = audit_method(REPO_ROOT, "ippo_v8_ep160")
     assert row["observer_wired"] is True
     assert row["collector_wired"] is True
     assert row["official_metrics_wired"] is True
-    # M0 gate: all methods must observe at 1.0 s (currently 0.2 s -> fix).
-    assert row["observer_interval_s"] != 1.0
-    assert row["status"] == "needs_fix"
-    assert "observer_interval_1s" in row["missing"]
+    # Pre-registration v1.1: all methods observe at 1.0 s.
+    assert row["observer_interval_s"] == 1.0
+    assert row["end_frame_capable"] is True
+    assert row["status"] == "ok"
+    assert row["missing"] == []
 
 
 def test_mappo_fully_wired_at_1s():

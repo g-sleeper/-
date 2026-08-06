@@ -170,8 +170,9 @@ def evaluate(
             seed=seed,
             step_length=step_length,
             ai_observer_module="algorithms.evaluation.observer",
-            # Safety events need denser observations than queue/fuel metrics.
-            ai_frame_interval_seconds=0.2,
+            # Pre-registration v1.1: all methods observe at 1.0 s; the
+            # observer sampling is decoupled from the 15 s action interval.
+            ai_frame_interval_seconds=1.0,
         )
         try:
             session_id = manager.start(config)
