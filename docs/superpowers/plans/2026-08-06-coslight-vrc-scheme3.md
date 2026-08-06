@@ -975,7 +975,7 @@ cd /home/kemove/devdata1/gsb/citypulse-v2x-sim && export PYTHONPATH=/usr/share/s
   --save algorithms/coslight/runs/vrc/step_b/final.pt --checkpoint-dir algorithms/coslight/runs/vrc/step_b/checkpoints
 ```
 
-- [ ] **Step 2: 训练完成记录**（episode 数、耗时、checkpoint hash、training_config 摘要、α/K 值）写入 `runs/vrc/step_b/training_manifest.json`
+- [x] **Step 2: 训练完成记录**（已写入，见下方执行结果）（episode 数、耗时、checkpoint hash、training_config 摘要、α/K 值）写入 `runs/vrc/step_b/training_manifest.json`
 
 
 ### Task 2.3 运行记录（进行中，2026-08-07 01:13 CST 启动）
@@ -984,9 +984,15 @@ cd /home/kemove/devdata1/gsb/citypulse-v2x-sim && export PYTHONPATH=/usr/share/s
 - PID 1758052；日志 `algorithms/coslight/runs/vrc/step_b/train.log`；checkpoint 目录 `algorithms/coslight/runs/vrc/step_b/checkpoints`。
 - Step 2（training_manifest.json：episode 数/耗时/checkpoint hash/α/K/training_config 摘要）在训练结束后填写。
 
+
+### Task 2.3 执行结果（完成，2026-08-07 01:59 CST）
+
+- **训练完成**：200 eps / 25/25 batch OK；wall=2745.6 s（≈45.8 min）；`final.pt` 已保存；`training_manifest.json` 已写入 `runs/vrc/step_b/`（episodes=200、wall_time_s=2746.0、checkpoint sha256=`bfd3c99a4cffc36d1cb2ac695620d16aa4f44df32a325eebbdec0b1765267817`、α=1.0、K=5、step 0.1、ai_frame 1.0、representative comm seed=1_066_501）。
+- **V2X config（预注册 1.1 冻结值）**：pen 0.6 / 延迟 100±50 ms / 丢包 5% / 周期 5 s / TTL 10 s / 配对 comm seed（每 episode `traffic_seed + 1_000_000`）。
+
 ## Task 2.4: Step B 结构门禁 + 时序/候选审计（开发集 66501–66508，real）
 
-- [ ] **Step 1: 运行评估与门禁报告**
+- [x] **Step 1: 运行评估与门禁报告**
 
 ```bash
 cd /home/kemove/devdata1/gsb/citypulse-v2x-sim && export PYTHONPATH=/usr/share/sumo/tools && \
@@ -1031,14 +1037,29 @@ git commit -m "feat(coslight): step B timing/candidate audit"
 - **Commit**：`4fed63f` feat(coslight): step B timing/candidate audit。
 - **Step 1（real 门禁 + 正式审计）**：待 Task 2.3 训练完成后执行（evaluate → vrc_gate_report → vrc_timing_audit）。
 
+
+### Task 2.4 Step 1 执行结果（2026-08-07，代码 HEAD=`86ff35c`）
+
+- **评估**：`evaluate --vrc-mode real --v2x-paired-seeds`，8 个开发 seed（66501–66508）全部 complete；每 seed `capability_seed = network_seed = traffic_seed + 1_000_000`（如 66501→1_066_501），probe logs 写入 `runs/vrc/step_b/probe_logs/`。
+- **结构门禁 6 项全 PASS**（real 配置，α=1.0）：argmax_flip=0.405（[0.05,0.90]）、illegal_action_rate=0、selection_nonlocal=1.0（>0.05）、selection_self=0.0（<0.95）、probe_topk_churn=0.569（>0）、mean_kl=0.107（[0.001,1.0]）。报告：`runs/vrc/step_b/gate_report.json`。
+- **时序/候选审计**：`runs/vrc/step_b/timing_audit.json`，8 seeds 全 pass；每 seed 决策时刻 20 个（5s–290s），`|C_i(t)|` mean≈16.5（max 19），首条 SPaT 发布/投递时刻与 cold-start 均记录；nonempty 判定 > 0.5。
+- **evaluate 配对种子前置**：`--v2x-paired-seeds` 已在 `86ff35c` 落地（含 2 个端到端单测）；`pytest algorithms` 716 passed。
+
 ## Task 2.5: α/K 冻结记录与 Step B 出口
 
-- [ ] **Step 1: 冻结记录**：将 `alpha_selected`、`K=5`、Step B checkpoint hash、`V2X config hash`、`probe/gate/audit` 报告路径写入 `runs/vrc/step_b/step_b_freeze.json`（预注册 manifest 的 `technical-route` 输入）。
-- [ ] **Step 2: 出口检查**：`git status` 干净；Step B 结构门禁 PASS；冻结记录完整；**不运行 77501–77510**。
+- [x] **Step 1: 冻结记录**：将 `alpha_selected`、`K=5`、Step B checkpoint hash、`V2X config hash`、`probe/gate/audit` 报告路径写入 `runs/vrc/step_b/step_b_freeze.json`（预注册 manifest 的 `technical-route` 输入）。
+- [x] **Step 2: 出口检查**：`git status` 干净；Step B 结构门禁 PASS；冻结记录完整；**不运行 77501–77510**。
+
+### Task 2.5 执行结果（2026-08-07）
+
+- `runs/vrc/step_b/step_b_freeze.json` 已写入：α=1.0、K=5、checkpoint sha256=`bfd3c99a…`、V2X config hash=`sha256:b22468dadc32547c324b557ce…`（representative seed 1_066_501，逐 seed hash 见 manifest note）、gate/timing/eval/manifest/integration_audit 路径齐全；`gates_pass=true`。
+- **出口检查**：`git status` 干净（runs/ 为 gitignore）；Step B 结构门禁 PASS；**未运行 77501–77510**。
 
 ---
 
 # 阶段 3：NoCollab 最终评估模式收口与交接
+
+
 
 ## Task 3.1: NoCollab 最终评估模式（evaluate 入口收口）
 
@@ -1102,13 +1123,18 @@ git commit -m "feat(coslight): vrc integration audit for preregistration manifes
 - **验证**：单测 9 passed；CLI 默认路径全缺失 → 8 项 pending、RC=0。
 - **Commit**：`c28669a` feat(coslight): vrc integration audit for preregistration manifest。
 
+
+### Task 3.2 Step 1 执行结果（2026-08-07）
+
+- `runs/vrc/step_b/integration_audit.json`：8/8 项 **pass**（ai_frame/step_length/first_publish/capability_hash/v2x_config_hash/delivered_at_ttl/freeze_record/structural_gates），overall=pass；输入源含 Step A/B gate 报告、timing_audit、training_manifest、step_b_freeze。
+
 ## Task 3.3: 交接与最终评估前置条件清单
 
-- [ ] **Step 1: 写交接说明**（`docs/superpowers/plans/2026-08-06-coslight-vrc-scheme3.md` 末尾追加“执行结果”小节由执行者填写；并在仓库记录一份 `runs/vrc/step_b/HANDOFF.md`）：
+- [x] **Step 1: 写交接说明**（`docs/superpowers/plans/2026-08-06-coslight-vrc-scheme3.md` 末尾追加“执行结果”小节由执行者填写；并在仓库记录一份 `runs/vrc/step_b/HANDOFF.md`）：
   - 冻结工件：Step B checkpoint（hash）、α、K、V2X config hash、结构门禁报告、integration_audit.json；
   - 前置条件（最终评估开始前必须满足）：`algorithms/evaluation/preregistration_vrc.py` 就绪（M0 工作流）、metrics.py all-departed 提交、exposure 补齐、最终评估只跑一次 77501–77510、worktree `repository_dirty=false`；
   - 明确列出“本计划未完成/未承诺”项：最终主/非劣/安全门禁判定、锚点选择、manifest 正式生成。
-- [ ] **Step 2: Commit**
+- [x] **Step 2: Commit**
 
 ```bash
 git add docs/superpowers/plans/2026-08-06-coslight-vrc-scheme3.md runs/vrc/step_b/HANDOFF.md
@@ -1123,3 +1149,10 @@ git commit -m "docs(vrc): scheme3 handoff checklist"
 2. **Inline Execution**：superpowers:executing-plans 顺序执行，每个 Task 的“运行确认”必须实跑并通过后再进入下一个。
 
 **执行纪律（所有执行者）**：每个 Task 结束必须 `git status` 干净 + 目标测试通过 + 对应 commit；禁止把“实验运行”与“实现”混在同一任务；发现 spec/代码冲突按第 8 条约束处理。
+
+
+### Task 3.3 执行结果（2026-08-07）
+
+- `runs/vrc/step_b/HANDOFF.md` 已写入（冻结工件、最终评估前置条件、未承诺项）。
+- **Commit**：docs(vrc): scheme3 handoff checklist + step B execution results（本提交）。
+
