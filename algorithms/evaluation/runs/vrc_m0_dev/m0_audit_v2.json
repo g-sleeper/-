@@ -1,0 +1,53 @@
+{
+  "status": "pass",
+  "checks": {
+    "wiring": true,
+    "schema": true,
+    "exposure": true,
+    "observer_interval_1s": true,
+    "fuel_four_checks": true
+  },
+  "fuel_audit_status": "pass",
+  "wiring_problems": [],
+  "schema_invalid": [],
+  "exposure_missing": [],
+  "interval_violations": [],
+  "methods": {
+    "fixed": {
+      "run_files": 8,
+      "expected": 8,
+      "wiring_status": "ok",
+      "observer_interval_s": 1.0
+    },
+    "senior": {
+      "run_files": 8,
+      "expected": 8,
+      "wiring_status": "ok",
+      "observer_interval_s": 1.0
+    },
+    "ippo_v8_ep160": {
+      "run_files": 8,
+      "expected": 8,
+      "wiring_status": "ok",
+      "observer_interval_s": 1.0
+    },
+    "mappo_cooperative_ep160": {
+      "run_files": 8,
+      "expected": 8,
+      "wiring_status": "ok",
+      "observer_interval_s": 1.0
+    },
+    "vrc_full": {
+      "run_files": 8,
+      "expected": 8,
+      "wiring_status": "ok",
+      "observer_interval_s": 1.0
+    },
+    "vrc_nocollab": {
+      "run_files": 8,
+      "expected": 8,
+      "wiring_status": "ok",
+      "observer_interval_s": 1.0
+    }
+  }
+}

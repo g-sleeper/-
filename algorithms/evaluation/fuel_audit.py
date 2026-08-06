@@ -112,7 +112,7 @@ def run_four_checks_protocol(
             notes.append(
                 "backend finish fuel_consumed_ml (legacy) = fuel_abs/density "
                 "and is NOT like-for-like with per-vehicle fuel_total_mg "
-                "(actual mL); official metric uses the per-vehicle path."
+                "(actual mL); official metric uses event-level finish totals (D-2026-08-07-01)."
             )
 
     resolved_unit, _ = _resolve_fuel_telemetry_unit("auto")
