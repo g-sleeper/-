@@ -1,7 +1,7 @@
 # VRC 主算法预注册成功标准（Pre-registration Protocol v1）
 
 - 日期：2026-08-06
-- 状态：**冻结（v1）**（2026-08-06 评审通过；本版完成评审全部必改项后提交）
+- 状态：**冻结（v1.1）**（2026-08-06 v1 评审通过；v1.1 为版本化修订，见 §7）
 - 分支：`feature/rl`
 - 提交位置：`docs/superpowers/specs/2026-08-06-vrc-preregistration-design.md`
 - 范围：只定义评估与统计协议（成功标准）；技术路线（方案 3 最小验证）另文冻结
@@ -20,9 +20,10 @@
 | 项 | 冻结值 |
 |---|---|
 | 场景 | `xiongan_20`（demo_1..20，**全局 20 路口全量**） |
-| 场景解析约束 | **不改后端**：不使用典型场景预设（east_dense/west_dense）与 backend 透传链；评估入口直接用全量 20 路口（`--preset xiongan_20` 或等价 `--intersections 20`，二者由 `algorithms/config/scenario_presets.py` 单一事实源解析）。M0 必须验证所有方法（含 MAPPO/IPPO/CoSLight/MaxPressure）在“不改后端”前提下都能跑全量 20 路口（历史证据：REPORT_step01.md 已用同一入口完成五方法 × 8 seeds） |
+| 场景解析约束 | **不改后端**：不使用典型场景预设（east_dense/west_dense）与 backend 透传链；评估入口直接用全量 20 路口（`--preset xiongan_20` 或等价 `--intersections 20`，二者由 `algorithms/presets.py` 单一事实源解析（v1.1：`algorithms/config/` 已随 ad7817a 删除，预设注册表移至 `algorithms/presets.py`））。M0 必须验证所有方法（含 MAPPO/IPPO/CoSLight/MaxPressure）在“不改后端”前提下都能跑全量 20 路口（历史证据：REPORT_step01.md 已用同一入口完成五方法 × 8 seeds） |
 | 时段 | `off_peak` |
 | 时长 | 300 s，SUMO step 0.1 s |
+| 观察间隔 | 所有方法统一 `ai_frame_interval_seconds = 1.0`（v1.1：急刹/通行计数为帧间差分口径，历史各方法不一致（MAPPO 1.0 / IPPO 0.2 / maxpressure 1.0 / coslight 默认 0.5），M0 必须验证各方法实际生效值均为 1.0 并写入 manifest） |
 | 开发集 | `66501–66508`（8 seeds；架构/消融/超参/锚点选择） |
 | 最终集 | `77501–77510`（10 seeds；全仓零命中已验证；代码/模型/阈值全部冻结后只跑一次） |
 | V2X 通信（VRC 用） | 渗透率 0.6；上行/下行基础延迟 100 ms；抖动 uniform ±50 ms（最终延迟 uniform[50,150] ms，逐消息独立）；丢包 5%（逐消息独立 Bernoulli）；消息周期 BSM/INTENT/SPaT/RSM = 5 s |
@@ -106,18 +107,17 @@ delivered V2X messages → [NoCollab: 协作者消息集合置空] → learned T
 
 ```
 r_B = 1000 × ΣK_B / ΣpassageCount     （次/千次 passage）
-r_C = 10000 × ΣK_C / ΣpassageCount    （次/万次 passage）
 ```
 
-其中 `K_B` = 急刹车事件原始计数、`K_C` = 严重冲突事件原始计数、`passageCount` = 受控路口通行原始计数（全部为 seed 求和）。**manifest 必须保留原始计数**（`emergency_braking_event_count` / `severe_conflict_event_count` / `passage_count`），禁止只存预缩放字段。
+其中 `K_B` = 急刹车事件原始计数、`passageCount` = 受控路口通行原始计数（全部为 seed 求和）。**manifest 必须保留原始计数**（`emergency_braking_event_count` / `passage_count`），禁止只存预缩放字段。
 
 | 指标 | 高事件 | 低事件 | 锚点零 |
 |---|---|---|---|
 | 急刹车 | r_B,A ≥ 100/千次：UCB95(RR_B) ≤ 1.10 | 0 ≤ r_B,A < 100/千次：UCB95(RD_B) ≤ +10/千次 | 执行低事件规则（允许极小新增，不要求零） |
-| 严重冲突 | r_C,A ≥ 200/万次：UCB95(RR_C) ≤ 1.05 | 0 < r_C,A < 200/万次：UCB95(RD_C) ≤ +10/万次 | **ΣK_C,VRC = 0（硬规则，按整数事件数判断，不用浮点率）** |
 
-- RR = r_V / r_A；RD = r_V − r_A（聚合率，非逐 seed 均值）；RD 输出单位：急刹 = 次/千次 passage，严重冲突 = 次/万次 passage。
-- 碰撞字段可用后：碰撞采用零增加硬门禁（任何 seed 碰撞增加即失败）。
+- RR = r_V / r_A；RD = r_V − r_A（聚合率，非逐 seed 均值）；RD 输出单位：次/千次 passage。
+- **严重冲突（TTC/DRAC）门禁已移除（v1.1）**：实现已于 commit `ad7817a`（2026-08-06）从 `algorithms/evaluation/safety.py` 删除，本协议不设该门禁；若未来恢复实现，须经版本化修订重新加入，不得静默恢复。
+- 碰撞字段可用后：碰撞采用零增加硬门禁（任何 seed 碰撞增加即失败）；严重冲突同碰撞，属于“字段/实现可用后启用”的候选，不进入本版验收。
 - 任一分组 exposure 为 N/A 或 10/10 seed 不完整 → 安全门禁 `INVALID`（不通过、不失败）。
 
 ### 2.6 端末积压零锚点绝对门禁
@@ -184,9 +184,10 @@ Tie-break（预先冻结，不允许 M0 临时决定）：
 ## 4. M0 审计任务（只审计，不校准）
 
 1. **fuel telemetry 四查**（相同仿真轨迹上）：两条采集路径统计相同车辆集合；包含未完成车辆；距离分母相同；单位换算后仅数值误差。任一不满足 → fuel δ 重新推导（版本化）。若 `fuel_powertrain_vehicle_totals_legacy_ml` 与逐车协议累计在车辆范围/采样频率/缺失处理上不同，即使单位可换算也不能视为同一口径。
-2. **exposure 补齐**：Fixed / IPPO / MAPPO / senior / VRC / NoCollab 全部产生 `passage_count` + `severe_conflict_event_count` + `emergency_braking_event_count` 原始计数（率由 2.5 公式计算）；明确 `passage` 定义与计数边界；所有方法一致；报告中说明同一车辆可贡献多个事件（当前率 >1000/千次，不能解释为“事件车辆占比”）。
+2. **exposure 补齐**：Fixed / IPPO / MAPPO / senior / VRC / NoCollab 全部产生 `passage_count` + `emergency_braking_event_count` 原始计数（率由 2.5 公式计算；v1.1：不再要求 `severe_conflict_event_count`）；明确 `passage` 定义与计数边界；所有方法一致；报告中说明同一车辆可贡献多个事件（当前率 >1000/千次，不能解释为“事件车辆占比”）。
+2b. **观察间隔统一**：所有方法实际 `ai_frame_interval_seconds == 1.0`（含 coslight 显式设置，不再依赖 session 默认 0.5）；安全/通行计数的帧间差分在同一间隔下进行；manifest 记录各方法实际值。
 3. **schema 统一**：所有方法 per-run schema 含 `all_waiting_total_s / unfinished_waiting_total_s / departed_count / end_waiting_total_s / end_queue_veh` + availability/provenance；IPPO 评估输出结构改造为同一 per-run schema。
-4. **分档实现测试**：θ_B/θ_C、RR/RD、零锚点分支的单元测试与边界测试（含整数零判断）。
+4. **分档实现测试**：θ_B、RR/RD、零锚点分支的单元测试与边界测试（含整数零判断；v1.1：θ_C 已随严重冲突门禁移除）。
 5. **量级复核**：用开发集锚点率复核“典型率量级”并记录为审计证据；**不得根据 M0 数据修改任何已冻结阈值**。若审计发现定义/数量级前提错误，必须通过新的版本化决策显式重开门禁。
 6. **V2X 可执行定义落地（前置）**：
    - `algorithms/v2x/entities.py` 增加 `capability` 域标签（`f"{capability_seed}|capability|{vehicle_id}"`）；
@@ -217,4 +218,5 @@ Tie-break（预先冻结，不允许 M0 临时决定）：
 |---|---|
 | 2026-08-06 | 最终测试集换为 77501–77510（1042–1942 因 IPPO 已暴露降级为已知集）；主指标、锚点、δ 表、安全两档制、bootstrap 规程、通信配置、NoCollab 定义冻结 |
 | 2026-08-06 | 用户约束：不改后端 → 场景仅限全局 20 路口全量（xiongan_20），禁用典型场景预设与 backend 透传链 |
+| 2026-08-06 | **v1.1 版本化修订**：严重冲突（TTC/DRAC）门禁移除（实现已删除 ad7817a，用户确认不再需要该指标）；场景预设路径更新为 `algorithms/presets.py`；统一观察间隔 `ai_frame_interval_seconds = 1.0`（M0 校验）；M0 exposure 清单去掉 `severe_conflict_event_count`。阈值/种子/统计规程不变 |
 | 2026-08-06 | 评审通过（有条件）：端末等待零锚点改为 UCB95 ≤ 5 s/departed；NoCollab 删除“二选一”、冻结语义介入点；区分 per-seed 与 pooled；锚点候选清单（4 候选 + 排除项 + tie-break）；Overall PASS/FAIL/INVALID 与 INVALID 语义；安全率原始计数与单位闭合；V2X 可执行定义；评估 deterministic argmax；失败重跑规则；manifest 身份字段；metrics.py all-departed 前置提交 |
