@@ -2075,6 +2075,9 @@ def test_checkpoint_rejects_pressure_prior_semantic_mismatch(
     coslight.initialize(_metadata())
     checkpoint = tmp_path / "prior-mismatch.pt"
     payload = coslight._checkpoint_payload()
+    # V18 loads the runtime alpha from the checkpoint instead of comparing
+    # it to the constant; pin the legacy constant comparison to V17.
+    payload["format_version"] = 17
     payload["training_config"]["pressure_prior_scale"] = 99.0
     torch.save(payload, checkpoint)
 
@@ -2683,3 +2686,35 @@ def test_vrc_nocollab_is_exact_zero_collab():
     # NoCollab（显式空 mask）与“仅自身输入”（None 默认空）逐元素相等（容差 1e-6）
     assert torch.allclose(out_nocollab.action_logits, out_local.action_logits, atol=1e-6)
     assert torch.allclose(out_nocollab.actions, out_local.actions)
+
+
+def test_checkpoint_v18_roundtrip_preserves_actual_pressure_scale(monkeypatch, tmp_path):
+    monkeypatch.setenv("COSLIGHT_MODE", "train")
+    monkeypatch.setenv("COSLIGHT_TOP_K", "1")
+    monkeypatch.setenv("COSLIGHT_CHECKPOINT_DIR", str(tmp_path / "ckpts"))
+    coslight.initialize(_metadata())
+    coslight._model.pressure_prior_scale = 0.3
+    checkpoint = tmp_path / "vrc.pt"
+    coslight._save_checkpoint(checkpoint)
+    assert coslight.load_checkpoint_metadata(checkpoint)["training_config"]["pressure_prior_scale"] == 0.3
+    coslight._reset_runtime_state()
+    monkeypatch.setenv("COSLIGHT_RESUME_PATH", str(checkpoint))
+    coslight.initialize(_metadata())
+    assert coslight._model.pressure_prior_scale == pytest.approx(0.3)
+    assert coslight._model.use_vrc_collaboration is True
+
+
+def test_warm_start_v17_tolerates_missing_msg_encoder(monkeypatch):
+    monkeypatch.setenv("COSLIGHT_MODE", "train")
+    monkeypatch.setenv("COSLIGHT_TOP_K", "1")
+    coslight.initialize(_metadata())
+    coslight._model.use_vrc_collaboration = False
+    # 去掉新参数后模拟 V17 风格 state_dict；加载必须通过且 msg_encoder 保留构造初始值
+    state = dict(coslight._model.state_dict())
+    for key in list(state):
+        if key.startswith("msg_encoder."):
+            del state[key]
+    coslight._reset_runtime_state()
+    coslight.initialize(_metadata())
+    coslight._load_model_weights(state)   # 不应抛错
+    assert hasattr(coslight._model, "msg_encoder")

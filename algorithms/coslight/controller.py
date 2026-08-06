@@ -80,6 +80,15 @@ NEW_COLLAB_BIAS_PARAMS = frozenset(
         "collab_bias.2.bias",
     }
 )
+# V18 adds the VRC message encoder; V17-and-older warm-start sources and
+# deployed V17 inference files predate it, so loads tolerate exactly this
+# missing set and the freshly constructed encoder stays in place.
+NEW_VRC_PARAMS = NEW_COLLAB_BIAS_PARAMS | frozenset(
+    {
+        "msg_encoder.0.weight",
+        "msg_encoder.0.bias",
+    }
+)
 PHASE_FEATURE_SCHEMA = "movement_pressure_v3"
 
 TRANS_HIDDEN = 64
@@ -118,7 +127,7 @@ ACCUMULATE_EPISODES = 4
 MAX_GRAD_NORM = 0.5
 HUBER_DELTA = 5.0
 REWARD_CLIP = 10.0
-CHECKPOINT_FORMAT_VERSION = 17
+CHECKPOINT_FORMAT_VERSION = 18
 POLICY_OBJECTIVE = "independent_phase_and_collaborator_ratios_v1"
 POLICY_ARCHITECTURE = "movement_pressure_local_learned_topk_residual_v5"
 COLLABORATION_SCHEMA = "all_candidate_plackett_luce_topk_v2"
@@ -1734,7 +1743,7 @@ def _load_model_weights(state: Mapping[str, torch.Tensor]) -> None:
         raise RuntimeError("CoSLight model is not initialized")
     incompatible = _model.load_state_dict(state, strict=False)
     unexpected = set(incompatible.unexpected_keys)
-    missing = set(incompatible.missing_keys) - NEW_COLLAB_BIAS_PARAMS
+    missing = set(incompatible.missing_keys) - NEW_VRC_PARAMS
     if unexpected or missing:
         raise ValueError(
             "CoSLight checkpoint model parameters are incompatible: "
@@ -4769,6 +4778,7 @@ def _checkpoint_payload() -> Dict[str, Any]:
             "act_dim": _model.act_dim,
             "top_k": _model.top_k,
             "hidden": _model.hidden,
+            "message_feature_dim": MSG_FEATURE_DIM,
         },
         "training_config": {
             "reward_mode": _reward_mode,
@@ -4791,7 +4801,7 @@ def _checkpoint_payload() -> Dict[str, Any]:
             "collaborator_diagonal_coef": COLLABORATOR_DIAGONAL_COEF,
             "collaborator_symmetry_coef": COLLABORATOR_SYMMETRY_COEF,
             "ppo_epochs": _configured_ppo_epochs(),
-            "pressure_prior_scale": PRESSURE_PRIOR_SCALE,
+            "pressure_prior_scale": _model.pressure_prior_scale,
             "hold_prior_bias": HOLD_PRIOR_BIAS,
         },
         "tls_order": list(_tls_order),
@@ -4905,7 +4915,17 @@ def _load_checkpoint(path: str | Path, load_optimizer: bool) -> None:
             if _state_builder is None:
                 raise RuntimeError("CoSLight state builder is not initialized")
             _state_builder.phase_feature_schema = str(checkpoint_phase_schema)
-        if format_version >= CHECKPOINT_FORMAT_VERSION:
+        if format_version >= 18:
+            # V18 stores the runtime pressure-prior scale (alpha); the
+            # checkpoint value wins on the evaluation side, and parallel_train
+            # validates the requested value against the checkpoint on resume.
+            _model.pressure_prior_scale = float(
+                training_config.get("pressure_prior_scale", PRESSURE_PRIOR_SCALE)
+            )
+        # Semantic/prior validation applies to every checkpoint at or above
+        # the V17 format (the version that introduced these checks); V18 only
+        # relaxes the pressure_prior_scale constant comparison below.
+        if format_version >= 17:
             current_semantics = {
                 "policy_objective": POLICY_OBJECTIVE,
                 "policy_architecture": POLICY_ARCHITECTURE,
@@ -4935,6 +4955,8 @@ def _load_checkpoint(path: str | Path, load_optimizer: bool) -> None:
                 "collaborator_symmetry_coef": COLLABORATOR_SYMMETRY_COEF,
             }
             for key, expected in prior_values.items():
+                if format_version >= 18 and key == "pressure_prior_scale":
+                    continue
                 actual = float(training_config.get(key, math.nan))
                 if not math.isclose(
                     actual, expected, rel_tol=0.0, abs_tol=1e-12
@@ -5019,6 +5041,7 @@ def _load_checkpoint(path: str | Path, load_optimizer: bool) -> None:
             format_version < 10
         )
         _model.use_learned_topk_collaboration = format_version >= 17
+        _model.use_vrc_collaboration = format_version >= 18
         _model.use_pressure_prior = format_version >= 11
         _model.use_local_actor_encoder = format_version >= 14
         if _model.use_pressure_prior:
