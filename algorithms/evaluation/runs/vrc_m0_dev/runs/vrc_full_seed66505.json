@@ -1,0 +1,4888 @@
+{
+  "status": "complete",
+  "method": "vrc_full",
+  "seed": 66505,
+  "vrc_mode": "real",
+  "official_metrics": {
+    "avg_travel_time_s": 147.92,
+    "avg_waiting_time_s": 22.0,
+    "avg_queue_length_veh": 0.13,
+    "throughput_veh_per_h": 840.0,
+    "avg_decision_latency_ms": null,
+    "decision_latency_p95_ms": null,
+    "fuel_intensity_L_per_100km": 14.14,
+    "emergency_braking_exposure_per_1000": 1054.02,
+    "controlled_intersection_passages": 759,
+    "emergency_braking_events": 800,
+    "controlled_avg_waiting_time_s": 8.88,
+    "controlled_waiting_availability": {
+      "status": "available",
+      "reason": null
+    },
+    "emergency_braking_availability": {
+      "status": "available",
+      "reason": null
+    },
+    "departed": 837,
+    "arrived": 70,
+    "all_waiting_total_s": 18415.6,
+    "unfinished_waiting_total_s": 17619.4,
+    "end_waiting_total_s": 18415.6,
+    "end_queue_veh": 0.16,
+    "simulation_duration_s": 300.0,
+    "ai_frame_interval_seconds": 1.0,
+    "departed_count": 837,
+    "arrived_count": 70,
+    "trip_records": 837,
+    "passage_count": 759,
+    "emergency_braking_event_count": 800,
+    "availability": {
+      "avg_queue_length_veh": "available",
+      "end_queue_veh": "available",
+      "simulation_duration_s": "available",
+      "ai_frame_interval_seconds": "available",
+      "fuel_intensity_l_per_100km": "available",
+      "passage_count": "available",
+      "emergency_braking_event_count": "available",
+      "all_waiting_total_s": "available",
+      "unfinished_waiting_total_s": "available",
+      "end_waiting_total_s": "available",
+      "departed_count": "available",
+      "arrived_count": "available",
+      "avg_travel_time_s": "available",
+      "avg_waiting_time_s": "available"
+    },
+    "provenance": {
+      "avg_queue_length_veh": "incoming_lane_halting_count",
+      "end_queue_veh": "collector_last_observer_frame",
+      "simulation_duration_s": "collector_finish_summary",
+      "ai_frame_interval_seconds": "observed_frame_delta_s",
+      "passage_count": "protocol_controlled_intersection_passages",
+      "emergency_braking_event_count": "protocol_hard_braking_onset_delta",
+      "all_waiting_total_s": "tripinfo_all_departed",
+      "unfinished_waiting_total_s": "tripinfo_unfinished",
+      "end_waiting_total_s": "tripinfo_all_departed (== all_waiting_total_s, frozen redundancy)",
+      "departed_count": "tripinfo_records",
+      "arrived_count": "tripinfo_completed",
+      "avg_travel_time_s": "tripinfo_all_departed",
+      "avg_waiting_time_s": "tripinfo_all_departed"
+    },
+    "metric_sources": {
+      "avg_queue_length_veh": "incoming_lane_halting_count",
+      "throughput_veh_per_h": "finish_totals",
+      "fuel_intensity_L_per_100km": "fuel_powertrain_vehicle_totals_legacy_ml",
+      "fuel_intensity_l_per_100km": "fuel_powertrain_vehicle_totals_legacy_ml",
+      "emergency_braking_exposure_per_1000": "protocol_hard_braking_per_controlled_intersection_passage",
+      "avg_travel_time_s": "tripinfo_all_departed",
+      "avg_waiting_time_s": "tripinfo_all_departed"
+    },
+    "warnings": [
+      "检测到 SUMO 1.12：按 1.14 以前的 mL/s 单位修正燃油遥测。"
+    ]
+  },
+  "v2x_capability_seed": 1066505,
+  "v2x_network_seed": 1066505,
+  "session_id": "feeaf3ce-7008-4b01-bd07-0c98cc72ba9a",
+  "elapsed_s": 277.243701644009,
+  "active": 767,
+  "departed": 837,
+  "arrived": 70,
+  "remaining": 767,
+  "halting": 34,
+  "waiting": 1761.2000000000003,
+  "mean_speed": 11.150767708837359,
+  "fuel_mg": 176989.1717330003,
+  "hard_braking": 1972,
+  "trip_records": 837,
+  "completed_trips": 70,
+  "unfinished_trips": 767,
+  "completion_rate": 0.08363201911589008,
+  "completed_duration_mean_s": 96.15857142857143,
+  "completed_duration_median_s": 105.8,
+  "completed_duration_p95_s": 210.11499999999992,
+  "completed_waiting_mean_s": 11.374285714285717,
+  "completed_time_loss_mean_s": 18.69242857142857,
+  "unfinished_waiting_total_s": 17619.4,
+  "unfinished_time_loss_total_s": 26117.11999999995,
+  "all_waiting_total_s": 18415.6,
+  "end_waiting_total_s": 18415.6,
+  "end_waiting_mean_s": 22.00191158900835,
+  "all_time_loss_total_s": 27425.589999999953,
+  "residual_mismatch": 0,
+  "signal_execution": {
+    "source": "inferred_from_phase_observations",
+    "commands": 400,
+    "change_requests": 261,
+    "observed_changes": 261,
+    "unresolved_changes": 0,
+    "max_green_forced_commands": 7,
+    "change_execution_rate": 1.0,
+    "mean_change_delay_s": 5.0,
+    "max_change_delay_s": 5.0,
+    "max_observed_green_s": 300.0,
+    "mean_phase_dominance": 0.6224999999999999,
+    "max_phase_dominance": 1.0,
+    "multi_phase_max_observed_green_s": 117.0,
+    "multi_phase_mean_phase_dominance": 0.6026315789473684,
+    "multi_phase_max_phase_dominance": 0.8,
+    "pressure_shield_margin": null,
+    "residual_min_best_pressure": null,
+    "switch_logit_margin": null,
+    "cloud": {
+      "mode": "off"
+    },
+    "switch_hysteresis_agent_decisions": 400,
+    "switch_confidence_candidates": 254,
+    "switch_hysteresis_held": 0,
+    "switch_hysteresis_hold_rate": 0.0,
+    "switch_logit_gap_mean": 0.6331545187263038,
+    "switch_logit_gap_p50": 0.5496070086956024,
+    "switch_logit_gap_p95": 1.4262642204761504,
+    "switch_logit_gap_max": 3.196915864944458,
+    "switch_hysteresis_events": [],
+    "switch_hysteresis_per_intersection": {
+      "demo_1": {
+        "agent_decisions": 20,
+        "switch_candidates": 8,
+        "held_switches": 0,
+        "hold_rate": 0.0,
+        "logit_gap_mean": 0.7162622213363647,
+        "logit_gap_max": 1.2582318782806396
+      },
+      "demo_10": {
+        "agent_decisions": 20,
+        "switch_candidates": 14,
+        "held_switches": 0,
+        "hold_rate": 0.0,
+        "logit_gap_mean": 0.4169222563505173,
+        "logit_gap_max": 0.7760095596313477
+      },
+      "demo_11": {
+        "agent_decisions": 20,
+        "switch_candidates": 17,
+        "held_switches": 0,
+        "hold_rate": 0.0,
+        "logit_gap_mean": 1.0878187698476456,
+        "logit_gap_max": 1.9484111070632935
+      },
+      "demo_12": {
+        "agent_decisions": 20,
+        "switch_candidates": 11,
+        "held_switches": 0,
+        "hold_rate": 0.0,
+        "logit_gap_mean": 0.7639471075751565,
+        "logit_gap_max": 1.4420982599258423
+      },
+      "demo_13": {
+        "agent_decisions": 20,
+        "switch_candidates": 0,
+        "held_switches": 0,
+        "hold_rate": 0.0,
+        "logit_gap_mean": 0.0,
+        "logit_gap_max": 0.0
+      },
+      "demo_14": {
+        "agent_decisions": 20,
+        "switch_candidates": 15,
+        "held_switches": 0,
+        "hold_rate": 0.0,
+        "logit_gap_mean": 0.7640761137008667,
+        "logit_gap_max": 1.4781467914581299
+      },
+      "demo_15": {
+        "agent_decisions": 20,
+        "switch_candidates": 16,
+        "held_switches": 0,
+        "hold_rate": 0.0,
+        "logit_gap_mean": 0.4814426526427269,
+        "logit_gap_max": 0.9752651453018188
+      },
+      "demo_16": {
+        "agent_decisions": 20,
+        "switch_candidates": 14,
+        "held_switches": 0,
+        "hold_rate": 0.0,
+        "logit_gap_mean": 0.7178933237280164,
+        "logit_gap_max": 1.223530650138855
+      },
+      "demo_17": {
+        "agent_decisions": 20,
+        "switch_candidates": 15,
+        "held_switches": 0,
+        "hold_rate": 0.0,
+        "logit_gap_mean": 0.5846255401770274,
+        "logit_gap_max": 1.012298345565796
+      },
+      "demo_18": {
+        "agent_decisions": 20,
+        "switch_candidates": 17,
+        "held_switches": 0,
+        "hold_rate": 0.0,
+        "logit_gap_mean": 0.7595194262616775,
+        "logit_gap_max": 1.8081161975860596
+      },
+      "demo_19": {
+        "agent_decisions": 20,
+        "switch_candidates": 14,
+        "held_switches": 0,
+        "hold_rate": 0.0,
+        "logit_gap_mean": 0.522522338799068,
+        "logit_gap_max": 0.7587630748748779
+      },
+      "demo_2": {
+        "agent_decisions": 20,
+        "switch_candidates": 13,
+        "held_switches": 0,
+        "hold_rate": 0.0,
+        "logit_gap_mean": 0.3532265310104077,
+        "logit_gap_max": 0.6316288709640503
+      },
+      "demo_20": {
+        "agent_decisions": 20,
+        "switch_candidates": 14,
+        "held_switches": 0,
+        "hold_rate": 0.0,
+        "logit_gap_mean": 0.70404166834695,
+        "logit_gap_max": 1.4840419292449951
+      },
+      "demo_3": {
+        "agent_decisions": 20,
+        "switch_candidates": 7,
+        "held_switches": 0,
+        "hold_rate": 0.0,
+        "logit_gap_mean": 0.2882616434778486,
+        "logit_gap_max": 0.435821533203125
+      },
+      "demo_4": {
+        "agent_decisions": 20,
+        "switch_candidates": 15,
+        "held_switches": 0,
+        "hold_rate": 0.0,
+        "logit_gap_mean": 1.0020501852035522,
+        "logit_gap_max": 3.196915864944458
+      },
+      "demo_5": {
+        "agent_decisions": 20,
+        "switch_candidates": 19,
+        "held_switches": 0,
+        "hold_rate": 0.0,
+        "logit_gap_mean": 0.4821080236058486,
+        "logit_gap_max": 0.8983975648880005
+      },
+      "demo_6": {
+        "agent_decisions": 20,
+        "switch_candidates": 9,
+        "held_switches": 0,
+        "hold_rate": 0.0,
+        "logit_gap_mean": 0.5885161691241794,
+        "logit_gap_max": 1.315729022026062
+      },
+      "demo_7": {
+        "agent_decisions": 20,
+        "switch_candidates": 7,
+        "held_switches": 0,
+        "hold_rate": 0.0,
+        "logit_gap_mean": 0.3170239329338074,
+        "logit_gap_max": 0.49513572454452515
+      },
+      "demo_8": {
+        "agent_decisions": 20,
+        "switch_candidates": 13,
+        "held_switches": 0,
+        "hold_rate": 0.0,
+        "logit_gap_mean": 0.5872942484342135,
+        "logit_gap_max": 0.9228930473327637
+      },
+      "demo_9": {
+        "agent_decisions": 20,
+        "switch_candidates": 16,
+        "held_switches": 0,
+        "hold_rate": 0.0,
+        "logit_gap_mean": 0.5211775675415993,
+        "logit_gap_max": 0.9270848035812378
+      }
+    },
+    "hard_braking_attribution_source": "protocol2_vehicle_events_next_signal_and_observed_green_phase",
+    "vehicle_observations": 25139,
+    "vehicle_hard_braking_events_observed": 1972,
+    "traffic_hard_braking_total": 1972,
+    "vehicle_hard_braking_event_coverage": 1.0,
+    "hard_braking_attributed_vehicle_observations": 23953,
+    "hard_braking_attributed_events": 1949,
+    "hard_braking_unattributed_events": 23,
+    "hard_braking_post_switch": {
+      "5": {
+        "vehicle_observations": 8113,
+        "events": 642,
+        "events_per_1000_vehicle_observations": 79.13225687168742
+      },
+      "10": {
+        "vehicle_observations": 13850,
+        "events": 1142,
+        "events_per_1000_vehicle_observations": 82.45487364620939
+      },
+      "15": {
+        "vehicle_observations": 17403,
+        "events": 1480,
+        "events_per_1000_vehicle_observations": 85.04280871114176
+      },
+      "30": {
+        "vehicle_observations": 20165,
+        "events": 1681,
+        "events_per_1000_vehicle_observations": 83.36226134391272
+      }
+    },
+    "hard_braking_by_next_signal_distance": {
+      "50": {
+        "vehicle_observations": 2681,
+        "events": 531,
+        "events_per_1000_vehicle_observations": 198.06042521447222
+      },
+      "100": {
+        "vehicle_observations": 3237,
+        "events": 535,
+        "events_per_1000_vehicle_observations": 165.2764905776954
+      },
+      "200": {
+        "vehicle_observations": 3992,
+        "events": 543,
+        "events_per_1000_vehicle_observations": 136.02204408817636
+      }
+    },
+    "hard_braking_recent_10s_near_100m": {
+      "vehicle_observations": 1856,
+      "events": 342,
+      "events_per_1000_vehicle_observations": 184.26724137931035
+    },
+    "hard_braking_outside_30s": {
+      "vehicle_observations": 3788,
+      "events": 268,
+      "events_per_1000_vehicle_observations": 70.74973600844773
+    },
+    "hard_braking_per_intersection": {
+      "demo_1": {
+        "vehicle_observations": 1417,
+        "events": 118,
+        "events_per_1000_vehicle_observations": 83.27452364149612,
+        "post_switch": {
+          "5": {
+            "vehicle_observations": 498,
+            "events": 35,
+            "events_per_1000_vehicle_observations": 70.28112449799197
+          },
+          "10": {
+            "vehicle_observations": 761,
+            "events": 59,
+            "events_per_1000_vehicle_observations": 77.52956636005256
+          },
+          "15": {
+            "vehicle_observations": 866,
+            "events": 73,
+            "events_per_1000_vehicle_observations": 84.29561200923787
+          },
+          "30": {
+            "vehicle_observations": 1073,
+            "events": 88,
+            "events_per_1000_vehicle_observations": 82.01304753028892
+          }
+        }
+      },
+      "demo_10": {
+        "vehicle_observations": 666,
+        "events": 58,
+        "events_per_1000_vehicle_observations": 87.08708708708708,
+        "post_switch": {
+          "5": {
+            "vehicle_observations": 316,
+            "events": 30,
+            "events_per_1000_vehicle_observations": 94.9367088607595
+          },
+          "10": {
+            "vehicle_observations": 480,
+            "events": 48,
+            "events_per_1000_vehicle_observations": 100.0
+          },
+          "15": {
+            "vehicle_observations": 522,
+            "events": 48,
+            "events_per_1000_vehicle_observations": 91.95402298850574
+          },
+          "30": {
+            "vehicle_observations": 610,
+            "events": 52,
+            "events_per_1000_vehicle_observations": 85.24590163934427
+          }
+        }
+      },
+      "demo_11": {
+        "vehicle_observations": 3089,
+        "events": 161,
+        "events_per_1000_vehicle_observations": 52.120427322758175,
+        "post_switch": {
+          "5": {
+            "vehicle_observations": 1988,
+            "events": 109,
+            "events_per_1000_vehicle_observations": 54.82897384305835
+          },
+          "10": {
+            "vehicle_observations": 2919,
+            "events": 156,
+            "events_per_1000_vehicle_observations": 53.44295991778006
+          },
+          "15": {
+            "vehicle_observations": 2926,
+            "events": 156,
+            "events_per_1000_vehicle_observations": 53.315105946684895
+          },
+          "30": {
+            "vehicle_observations": 2967,
+            "events": 158,
+            "events_per_1000_vehicle_observations": 53.252443545669024
+          }
+        }
+      },
+      "demo_12": {
+        "vehicle_observations": 940,
+        "events": 67,
+        "events_per_1000_vehicle_observations": 71.27659574468085,
+        "post_switch": {
+          "5": {
+            "vehicle_observations": 407,
+            "events": 24,
+            "events_per_1000_vehicle_observations": 58.96805896805897
+          },
+          "10": {
+            "vehicle_observations": 587,
+            "events": 38,
+            "events_per_1000_vehicle_observations": 64.7359454855196
+          },
+          "15": {
+            "vehicle_observations": 625,
+            "events": 45,
+            "events_per_1000_vehicle_observations": 72.0
+          },
+          "30": {
+            "vehicle_observations": 740,
+            "events": 51,
+            "events_per_1000_vehicle_observations": 68.91891891891892
+          }
+        }
+      },
+      "demo_13": {
+        "vehicle_observations": 642,
+        "events": 52,
+        "events_per_1000_vehicle_observations": 80.99688473520249,
+        "post_switch": {
+          "5": {
+            "vehicle_observations": 0,
+            "events": 0,
+            "events_per_1000_vehicle_observations": 0.0
+          },
+          "10": {
+            "vehicle_observations": 0,
+            "events": 0,
+            "events_per_1000_vehicle_observations": 0.0
+          },
+          "15": {
+            "vehicle_observations": 0,
+            "events": 0,
+            "events_per_1000_vehicle_observations": 0.0
+          },
+          "30": {
+            "vehicle_observations": 0,
+            "events": 0,
+            "events_per_1000_vehicle_observations": 0.0
+          }
+        }
+      },
+      "demo_14": {
+        "vehicle_observations": 545,
+        "events": 94,
+        "events_per_1000_vehicle_observations": 172.47706422018348,
+        "post_switch": {
+          "5": {
+            "vehicle_observations": 122,
+            "events": 24,
+            "events_per_1000_vehicle_observations": 196.72131147540983
+          },
+          "10": {
+            "vehicle_observations": 248,
+            "events": 43,
+            "events_per_1000_vehicle_observations": 173.38709677419354
+          },
+          "15": {
+            "vehicle_observations": 369,
+            "events": 70,
+            "events_per_1000_vehicle_observations": 189.7018970189702
+          },
+          "30": {
+            "vehicle_observations": 455,
+            "events": 86,
+            "events_per_1000_vehicle_observations": 189.01098901098902
+          }
+        }
+      },
+      "demo_15": {
+        "vehicle_observations": 2708,
+        "events": 268,
+        "events_per_1000_vehicle_observations": 98.96602658788774,
+        "post_switch": {
+          "5": {
+            "vehicle_observations": 694,
+            "events": 68,
+            "events_per_1000_vehicle_observations": 97.98270893371757
+          },
+          "10": {
+            "vehicle_observations": 1417,
+            "events": 151,
+            "events_per_1000_vehicle_observations": 106.56316160903317
+          },
+          "15": {
+            "vehicle_observations": 2156,
+            "events": 221,
+            "events_per_1000_vehicle_observations": 102.50463821892393
+          },
+          "30": {
+            "vehicle_observations": 2705,
+            "events": 267,
+            "events_per_1000_vehicle_observations": 98.70609981515712
+          }
+        }
+      },
+      "demo_16": {
+        "vehicle_observations": 1864,
+        "events": 175,
+        "events_per_1000_vehicle_observations": 93.88412017167381,
+        "post_switch": {
+          "5": {
+            "vehicle_observations": 458,
+            "events": 44,
+            "events_per_1000_vehicle_observations": 96.06986899563319
+          },
+          "10": {
+            "vehicle_observations": 943,
+            "events": 88,
+            "events_per_1000_vehicle_observations": 93.31919406150583
+          },
+          "15": {
+            "vehicle_observations": 1439,
+            "events": 140,
+            "events_per_1000_vehicle_observations": 97.28978457261988
+          },
+          "30": {
+            "vehicle_observations": 1738,
+            "events": 157,
+            "events_per_1000_vehicle_observations": 90.3337169159954
+          }
+        }
+      },
+      "demo_17": {
+        "vehicle_observations": 930,
+        "events": 96,
+        "events_per_1000_vehicle_observations": 103.2258064516129,
+        "post_switch": {
+          "5": {
+            "vehicle_observations": 213,
+            "events": 26,
+            "events_per_1000_vehicle_observations": 122.06572769953051
+          },
+          "10": {
+            "vehicle_observations": 422,
+            "events": 58,
+            "events_per_1000_vehicle_observations": 137.44075829383885
+          },
+          "15": {
+            "vehicle_observations": 615,
+            "events": 75,
+            "events_per_1000_vehicle_observations": 121.95121951219512
+          },
+          "30": {
+            "vehicle_observations": 767,
+            "events": 85,
+            "events_per_1000_vehicle_observations": 110.82138200782269
+          }
+        }
+      },
+      "demo_18": {
+        "vehicle_observations": 2031,
+        "events": 229,
+        "events_per_1000_vehicle_observations": 112.75233874938453,
+        "post_switch": {
+          "5": {
+            "vehicle_observations": 584,
+            "events": 67,
+            "events_per_1000_vehicle_observations": 114.72602739726027
+          },
+          "10": {
+            "vehicle_observations": 1188,
+            "events": 137,
+            "events_per_1000_vehicle_observations": 115.31986531986531
+          },
+          "15": {
+            "vehicle_observations": 1748,
+            "events": 207,
+            "events_per_1000_vehicle_observations": 118.42105263157895
+          },
+          "30": {
+            "vehicle_observations": 2028,
+            "events": 229,
+            "events_per_1000_vehicle_observations": 112.91913214990139
+          }
+        }
+      },
+      "demo_19": {
+        "vehicle_observations": 587,
+        "events": 64,
+        "events_per_1000_vehicle_observations": 109.0289608177172,
+        "post_switch": {
+          "5": {
+            "vehicle_observations": 142,
+            "events": 20,
+            "events_per_1000_vehicle_observations": 140.8450704225352
+          },
+          "10": {
+            "vehicle_observations": 289,
+            "events": 39,
+            "events_per_1000_vehicle_observations": 134.94809688581316
+          },
+          "15": {
+            "vehicle_observations": 421,
+            "events": 52,
+            "events_per_1000_vehicle_observations": 123.51543942992875
+          },
+          "30": {
+            "vehicle_observations": 502,
+            "events": 60,
+            "events_per_1000_vehicle_observations": 119.5219123505976
+          }
+        }
+      },
+      "demo_2": {
+        "vehicle_observations": 591,
+        "events": 24,
+        "events_per_1000_vehicle_observations": 40.609137055837564,
+        "post_switch": {
+          "5": {
+            "vehicle_observations": 98,
+            "events": 6,
+            "events_per_1000_vehicle_observations": 61.224489795918366
+          },
+          "10": {
+            "vehicle_observations": 202,
+            "events": 9,
+            "events_per_1000_vehicle_observations": 44.554455445544555
+          },
+          "15": {
+            "vehicle_observations": 310,
+            "events": 12,
+            "events_per_1000_vehicle_observations": 38.70967741935484
+          },
+          "30": {
+            "vehicle_observations": 405,
+            "events": 16,
+            "events_per_1000_vehicle_observations": 39.50617283950617
+          }
+        }
+      },
+      "demo_20": {
+        "vehicle_observations": 427,
+        "events": 43,
+        "events_per_1000_vehicle_observations": 100.70257611241217,
+        "post_switch": {
+          "5": {
+            "vehicle_observations": 124,
+            "events": 20,
+            "events_per_1000_vehicle_observations": 161.29032258064515
+          },
+          "10": {
+            "vehicle_observations": 255,
+            "events": 30,
+            "events_per_1000_vehicle_observations": 117.6470588235294
+          },
+          "15": {
+            "vehicle_observations": 379,
+            "events": 40,
+            "events_per_1000_vehicle_observations": 105.54089709762533
+          },
+          "30": {
+            "vehicle_observations": 405,
+            "events": 42,
+            "events_per_1000_vehicle_observations": 103.70370370370371
+          }
+        }
+      },
+      "demo_3": {
+        "vehicle_observations": 645,
+        "events": 33,
+        "events_per_1000_vehicle_observations": 51.16279069767442,
+        "post_switch": {
+          "5": {
+            "vehicle_observations": 69,
+            "events": 2,
+            "events_per_1000_vehicle_observations": 28.985507246376812
+          },
+          "10": {
+            "vehicle_observations": 138,
+            "events": 7,
+            "events_per_1000_vehicle_observations": 50.72463768115942
+          },
+          "15": {
+            "vehicle_observations": 208,
+            "events": 10,
+            "events_per_1000_vehicle_observations": 48.07692307692308
+          },
+          "30": {
+            "vehicle_observations": 320,
+            "events": 17,
+            "events_per_1000_vehicle_observations": 53.125
+          }
+        }
+      },
+      "demo_4": {
+        "vehicle_observations": 785,
+        "events": 48,
+        "events_per_1000_vehicle_observations": 61.146496815286625,
+        "post_switch": {
+          "5": {
+            "vehicle_observations": 426,
+            "events": 26,
+            "events_per_1000_vehicle_observations": 61.032863849765256
+          },
+          "10": {
+            "vehicle_observations": 622,
+            "events": 37,
+            "events_per_1000_vehicle_observations": 59.48553054662379
+          },
+          "15": {
+            "vehicle_observations": 637,
+            "events": 39,
+            "events_per_1000_vehicle_observations": 61.224489795918366
+          },
+          "30": {
+            "vehicle_observations": 696,
+            "events": 44,
+            "events_per_1000_vehicle_observations": 63.2183908045977
+          }
+        }
+      },
+      "demo_5": {
+        "vehicle_observations": 890,
+        "events": 71,
+        "events_per_1000_vehicle_observations": 79.7752808988764,
+        "post_switch": {
+          "5": {
+            "vehicle_observations": 290,
+            "events": 23,
+            "events_per_1000_vehicle_observations": 79.3103448275862
+          },
+          "10": {
+            "vehicle_observations": 596,
+            "events": 49,
+            "events_per_1000_vehicle_observations": 82.21476510067114
+          },
+          "15": {
+            "vehicle_observations": 881,
+            "events": 70,
+            "events_per_1000_vehicle_observations": 79.45516458569807
+          },
+          "30": {
+            "vehicle_observations": 890,
+            "events": 71,
+            "events_per_1000_vehicle_observations": 79.7752808988764
+          }
+        }
+      },
+      "demo_6": {
+        "vehicle_observations": 1643,
+        "events": 115,
+        "events_per_1000_vehicle_observations": 69.99391357273281,
+        "post_switch": {
+          "5": {
+            "vehicle_observations": 274,
+            "events": 27,
+            "events_per_1000_vehicle_observations": 98.54014598540147
+          },
+          "10": {
+            "vehicle_observations": 556,
+            "events": 46,
+            "events_per_1000_vehicle_observations": 82.73381294964028
+          },
+          "15": {
+            "vehicle_observations": 793,
+            "events": 65,
+            "events_per_1000_vehicle_observations": 81.9672131147541
+          },
+          "30": {
+            "vehicle_observations": 1033,
+            "events": 84,
+            "events_per_1000_vehicle_observations": 81.31655372700871
+          }
+        }
+      },
+      "demo_7": {
+        "vehicle_observations": 1000,
+        "events": 74,
+        "events_per_1000_vehicle_observations": 74.0,
+        "post_switch": {
+          "5": {
+            "vehicle_observations": 118,
+            "events": 10,
+            "events_per_1000_vehicle_observations": 84.7457627118644
+          },
+          "10": {
+            "vehicle_observations": 240,
+            "events": 27,
+            "events_per_1000_vehicle_observations": 112.5
+          },
+          "15": {
+            "vehicle_observations": 336,
+            "events": 30,
+            "events_per_1000_vehicle_observations": 89.28571428571429
+          },
+          "30": {
+            "vehicle_observations": 506,
+            "events": 39,
+            "events_per_1000_vehicle_observations": 77.07509881422925
+          }
+        }
+      },
+      "demo_8": {
+        "vehicle_observations": 1940,
+        "events": 128,
+        "events_per_1000_vehicle_observations": 65.97938144329896,
+        "post_switch": {
+          "5": {
+            "vehicle_observations": 1125,
+            "events": 70,
+            "events_per_1000_vehicle_observations": 62.22222222222222
+          },
+          "10": {
+            "vehicle_observations": 1648,
+            "events": 101,
+            "events_per_1000_vehicle_observations": 61.286407766990294
+          },
+          "15": {
+            "vehicle_observations": 1675,
+            "events": 102,
+            "events_per_1000_vehicle_observations": 60.8955223880597
+          },
+          "30": {
+            "vehicle_observations": 1775,
+            "events": 107,
+            "events_per_1000_vehicle_observations": 60.28169014084507
+          }
+        }
+      },
+      "demo_9": {
+        "vehicle_observations": 613,
+        "events": 31,
+        "events_per_1000_vehicle_observations": 50.57096247960848,
+        "post_switch": {
+          "5": {
+            "vehicle_observations": 167,
+            "events": 11,
+            "events_per_1000_vehicle_observations": 65.86826347305389
+          },
+          "10": {
+            "vehicle_observations": 339,
+            "events": 19,
+            "events_per_1000_vehicle_observations": 56.04719764011799
+          },
+          "15": {
+            "vehicle_observations": 497,
+            "events": 25,
+            "events_per_1000_vehicle_observations": 50.30181086519115
+          },
+          "30": {
+            "vehicle_observations": 550,
+            "events": 28,
+            "events_per_1000_vehicle_observations": 50.90909090909091
+          }
+        }
+      }
+    },
+    "hard_braking_attribution_events": [
+      {
+        "time_s": 5.0,
+        "vehicle_id": "bus_0_9907.0",
+        "tls_id": "demo_15",
+        "events": 1,
+        "distance_m": 3.893554122619591,
+        "time_since_phase_change_s": null,
+        "acceleration_mps2": -4.500000000000002,
+        "lane_id": "-52227_0",
+        "last_change_from_phase": null,
+        "last_change_to_phase": null
+      },
+      {
+        "time_s": 10.0,
+        "vehicle_id": "passenger_0_12310.0",
+        "tls_id": "demo_19",
+        "events": 1,
+        "distance_m": 9.387291580243726,
+        "time_since_phase_change_s": 2.0,
+        "acceleration_mps2": -4.499999999999993,
+        "lane_id": "-55837_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 10.0,
+        "vehicle_id": "passenger_0_13512.0",
+        "tls_id": "demo_17",
+        "events": 1,
+        "distance_m": 1.0010002380142282,
+        "time_since_phase_change_s": 2.0,
+        "acceleration_mps2": 0.0,
+        "lane_id": "-56184_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 10.0,
+        "vehicle_id": "passenger_0_17631.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 19.020643632812124,
+        "time_since_phase_change_s": 2.0,
+        "acceleration_mps2": -4.499999999999993,
+        "lane_id": "-56830_2",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 10.0,
+        "vehicle_id": "truck_0_15491.0",
+        "tls_id": "demo_5",
+        "events": 1,
+        "distance_m": 4.397145200598516,
+        "time_since_phase_change_s": 2.0,
+        "acceleration_mps2": -4.500000000000002,
+        "lane_id": "-56392_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 15.0,
+        "vehicle_id": "passenger_0_10064.0",
+        "tls_id": "demo_17",
+        "events": 1,
+        "distance_m": 3058.1114087630945,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": 0.29209750131704126,
+        "lane_id": ":1117_19_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 15.0,
+        "vehicle_id": "passenger_0_15489.0",
+        "tls_id": "demo_5",
+        "events": 1,
+        "distance_m": 1.0010000185765051,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": 0.0,
+        "lane_id": "-56392_2",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 15.0,
+        "vehicle_id": "passenger_0_17541.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 1.0010000037209181,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": 0.0,
+        "lane_id": "-56830_3",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 15.0,
+        "vehicle_id": "passenger_0_23236.0",
+        "tls_id": "demo_7",
+        "events": 1,
+        "distance_m": 60078.788422902995,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": -4.385320418352016,
+        "lane_id": ":3702_6_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 15.0,
+        "vehicle_id": "passenger_0_23461.0",
+        "tls_id": "demo_17",
+        "events": 1,
+        "distance_m": 11.669958666137262,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": -4.499999999999993,
+        "lane_id": "-57329_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 15.0,
+        "vehicle_id": "passenger_0_23537.0",
+        "tls_id": "demo_10",
+        "events": 1,
+        "distance_m": 49908.271609968084,
+        "time_since_phase_change_s": 5.0,
+        "acceleration_mps2": 2.2130426662974045,
+        "lane_id": "-50050_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 15.0,
+        "vehicle_id": "passenger_0_26958.0",
+        "tls_id": "demo_15",
+        "events": 1,
+        "distance_m": 3557.91537909594,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": 0.1262975141173328,
+        "lane_id": "-56009_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 15.0,
+        "vehicle_id": "passenger_0_5032.0",
+        "tls_id": "demo_8",
+        "events": 1,
+        "distance_m": 8266.060516504836,
+        "time_since_phase_change_s": 5.0,
+        "acceleration_mps2": 1.560398561181504,
+        "lane_id": "-57487_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 15.0,
+        "vehicle_id": "passenger_0_7158.0",
+        "tls_id": "demo_7",
+        "events": 1,
+        "distance_m": 35852.00100100595,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": -2.5228628301986435,
+        "lane_id": ":3279_4_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 15.0,
+        "vehicle_id": "passenger_0_9941.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 3726.259932516262,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": -0.45691151409410047,
+        "lane_id": ":1117_0_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 20.0,
+        "vehicle_id": "bus_0_23020.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 2287.050555937029,
+        "time_since_phase_change_s": 12.0,
+        "acceleration_mps2": 0.12035367324314095,
+        "lane_id": ":3702_6_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 20.0,
+        "vehicle_id": "passenger_0_1708.0",
+        "tls_id": "demo_19",
+        "events": 1,
+        "distance_m": 724.1156833509314,
+        "time_since_phase_change_s": 12.0,
+        "acceleration_mps2": -0.955978275137026,
+        "lane_id": ":1117_15_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 20.0,
+        "vehicle_id": "passenger_0_26090.0",
+        "tls_id": "demo_16",
+        "events": 1,
+        "distance_m": 15.194125678486046,
+        "time_since_phase_change_s": 12.0,
+        "acceleration_mps2": -3.898458059637342,
+        "lane_id": "-57802_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 20.0,
+        "vehicle_id": "passenger_0_6314.0",
+        "tls_id": "demo_16",
+        "events": 1,
+        "distance_m": 1.0010007308027866,
+        "time_since_phase_change_s": 12.0,
+        "acceleration_mps2": 0.0,
+        "lane_id": "-50930_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 25.0,
+        "vehicle_id": "bus_0_1292.0",
+        "tls_id": "demo_14",
+        "events": 1,
+        "distance_m": 1.34337965527493,
+        "time_since_phase_change_s": 17.0,
+        "acceleration_mps2": -4.499999999999999,
+        "lane_id": "-46785_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 25.0,
+        "vehicle_id": "bus_0_23020.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 2173.7088564935716,
+        "time_since_phase_change_s": 17.0,
+        "acceleration_mps2": 1.187027125060549,
+        "lane_id": "-50050_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 25.0,
+        "vehicle_id": "bus_0_3055.0",
+        "tls_id": "demo_5",
+        "events": 1,
+        "distance_m": 1.0010002719886018,
+        "time_since_phase_change_s": 17.0,
+        "acceleration_mps2": 0.0,
+        "lane_id": "-50182_2",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 25.0,
+        "vehicle_id": "bus_0_9907.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 3869.897104168047,
+        "time_since_phase_change_s": 17.0,
+        "acceleration_mps2": 0.1402993365190941,
+        "lane_id": "-46524_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 25.0,
+        "vehicle_id": "passenger_0_12647.0",
+        "tls_id": "demo_19",
+        "events": 1,
+        "distance_m": 1.0010001963113666,
+        "time_since_phase_change_s": 17.0,
+        "acceleration_mps2": 0.0,
+        "lane_id": "-55837_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 25.0,
+        "vehicle_id": "passenger_0_20223.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 11.787795196705858,
+        "time_since_phase_change_s": 17.0,
+        "acceleration_mps2": -4.499999999999993,
+        "lane_id": "-57077_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 25.0,
+        "vehicle_id": "passenger_0_2162.0",
+        "tls_id": "demo_13",
+        "events": 1,
+        "distance_m": 14.765715852889116,
+        "time_since_phase_change_s": null,
+        "acceleration_mps2": -4.499999999999993,
+        "lane_id": "-46884_0",
+        "last_change_from_phase": null,
+        "last_change_to_phase": null
+      },
+      {
+        "time_s": 25.0,
+        "vehicle_id": "passenger_0_6847.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 5453.619878155062,
+        "time_since_phase_change_s": 17.0,
+        "acceleration_mps2": -0.05034264028071611,
+        "lane_id": ":3279_20_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 25.0,
+        "vehicle_id": "passenger_0_7053.0",
+        "tls_id": "demo_7",
+        "events": 1,
+        "distance_m": 68190.92781099293,
+        "time_since_phase_change_s": 17.0,
+        "acceleration_mps2": -0.19827180482265838,
+        "lane_id": "-55548_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 25.0,
+        "vehicle_id": "passenger_0_7409.0",
+        "tls_id": "demo_12",
+        "events": 1,
+        "distance_m": 15.791495550271122,
+        "time_since_phase_change_s": 15.0,
+        "acceleration_mps2": -4.499999999999993,
+        "lane_id": "-51253_3",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 25.0,
+        "vehicle_id": "passenger_0_7975.0",
+        "tls_id": "demo_12",
+        "events": 1,
+        "distance_m": 1.001319228555559,
+        "time_since_phase_change_s": 15.0,
+        "acceleration_mps2": -4.289250844091801,
+        "lane_id": "-51273_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 25.0,
+        "vehicle_id": "passenger_0_9584.0",
+        "tls_id": "demo_15",
+        "events": 1,
+        "distance_m": 3.9603840948823574,
+        "time_since_phase_change_s": 17.0,
+        "acceleration_mps2": -4.500000000000002,
+        "lane_id": "-52227_3",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 30.0,
+        "vehicle_id": "passenger_0_12813.0",
+        "tls_id": "demo_13",
+        "events": 1,
+        "distance_m": 4077.1506377315004,
+        "time_since_phase_change_s": null,
+        "acceleration_mps2": -0.8480638408102159,
+        "lane_id": ":4409_16_0",
+        "last_change_from_phase": null,
+        "last_change_to_phase": null
+      },
+      {
+        "time_s": 30.0,
+        "vehicle_id": "passenger_0_19045.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 9.195260821169228,
+        "time_since_phase_change_s": 22.0,
+        "acceleration_mps2": -4.499999999999993,
+        "lane_id": "-57004_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 30.0,
+        "vehicle_id": "passenger_0_19059.0",
+        "tls_id": "demo_1",
+        "events": 1,
+        "distance_m": 48384.16489398992,
+        "time_since_phase_change_s": 5.0,
+        "acceleration_mps2": -0.6495241467375301,
+        "lane_id": ":4409_0_0",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 30.0,
+        "vehicle_id": "passenger_0_20204.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 10.075229537593316,
+        "time_since_phase_change_s": 22.0,
+        "acceleration_mps2": -1.1235305075813917,
+        "lane_id": "-57077_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 30.0,
+        "vehicle_id": "passenger_0_23091.0",
+        "tls_id": "demo_11",
+        "events": 1,
+        "distance_m": 7.395692943759855,
+        "time_since_phase_change_s": 20.0,
+        "acceleration_mps2": -4.500000000000002,
+        "lane_id": "-57303_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 30.0,
+        "vehicle_id": "passenger_0_6713.0",
+        "tls_id": "demo_15",
+        "events": 1,
+        "distance_m": 4652.2170877483395,
+        "time_since_phase_change_s": 22.0,
+        "acceleration_mps2": 2.3448314122390013,
+        "lane_id": "-49533_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 30.0,
+        "vehicle_id": "passenger_0_7165.0",
+        "tls_id": "demo_11",
+        "events": 1,
+        "distance_m": 1726.971795379885,
+        "time_since_phase_change_s": 20.0,
+        "acceleration_mps2": -0.27376794458197296,
+        "lane_id": ":182_36_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 30.0,
+        "vehicle_id": "passenger_0_9941.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 3545.4947097130303,
+        "time_since_phase_change_s": 22.0,
+        "acceleration_mps2": -4.499999999999993,
+        "lane_id": "-52561_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 30.0,
+        "vehicle_id": "passenger_0_9965.0",
+        "tls_id": "demo_14",
+        "events": 1,
+        "distance_m": 1205.071978044116,
+        "time_since_phase_change_s": 22.0,
+        "acceleration_mps2": 2.5048358142608773,
+        "lane_id": "-52561_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 35.0,
+        "vehicle_id": "bus_0_10212.0",
+        "tls_id": "demo_17",
+        "events": 1,
+        "distance_m": 3068.606032247845,
+        "time_since_phase_change_s": 27.0,
+        "acceleration_mps2": -4.499999999999993,
+        "lane_id": "-52561_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 35.0,
+        "vehicle_id": "bus_0_20089.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 6.478224687664749,
+        "time_since_phase_change_s": 27.0,
+        "acceleration_mps2": -4.500000000000002,
+        "lane_id": "-57077_3",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 35.0,
+        "vehicle_id": "bus_0_23020.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 2055.203246160045,
+        "time_since_phase_change_s": 27.0,
+        "acceleration_mps2": -0.01539502409286797,
+        "lane_id": ":39_3_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 35.0,
+        "vehicle_id": "passenger_0_1372.0",
+        "tls_id": "demo_14",
+        "events": 1,
+        "distance_m": 24.212600467447487,
+        "time_since_phase_change_s": 27.0,
+        "acceleration_mps2": -2.8257510706443245,
+        "lane_id": "-46785_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 35.0,
+        "vehicle_id": "passenger_0_15101.0",
+        "tls_id": "demo_1",
+        "events": 1,
+        "distance_m": 2.1843519399375992,
+        "time_since_phase_change_s": 10.0,
+        "acceleration_mps2": 2.599999999999998,
+        "lane_id": "-56384_0",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 35.0,
+        "vehicle_id": "passenger_0_15194.0",
+        "tls_id": "demo_1",
+        "events": 1,
+        "distance_m": 17.299038883218174,
+        "time_since_phase_change_s": 10.0,
+        "acceleration_mps2": -4.499999999999993,
+        "lane_id": "-56384_3",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 35.0,
+        "vehicle_id": "passenger_0_18548.0",
+        "tls_id": "demo_1",
+        "events": 1,
+        "distance_m": 1.001000249170147,
+        "time_since_phase_change_s": 10.0,
+        "acceleration_mps2": 0.0,
+        "lane_id": "-56907_2",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 35.0,
+        "vehicle_id": "passenger_0_23141.0",
+        "tls_id": "demo_15",
+        "events": 1,
+        "distance_m": 2774.8432474342962,
+        "time_since_phase_change_s": 27.0,
+        "acceleration_mps2": 2.1726577244000467,
+        "lane_id": ":3702_9_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 35.0,
+        "vehicle_id": "passenger_0_23966.0",
+        "tls_id": "demo_20",
+        "events": 1,
+        "distance_m": 16.114355239390008,
+        "time_since_phase_change_s": 27.0,
+        "acceleration_mps2": -4.499999999999993,
+        "lane_id": "-57333_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 35.0,
+        "vehicle_id": "passenger_0_26281.0",
+        "tls_id": "demo_15",
+        "events": 1,
+        "distance_m": 4264.257005240814,
+        "time_since_phase_change_s": 27.0,
+        "acceleration_mps2": 2.4715068221325076,
+        "lane_id": "-50896_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 35.0,
+        "vehicle_id": "truck_0_6414.0",
+        "tls_id": "demo_16",
+        "events": 1,
+        "distance_m": 20.238074197459667,
+        "time_since_phase_change_s": 27.0,
+        "acceleration_mps2": -2.8441027983143563,
+        "lane_id": "-50930_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 40.0,
+        "vehicle_id": "bus_0_1810.0",
+        "tls_id": "demo_15",
+        "events": 1,
+        "distance_m": 13.401808300150122,
+        "time_since_phase_change_s": 2.0,
+        "acceleration_mps2": -1.8789841510765903,
+        "lane_id": "-46787_1",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 40.0,
+        "vehicle_id": "bus_0_9907.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 3692.9875379328787,
+        "time_since_phase_change_s": 2.0,
+        "acceleration_mps2": 1.200000000000001,
+        "lane_id": "-46524_0",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 40.0,
+        "vehicle_id": "passenger_0_13075.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 0.12999999999999545,
+        "time_since_phase_change_s": 2.0,
+        "acceleration_mps2": 0.0,
+        "lane_id": "-56004_3",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 40.0,
+        "vehicle_id": "passenger_0_1372.0",
+        "tls_id": "demo_14",
+        "events": 1,
+        "distance_m": 14.992817014551832,
+        "time_since_phase_change_s": 2.0,
+        "acceleration_mps2": -0.34237840268339037,
+        "lane_id": "-46785_1",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 40.0,
+        "vehicle_id": "passenger_0_1457.0",
+        "tls_id": "demo_15",
+        "events": 1,
+        "distance_m": 1.001000365049606,
+        "time_since_phase_change_s": 2.0,
+        "acceleration_mps2": 0.0,
+        "lane_id": "-46787_1",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 40.0,
+        "vehicle_id": "passenger_0_18580.0",
+        "tls_id": "demo_1",
+        "events": 1,
+        "distance_m": 1.0010007126250002,
+        "time_since_phase_change_s": 15.0,
+        "acceleration_mps2": 0.0,
+        "lane_id": "-56907_1",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 40.0,
+        "vehicle_id": "passenger_0_20271.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 14.32933458004323,
+        "time_since_phase_change_s": 2.0,
+        "acceleration_mps2": -1.594993913884899,
+        "lane_id": "-57077_1",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 40.0,
+        "vehicle_id": "passenger_0_26958.0",
+        "tls_id": "demo_15",
+        "events": 1,
+        "distance_m": 3246.450143738105,
+        "time_since_phase_change_s": 2.0,
+        "acceleration_mps2": -4.500000000000002,
+        "lane_id": "-56010.77_1",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 40.0,
+        "vehicle_id": "passenger_0_6697.0",
+        "tls_id": "demo_16",
+        "events": 1,
+        "distance_m": 8.718769953743859,
+        "time_since_phase_change_s": 32.0,
+        "acceleration_mps2": -4.499999999999993,
+        "lane_id": "-50943_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 40.0,
+        "vehicle_id": "passenger_0_6713.0",
+        "tls_id": "demo_15",
+        "events": 1,
+        "distance_m": 4525.939662160102,
+        "time_since_phase_change_s": 2.0,
+        "acceleration_mps2": -3.4926463255169793,
+        "lane_id": "-49533_0",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 40.0,
+        "vehicle_id": "passenger_0_6847.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 5148.869677304306,
+        "time_since_phase_change_s": 2.0,
+        "acceleration_mps2": -4.500000000000002,
+        "lane_id": "-49533_0",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 40.0,
+        "vehicle_id": "passenger_0_7158.0",
+        "tls_id": "demo_7",
+        "events": 1,
+        "distance_m": 35759.13586006987,
+        "time_since_phase_change_s": 2.0,
+        "acceleration_mps2": 0.5681475639110367,
+        "lane_id": "-57041_1",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 40.0,
+        "vehicle_id": "truck_0_15279.0",
+        "tls_id": "demo_1",
+        "events": 1,
+        "distance_m": 37.239584844326856,
+        "time_since_phase_change_s": 15.0,
+        "acceleration_mps2": -2.906970173861456,
+        "lane_id": "-56384_3",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 45.0,
+        "vehicle_id": "bus_0_9578.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 3380.2997311796466,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": -4.499999999999993,
+        "lane_id": ":1117_5_0",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 45.0,
+        "vehicle_id": "electric_bicycle_0_13536.0",
+        "tls_id": "demo_1",
+        "events": 1,
+        "distance_m": 26437.11071286338,
+        "time_since_phase_change_s": 20.0,
+        "acceleration_mps2": 0.34869229820324144,
+        "lane_id": "-52561_1",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 45.0,
+        "vehicle_id": "passenger_0_10064.0",
+        "tls_id": "demo_17",
+        "events": 1,
+        "distance_m": 2499.111000531627,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": -0.04184116906496332,
+        "lane_id": "-52229.123_3",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 45.0,
+        "vehicle_id": "passenger_0_12961.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 10.153981676475695,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": -2.277956892880355,
+        "lane_id": "-56004_3",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 45.0,
+        "vehicle_id": "passenger_0_19059.0",
+        "tls_id": "demo_1",
+        "events": 1,
+        "distance_m": 48266.42100027932,
+        "time_since_phase_change_s": 20.0,
+        "acceleration_mps2": 0.0,
+        "lane_id": "-57058_0",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 45.0,
+        "vehicle_id": "passenger_0_23461.0",
+        "tls_id": "demo_15",
+        "events": 1,
+        "distance_m": 2539.7556242679034,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": -2.8008075506267804,
+        "lane_id": "-50049_0",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 45.0,
+        "vehicle_id": "passenger_0_23537.0",
+        "tls_id": "demo_10",
+        "events": 1,
+        "distance_m": 49549.831000271224,
+        "time_since_phase_change_s": 35.0,
+        "acceleration_mps2": 0.0,
+        "lane_id": "-50049_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 45.0,
+        "vehicle_id": "passenger_0_26281.0",
+        "tls_id": "demo_15",
+        "events": 1,
+        "distance_m": 4152.073361058958,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": 0.8707453816896304,
+        "lane_id": "-51108_1",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 45.0,
+        "vehicle_id": "passenger_0_3543.0",
+        "tls_id": "demo_12",
+        "events": 1,
+        "distance_m": 1.0010008157789656,
+        "time_since_phase_change_s": 35.0,
+        "acceleration_mps2": 0.0,
+        "lane_id": "-50293_2",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 45.0,
+        "vehicle_id": "passenger_0_5416.0",
+        "tls_id": "demo_2",
+        "events": 1,
+        "distance_m": 11142.045540859524,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": 1.7984790155198382,
+        "lane_id": "-57446_0",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 45.0,
+        "vehicle_id": "passenger_0_6713.0",
+        "tls_id": "demo_15",
+        "events": 1,
+        "distance_m": 4477.058646782324,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": -4.500000000000002,
+        "lane_id": "-49533_0",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 45.0,
+        "vehicle_id": "passenger_0_6814.0",
+        "tls_id": "demo_16",
+        "events": 1,
+        "distance_m": 5.4282435286698885,
+        "time_since_phase_change_s": 37.0,
+        "acceleration_mps2": -4.499999999999993,
+        "lane_id": "-50943_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 45.0,
+        "vehicle_id": "passenger_0_7053.0",
+        "tls_id": "demo_7",
+        "events": 1,
+        "distance_m": 67954.40625352052,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": 2.4940805517835507,
+        "lane_id": ":cluster_4240_4241_26_0",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 45.0,
+        "vehicle_id": "passenger_0_9447.0",
+        "tls_id": "demo_15",
+        "events": 1,
+        "distance_m": 774.5525985333727,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": 2.3131577939959236,
+        "lane_id": "-52559_1",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 45.0,
+        "vehicle_id": "passenger_0_9965.0",
+        "tls_id": "demo_14",
+        "events": 1,
+        "distance_m": 1021.6490646939868,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": 0.18619696726091206,
+        "lane_id": ":877_5_0",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 45.0,
+        "vehicle_id": "truck_0_1527.0",
+        "tls_id": "demo_8",
+        "events": 1,
+        "distance_m": 45296.29242243425,
+        "time_since_phase_change_s": 35.0,
+        "acceleration_mps2": 1.0807184170591277,
+        "lane_id": ":882_15_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 50.0,
+        "vehicle_id": "bus_0_20089.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 541.857729645379,
+        "time_since_phase_change_s": 12.0,
+        "acceleration_mps2": 0.9007884129881738,
+        "lane_id": "-57005_2",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 50.0,
+        "vehicle_id": "bus_0_8429.0",
+        "tls_id": "demo_2",
+        "events": 1,
+        "distance_m": 14.38349759114189,
+        "time_since_phase_change_s": 12.0,
+        "acceleration_mps2": -4.499999999999993,
+        "lane_id": "-51425_0",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 50.0,
+        "vehicle_id": "passenger_0_1015.0",
+        "tls_id": "demo_14",
+        "events": 1,
+        "distance_m": 18.471338494701442,
+        "time_since_phase_change_s": 12.0,
+        "acceleration_mps2": -4.392848908722193,
+        "lane_id": "-46539_0",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 50.0,
+        "vehicle_id": "passenger_0_11984.0",
+        "tls_id": "demo_16",
+        "events": 1,
+        "distance_m": 8.169213240238179,
+        "time_since_phase_change_s": 42.0,
+        "acceleration_mps2": -4.499999999999993,
+        "lane_id": "-55547_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 50.0,
+        "vehicle_id": "passenger_0_12813.0",
+        "tls_id": "demo_13",
+        "events": 1,
+        "distance_m": 3939.301746598405,
+        "time_since_phase_change_s": null,
+        "acceleration_mps2": -4.500000000000002,
+        "lane_id": "-56831_0",
+        "last_change_from_phase": null,
+        "last_change_to_phase": null
+      },
+      {
+        "time_s": 50.0,
+        "vehicle_id": "passenger_0_1708.0",
+        "tls_id": "demo_19",
+        "events": 1,
+        "distance_m": 522.1493631091645,
+        "time_since_phase_change_s": 42.0,
+        "acceleration_mps2": -1.990696416868194,
+        "lane_id": "-52229.123_3",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 50.0,
+        "vehicle_id": "passenger_0_17541.0",
+        "tls_id": "demo_5",
+        "events": 1,
+        "distance_m": 55103.89185447414,
+        "time_since_phase_change_s": 12.0,
+        "acceleration_mps2": 0.0,
+        "lane_id": ":4409_31_1",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 50.0,
+        "vehicle_id": "passenger_0_18069.0",
+        "tls_id": "demo_20",
+        "events": 1,
+        "distance_m": 6.871371380995129,
+        "time_since_phase_change_s": 42.0,
+        "acceleration_mps2": -4.388713247927614,
+        "lane_id": "-56836_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 50.0,
+        "vehicle_id": "passenger_0_23091.1",
+        "tls_id": "demo_11",
+        "events": 1,
+        "distance_m": 17.219126081400532,
+        "time_since_phase_change_s": 40.0,
+        "acceleration_mps2": -4.499999999999993,
+        "lane_id": "-57303_2",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 50.0,
+        "vehicle_id": "passenger_0_26030.0",
+        "tls_id": "demo_1",
+        "events": 1,
+        "distance_m": 55780.09858294008,
+        "time_since_phase_change_s": 25.0,
+        "acceleration_mps2": 2.5109027395024874,
+        "lane_id": "-49533_0",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 50.0,
+        "vehicle_id": "passenger_0_7165.0",
+        "tls_id": "demo_11",
+        "events": 1,
+        "distance_m": 1478.2557152353202,
+        "time_since_phase_change_s": 40.0,
+        "acceleration_mps2": 1.6268277685157884,
+        "lane_id": "-46824.679_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 50.0,
+        "vehicle_id": "passenger_0_9583.0",
+        "tls_id": "demo_15",
+        "events": 1,
+        "distance_m": 1.2030628332331617,
+        "time_since_phase_change_s": 12.0,
+        "acceleration_mps2": -4.499999999999993,
+        "lane_id": "-52227_3",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 50.0,
+        "vehicle_id": "passenger_0_9941.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 3321.7401975347625,
+        "time_since_phase_change_s": 12.0,
+        "acceleration_mps2": 2.286527024931271,
+        "lane_id": "-52975_1",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 55.0,
+        "vehicle_id": "bus_0_10212.0",
+        "tls_id": "demo_17",
+        "events": 1,
+        "distance_m": 2854.1003621724212,
+        "time_since_phase_change_s": 2.0,
+        "acceleration_mps2": 0.8112616849131804,
+        "lane_id": ":875_2_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 55.0,
+        "vehicle_id": "bus_0_21910.0",
+        "tls_id": "demo_2",
+        "events": 1,
+        "distance_m": 1282.9161912132138,
+        "time_since_phase_change_s": 2.0,
+        "acceleration_mps2": -4.499999999999993,
+        "lane_id": "-57227_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 55.0,
+        "vehicle_id": "bus_0_22311.0",
+        "tls_id": "demo_4",
+        "events": 1,
+        "distance_m": 0.3533368652674653,
+        "time_since_phase_change_s": 30.0,
+        "acceleration_mps2": -4.499999999999993,
+        "lane_id": "-57229_1",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 55.0,
+        "vehicle_id": "bus_0_25924.0",
+        "tls_id": "demo_16",
+        "events": 1,
+        "distance_m": 13.648785506986542,
+        "time_since_phase_change_s": 47.0,
+        "acceleration_mps2": -4.499999999999993,
+        "lane_id": "-57802_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 55.0,
+        "vehicle_id": "bus_0_6720.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 5318.938367067652,
+        "time_since_phase_change_s": 2.0,
+        "acceleration_mps2": 0.8787571958731899,
+        "lane_id": "-49533_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 55.0,
+        "vehicle_id": "passenger_0_12513.0",
+        "tls_id": "demo_19",
+        "events": 1,
+        "distance_m": 35.14088226241796,
+        "time_since_phase_change_s": 47.0,
+        "acceleration_mps2": -3.4346018046612414,
+        "lane_id": "-55837_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 55.0,
+        "vehicle_id": "passenger_0_13291.0",
+        "tls_id": "demo_15",
+        "events": 1,
+        "distance_m": 1.0010031121047973,
+        "time_since_phase_change_s": 2.0,
+        "acceleration_mps2": -4.5,
+        "lane_id": "-56026_2",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 55.0,
+        "vehicle_id": "passenger_0_20204.0",
+        "tls_id": "demo_16",
+        "events": 1,
+        "distance_m": 4254.352475810665,
+        "time_since_phase_change_s": 47.0,
+        "acceleration_mps2": -4.500000000000002,
+        "lane_id": ":52_7_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 55.0,
+        "vehicle_id": "passenger_0_22273.0",
+        "tls_id": "demo_4",
+        "events": 1,
+        "distance_m": 1.001000062731805,
+        "time_since_phase_change_s": 30.0,
+        "acceleration_mps2": 0.0,
+        "lane_id": "-57229_2",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 55.0,
+        "vehicle_id": "passenger_0_5416.0",
+        "tls_id": "demo_2",
+        "events": 1,
+        "distance_m": 11014.58426731248,
+        "time_since_phase_change_s": 2.0,
+        "acceleration_mps2": -4.499999999999993,
+        "lane_id": "-57446_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 55.0,
+        "vehicle_id": "truck_0_26034.0",
+        "tls_id": "demo_16",
+        "events": 1,
+        "distance_m": 42.09948150232643,
+        "time_since_phase_change_s": 47.0,
+        "acceleration_mps2": -3.7401576561124728,
+        "lane_id": "-57802_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 60.0,
+        "vehicle_id": "bus_0_306.0",
+        "tls_id": "demo_7",
+        "events": 1,
+        "distance_m": 9.558115841786957,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": -4.499999999999993,
+        "lane_id": "-46217_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 60.0,
+        "vehicle_id": "bus_0_9578.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 3233.7674509221756,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": -4.020487283512981,
+        "lane_id": "-46786_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 60.0,
+        "vehicle_id": "bus_0_9907.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 3570.6278828514896,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": 1.1186997503042129,
+        "lane_id": "-52229_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 60.0,
+        "vehicle_id": "passenger_0_11935.0",
+        "tls_id": "demo_16",
+        "events": 1,
+        "distance_m": 11.152914774036077,
+        "time_since_phase_change_s": 52.0,
+        "acceleration_mps2": -1.676240887173619,
+        "lane_id": "-55547_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 60.0,
+        "vehicle_id": "passenger_0_13075.0",
+        "tls_id": "demo_15",
+        "events": 1,
+        "distance_m": 3276.308171207334,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": 1.6405895697884176,
+        "lane_id": ":4409_38_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 60.0,
+        "vehicle_id": "passenger_0_14289.0",
+        "tls_id": "demo_8",
+        "events": 1,
+        "distance_m": 57410.41978960457,
+        "time_since_phase_change_s": 50.0,
+        "acceleration_mps2": 0.20046420905273976,
+        "lane_id": ":4306_36_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 60.0,
+        "vehicle_id": "passenger_0_19789.0",
+        "tls_id": "demo_16",
+        "events": 1,
+        "distance_m": 5405.196839378336,
+        "time_since_phase_change_s": 52.0,
+        "acceleration_mps2": 0.11566710011101655,
+        "lane_id": ":3637_4_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 60.0,
+        "vehicle_id": "passenger_0_20223.0",
+        "tls_id": "demo_8",
+        "events": 1,
+        "distance_m": 48186.71190639692,
+        "time_since_phase_change_s": 50.0,
+        "acceleration_mps2": 0.07864966904744364,
+        "lane_id": "-51032_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 60.0,
+        "vehicle_id": "passenger_0_20279.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 1.0010001744704908,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": -0.001239522032068856,
+        "lane_id": "-57077_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 60.0,
+        "vehicle_id": "passenger_0_23141.0",
+        "tls_id": "demo_15",
+        "events": 1,
+        "distance_m": 2560.315828748648,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": -2.952773345663884,
+        "lane_id": "-50049_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 60.0,
+        "vehicle_id": "passenger_0_23461.1",
+        "tls_id": "demo_15",
+        "events": 1,
+        "distance_m": 2778.67217151326,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": 0.9763173440704165,
+        "lane_id": ":3702_0_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 60.0,
+        "vehicle_id": "passenger_0_25912.0",
+        "tls_id": "demo_5",
+        "events": 1,
+        "distance_m": 8.913229711343902,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": -4.499999999999993,
+        "lane_id": "-57586_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 60.0,
+        "vehicle_id": "passenger_0_26857.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 10.88897973930429,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": -4.499999999999993,
+        "lane_id": "E7_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 60.0,
+        "vehicle_id": "passenger_0_280.0",
+        "tls_id": "demo_7",
+        "events": 1,
+        "distance_m": 37.33986600034223,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": -3.5207985010265475,
+        "lane_id": "-46217_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 60.0,
+        "vehicle_id": "passenger_0_2805.0",
+        "tls_id": "demo_17",
+        "events": 1,
+        "distance_m": 709.1010000210479,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": 0.0,
+        "lane_id": "-57314.177_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 60.0,
+        "vehicle_id": "passenger_0_6697.0",
+        "tls_id": "demo_15",
+        "events": 1,
+        "distance_m": 4341.493295351354,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": -0.39798753026407674,
+        "lane_id": "-50897_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 60.0,
+        "vehicle_id": "passenger_0_9447.0",
+        "tls_id": "demo_15",
+        "events": 1,
+        "distance_m": 582.5411657309058,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": -4.500000000000002,
+        "lane_id": "-52559_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 60.0,
+        "vehicle_id": "passenger_0_9584.0",
+        "tls_id": "demo_16",
+        "events": 1,
+        "distance_m": 4449.288453633231,
+        "time_since_phase_change_s": 52.0,
+        "acceleration_mps2": 1.9977792447432918,
+        "lane_id": "-46528_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 60.0,
+        "vehicle_id": "passenger_0_9965.0",
+        "tls_id": "demo_14",
+        "events": 1,
+        "distance_m": 836.8061660730912,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": 2.599999999999998,
+        "lane_id": "-46524_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 65.0,
+        "vehicle_id": "bus_0_6217.0",
+        "tls_id": "demo_16",
+        "events": 1,
+        "distance_m": 39.229828983288854,
+        "time_since_phase_change_s": 57.0,
+        "acceleration_mps2": -3.201669927504902,
+        "lane_id": "-50930_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 65.0,
+        "vehicle_id": "electric_bicycle_0_3490.0",
+        "tls_id": "demo_12",
+        "events": 1,
+        "distance_m": 2.7803191141627224,
+        "time_since_phase_change_s": 55.0,
+        "acceleration_mps2": -2.9999999999999982,
+        "lane_id": "-50293_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 65.0,
+        "vehicle_id": "passenger_0_13342.0",
+        "tls_id": "demo_15",
+        "events": 1,
+        "distance_m": 20.06149185402265,
+        "time_since_phase_change_s": 12.0,
+        "acceleration_mps2": -3.3324750781329193,
+        "lane_id": "-56026_2",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 65.0,
+        "vehicle_id": "passenger_0_13514.0",
+        "tls_id": "demo_17",
+        "events": 1,
+        "distance_m": 8.800369960564808,
+        "time_since_phase_change_s": 12.0,
+        "acceleration_mps2": -4.494268388294156,
+        "lane_id": "-56184_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 65.0,
+        "vehicle_id": "passenger_0_1367.0",
+        "tls_id": "demo_14",
+        "events": 1,
+        "distance_m": 1.0010009608909627,
+        "time_since_phase_change_s": 12.0,
+        "acceleration_mps2": 0.0,
+        "lane_id": "-46785_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 65.0,
+        "vehicle_id": "passenger_0_14353.0",
+        "tls_id": "demo_11",
+        "events": 1,
+        "distance_m": 1.0010002335486519,
+        "time_since_phase_change_s": 55.0,
+        "acceleration_mps2": 0.0,
+        "lane_id": "-56346_2",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 65.0,
+        "vehicle_id": "passenger_0_17631.0",
+        "tls_id": "demo_15",
+        "events": 1,
+        "distance_m": 3715.1910000002,
+        "time_since_phase_change_s": 12.0,
+        "acceleration_mps2": 0.0,
+        "lane_id": "-56831_2",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 65.0,
+        "vehicle_id": "passenger_0_19059.0",
+        "tls_id": "demo_1",
+        "events": 1,
+        "distance_m": 48176.80139704167,
+        "time_since_phase_change_s": 40.0,
+        "acceleration_mps2": 0.19544306050519822,
+        "lane_id": "-57812_0",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 65.0,
+        "vehicle_id": "passenger_0_20271.0",
+        "tls_id": "demo_10",
+        "events": 1,
+        "distance_m": 51736.891461959225,
+        "time_since_phase_change_s": 55.0,
+        "acceleration_mps2": 2.5578965591266645,
+        "lane_id": "-51032_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 65.0,
+        "vehicle_id": "passenger_0_22592.0",
+        "tls_id": "demo_8",
+        "events": 1,
+        "distance_m": 5975.1636080678245,
+        "time_since_phase_change_s": 55.0,
+        "acceleration_mps2": 2.008512309892101,
+        "lane_id": "-57113_2",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 65.0,
+        "vehicle_id": "passenger_0_23966.0",
+        "tls_id": "demo_16",
+        "events": 1,
+        "distance_m": 5401.891000485709,
+        "time_since_phase_change_s": 57.0,
+        "acceleration_mps2": 0.0,
+        "lane_id": "-57073_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 65.0,
+        "vehicle_id": "passenger_0_26030.0",
+        "tls_id": "demo_1",
+        "events": 1,
+        "distance_m": 55605.093099084595,
+        "time_since_phase_change_s": 40.0,
+        "acceleration_mps2": 2.599999999999998,
+        "lane_id": "-49533_0",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 65.0,
+        "vehicle_id": "passenger_0_26090.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 4484.601128068476,
+        "time_since_phase_change_s": 12.0,
+        "acceleration_mps2": 0.5600206920875372,
+        "lane_id": "-57760_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 65.0,
+        "vehicle_id": "passenger_0_26915.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 5.102233375112974,
+        "time_since_phase_change_s": 12.0,
+        "acceleration_mps2": -4.500000000000002,
+        "lane_id": "E7_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 65.0,
+        "vehicle_id": "passenger_0_4189.0",
+        "tls_id": "demo_6",
+        "events": 1,
+        "distance_m": 3.224548855366635,
+        "time_since_phase_change_s": 57.0,
+        "acceleration_mps2": -4.500000000000002,
+        "lane_id": "-50334_2",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 65.0,
+        "vehicle_id": "passenger_0_5032.0",
+        "tls_id": "demo_8",
+        "events": 1,
+        "distance_m": 7612.41665116638,
+        "time_since_phase_change_s": 55.0,
+        "acceleration_mps2": 0.524439933523535,
+        "lane_id": ":4179_21_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 65.0,
+        "vehicle_id": "passenger_0_5357.0",
+        "tls_id": "demo_10",
+        "events": 1,
+        "distance_m": 13.552327233945675,
+        "time_since_phase_change_s": 55.0,
+        "acceleration_mps2": -4.499999999999993,
+        "lane_id": "-50758_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 65.0,
+        "vehicle_id": "passenger_0_6805.0",
+        "tls_id": "demo_16",
+        "events": 1,
+        "distance_m": 1.645685901929781,
+        "time_since_phase_change_s": 57.0,
+        "acceleration_mps2": 2.599999999999998,
+        "lane_id": "-50943_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 65.0,
+        "vehicle_id": "passenger_0_6814.0",
+        "tls_id": "demo_17",
+        "events": 1,
+        "distance_m": 10428.405215294631,
+        "time_since_phase_change_s": 12.0,
+        "acceleration_mps2": 1.7873586690984666,
+        "lane_id": "-50897_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 65.0,
+        "vehicle_id": "passenger_0_6847.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 5004.443518303284,
+        "time_since_phase_change_s": 12.0,
+        "acceleration_mps2": 2.0420596861280504,
+        "lane_id": ":4225_5_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 65.0,
+        "vehicle_id": "passenger_0_6913.0",
+        "tls_id": "demo_15",
+        "events": 1,
+        "distance_m": 5258.205839014096,
+        "time_since_phase_change_s": 12.0,
+        "acceleration_mps2": -4.500000000000002,
+        "lane_id": "-50942_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 65.0,
+        "vehicle_id": "passenger_0_9423.0",
+        "tls_id": "demo_14",
+        "events": 1,
+        "distance_m": 1.0010003105184921,
+        "time_since_phase_change_s": 12.0,
+        "acceleration_mps2": 0.0,
+        "lane_id": "-52216_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 65.0,
+        "vehicle_id": "passenger_0_9583.0",
+        "tls_id": "demo_16",
+        "events": 1,
+        "distance_m": 4632.921455011826,
+        "time_since_phase_change_s": 57.0,
+        "acceleration_mps2": -4.499999999999993,
+        "lane_id": "-46786_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 65.0,
+        "vehicle_id": "passenger_0_9941.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 3135.0017354311626,
+        "time_since_phase_change_s": 12.0,
+        "acceleration_mps2": 1.1053707571933025,
+        "lane_id": ":1357_26_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 65.0,
+        "vehicle_id": "truck_0_21077.0",
+        "tls_id": "demo_9",
+        "events": 1,
+        "distance_m": 1.0010007890720303,
+        "time_since_phase_change_s": 42.0,
+        "acceleration_mps2": -0.0018787690746867904,
+        "lane_id": "-57214_3",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 70.0,
+        "vehicle_id": "bus_0_10212.0",
+        "tls_id": "demo_17",
+        "events": 1,
+        "distance_m": 2670.8484173508623,
+        "time_since_phase_change_s": 2.0,
+        "acceleration_mps2": -4.499999999999993,
+        "lane_id": "-52975_1",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 70.0,
+        "vehicle_id": "bus_0_20089.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 289.3501280929413,
+        "time_since_phase_change_s": 17.0,
+        "acceleration_mps2": -4.499999999999999,
+        "lane_id": "-57005_2",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 70.0,
+        "vehicle_id": "bus_0_6720.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 5146.487717541233,
+        "time_since_phase_change_s": 17.0,
+        "acceleration_mps2": 1.200000000000001,
+        "lane_id": "-49533_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 70.0,
+        "vehicle_id": "electric_bicycle_0_12310.0",
+        "tls_id": "demo_16",
+        "events": 1,
+        "distance_m": 18.450035937028133,
+        "time_since_phase_change_s": 62.0,
+        "acceleration_mps2": -1.1947501031684205,
+        "lane_id": "-55547_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 70.0,
+        "vehicle_id": "electric_bicycle_0_13536.0",
+        "tls_id": "demo_1",
+        "events": 1,
+        "distance_m": 26264.969960290407,
+        "time_since_phase_change_s": 45.0,
+        "acceleration_mps2": -2.9999999999999982,
+        "lane_id": "-52561_1",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 70.0,
+        "vehicle_id": "passenger_0_1015.0",
+        "tls_id": "demo_1",
+        "events": 1,
+        "distance_m": 46138.23889572141,
+        "time_since_phase_change_s": 45.0,
+        "acceleration_mps2": -3.3496335169598623,
+        "lane_id": "-52559_1",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 70.0,
+        "vehicle_id": "passenger_0_10255.0",
+        "tls_id": "demo_15",
+        "events": 1,
+        "distance_m": 1.0010000817570983,
+        "time_since_phase_change_s": 2.0,
+        "acceleration_mps2": 0.0,
+        "lane_id": "-52560_1",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 70.0,
+        "vehicle_id": "passenger_0_12310.0",
+        "tls_id": "demo_11",
+        "events": 1,
+        "distance_m": 11282.578077520036,
+        "time_since_phase_change_s": 0.0,
+        "acceleration_mps2": -4.499999999999993,
+        "lane_id": "-46535_1",
+        "last_change_from_phase": 3,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 70.0,
+        "vehicle_id": "passenger_0_1367.0",
+        "tls_id": "demo_14",
+        "events": 1,
+        "distance_m": 0.10100020037955915,
+        "time_since_phase_change_s": 2.0,
+        "acceleration_mps2": 0.0,
+        "lane_id": "-46785_1",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 70.0,
+        "vehicle_id": "passenger_0_15129.0",
+        "tls_id": "demo_1",
+        "events": 1,
+        "distance_m": 2.937207285534299,
+        "time_since_phase_change_s": 45.0,
+        "acceleration_mps2": 2.599999999999998,
+        "lane_id": "-56384_0",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 70.0,
+        "vehicle_id": "passenger_0_15354.0",
+        "tls_id": "demo_5",
+        "events": 1,
+        "distance_m": 5.896340172876464,
+        "time_since_phase_change_s": 2.0,
+        "acceleration_mps2": -4.499999999999993,
+        "lane_id": "-56392_1",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 70.0,
+        "vehicle_id": "passenger_0_1586.0",
+        "tls_id": "demo_15",
+        "events": 1,
+        "distance_m": 12.911041124674568,
+        "time_since_phase_change_s": 2.0,
+        "acceleration_mps2": -4.019745033030695,
+        "lane_id": "-46787_1",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 70.0,
+        "vehicle_id": "passenger_0_17541.0",
+        "tls_id": "demo_5",
+        "events": 1,
+        "distance_m": 54880.42274545134,
+        "time_since_phase_change_s": 2.0,
+        "acceleration_mps2": -4.500000000000002,
+        "lane_id": "-56009_1",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 70.0,
+        "vehicle_id": "passenger_0_18735.0",
+        "tls_id": "demo_15",
+        "events": 1,
+        "distance_m": 3591.1384130101437,
+        "time_since_phase_change_s": 2.0,
+        "acceleration_mps2": -4.361532362933875,
+        "lane_id": ":4409_4_0",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 70.0,
+        "vehicle_id": "passenger_0_19045.0",
+        "tls_id": "demo_8",
+        "events": 1,
+        "distance_m": 47942.449709956585,
+        "time_since_phase_change_s": 60.0,
+        "acceleration_mps2": 1.65401182603091,
+        "lane_id": "-57812_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 70.0,
+        "vehicle_id": "passenger_0_20253.0",
+        "tls_id": "demo_18",
+        "events": 2,
+        "distance_m": 20.347107597760953,
+        "time_since_phase_change_s": 17.0,
+        "acceleration_mps2": -3.1323693254739116,
+        "lane_id": "-57077_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 70.0,
+        "vehicle_id": "passenger_0_20497.0",
+        "tls_id": "demo_8",
+        "events": 1,
+        "distance_m": 4.3662734967647765,
+        "time_since_phase_change_s": 60.0,
+        "acceleration_mps2": -4.500000000000002,
+        "lane_id": "-57109_3",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 70.0,
+        "vehicle_id": "passenger_0_2308.0",
+        "tls_id": "demo_11",
+        "events": 1,
+        "distance_m": 8173.454607240983,
+        "time_since_phase_change_s": 0.0,
+        "acceleration_mps2": 1.668736595031799,
+        "lane_id": "-56458_1",
+        "last_change_from_phase": 3,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 70.0,
+        "vehicle_id": "passenger_0_23091.2",
+        "tls_id": "demo_11",
+        "events": 1,
+        "distance_m": 31.922507431777376,
+        "time_since_phase_change_s": 0.0,
+        "acceleration_mps2": -3.3667463208603365,
+        "lane_id": "-57303_2",
+        "last_change_from_phase": 3,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 70.0,
+        "vehicle_id": "passenger_0_26090.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 4437.874387292867,
+        "time_since_phase_change_s": 17.0,
+        "acceleration_mps2": -0.4666528675239512,
+        "lane_id": ":4225_5_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 70.0,
+        "vehicle_id": "passenger_0_26281.0",
+        "tls_id": "demo_15",
+        "events": 1,
+        "distance_m": 3743.9186138458635,
+        "time_since_phase_change_s": 2.0,
+        "acceleration_mps2": -4.499999999999993,
+        "lane_id": ":4287_20_0",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 70.0,
+        "vehicle_id": "passenger_0_5490.0",
+        "tls_id": "demo_10",
+        "events": 1,
+        "distance_m": 9.033101181917687,
+        "time_since_phase_change_s": 0.0,
+        "acceleration_mps2": -0.9391743810505315,
+        "lane_id": "-50758_1",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 70.0,
+        "vehicle_id": "passenger_0_6713.0",
+        "tls_id": "demo_15",
+        "events": 1,
+        "distance_m": 4168.751825723651,
+        "time_since_phase_change_s": 2.0,
+        "acceleration_mps2": 2.599999999999998,
+        "lane_id": "-50896_1",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 70.0,
+        "vehicle_id": "passenger_0_6845.0",
+        "tls_id": "demo_13",
+        "events": 1,
+        "distance_m": 5333.630344950259,
+        "time_since_phase_change_s": null,
+        "acceleration_mps2": -0.47817200734280085,
+        "lane_id": ":3279_20_0",
+        "last_change_from_phase": null,
+        "last_change_to_phase": null
+      },
+      {
+        "time_s": 70.0,
+        "vehicle_id": "passenger_0_7053.0",
+        "tls_id": "demo_7",
+        "events": 1,
+        "distance_m": 67618.72377363751,
+        "time_since_phase_change_s": 2.0,
+        "acceleration_mps2": 0.17821703734807848,
+        "lane_id": ":4287_10_0",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 70.0,
+        "vehicle_id": "passenger_0_8921.0",
+        "tls_id": "demo_19",
+        "events": 1,
+        "distance_m": 1.0010000428821115,
+        "time_since_phase_change_s": 2.0,
+        "acceleration_mps2": 0.0,
+        "lane_id": "-52215_1",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 70.0,
+        "vehicle_id": "passenger_0_9526.0",
+        "tls_id": "demo_14",
+        "events": 1,
+        "distance_m": 16.50554111485414,
+        "time_since_phase_change_s": 2.0,
+        "acceleration_mps2": -1.2188976653491412,
+        "lane_id": "-52216_1",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 70.0,
+        "vehicle_id": "truck_0_1527.0",
+        "tls_id": "demo_8",
+        "events": 1,
+        "distance_m": 44991.18612074401,
+        "time_since_phase_change_s": 60.0,
+        "acceleration_mps2": 0.877271385374474,
+        "lane_id": "-55857_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 70.0,
+        "vehicle_id": "truck_0_6533.0",
+        "tls_id": "demo_16",
+        "events": 1,
+        "distance_m": 39.48137757564487,
+        "time_since_phase_change_s": 62.0,
+        "acceleration_mps2": -1.2861036572964668,
+        "lane_id": "-50930_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 75.0,
+        "vehicle_id": "bus_0_1292.0",
+        "tls_id": "demo_11",
+        "events": 1,
+        "distance_m": 13091.160880343916,
+        "time_since_phase_change_s": 5.0,
+        "acceleration_mps2": 1.200000000000001,
+        "lane_id": "-52219_0",
+        "last_change_from_phase": 3,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 75.0,
+        "vehicle_id": "bus_0_14258.0",
+        "tls_id": "demo_11",
+        "events": 1,
+        "distance_m": 1.2092813712378216,
+        "time_since_phase_change_s": 5.0,
+        "acceleration_mps2": -4.499999999999999,
+        "lane_id": "-56346_1",
+        "last_change_from_phase": 3,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 75.0,
+        "vehicle_id": "bus_0_9907.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 3388.2881611267157,
+        "time_since_phase_change_s": 22.0,
+        "acceleration_mps2": -4.500000000000002,
+        "lane_id": "-52229.123_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 75.0,
+        "vehicle_id": "passenger_0_10262.0",
+        "tls_id": "demo_15",
+        "events": 1,
+        "distance_m": 18.861585053035213,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": -2.8790993626637107,
+        "lane_id": "-52560_1",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 75.0,
+        "vehicle_id": "passenger_0_11525.0",
+        "tls_id": "demo_8",
+        "events": 1,
+        "distance_m": 1.001000511194846,
+        "time_since_phase_change_s": 65.0,
+        "acceleration_mps2": 0.0,
+        "lane_id": "-54807_3",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 75.0,
+        "vehicle_id": "passenger_0_12963.1",
+        "tls_id": "demo_16",
+        "events": 1,
+        "distance_m": 5105.372520715044,
+        "time_since_phase_change_s": 67.0,
+        "acceleration_mps2": 2.3826525578508218,
+        "lane_id": "-57058_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 75.0,
+        "vehicle_id": "passenger_0_13075.0",
+        "tls_id": "demo_15",
+        "events": 1,
+        "distance_m": 3265.8131153823865,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": 1.8919107617577602,
+        "lane_id": "-51032_1",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 75.0,
+        "vehicle_id": "passenger_0_13108.0",
+        "tls_id": "demo_13",
+        "events": 2,
+        "distance_m": 2944.457701279615,
+        "time_since_phase_change_s": null,
+        "acceleration_mps2": 2.599999999999998,
+        "lane_id": ":4409_22_0",
+        "last_change_from_phase": null,
+        "last_change_to_phase": null
+      },
+      {
+        "time_s": 75.0,
+        "vehicle_id": "passenger_0_13298.0",
+        "tls_id": "demo_17",
+        "events": 1,
+        "distance_m": 2707.4474628153516,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": 1.9238470800686613,
+        "lane_id": "-46524_0",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 75.0,
+        "vehicle_id": "passenger_0_1372.0",
+        "tls_id": "demo_11",
+        "events": 1,
+        "distance_m": 13117.207035928515,
+        "time_since_phase_change_s": 5.0,
+        "acceleration_mps2": -3.49816128634842,
+        "lane_id": "-52219_0",
+        "last_change_from_phase": 3,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 75.0,
+        "vehicle_id": "passenger_0_1457.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 3209.2501587342567,
+        "time_since_phase_change_s": 22.0,
+        "acceleration_mps2": -0.20678726499900435,
+        "lane_id": ":882_12_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 75.0,
+        "vehicle_id": "passenger_0_16818.0",
+        "tls_id": "demo_7",
+        "events": 2,
+        "distance_m": 12314.075237066003,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": 1.3588340924587072,
+        "lane_id": ":3935_25_0",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 75.0,
+        "vehicle_id": "passenger_0_16822.0",
+        "tls_id": "demo_10",
+        "events": 1,
+        "distance_m": 8378.107358158783,
+        "time_since_phase_change_s": 5.0,
+        "acceleration_mps2": 1.5000173186184895,
+        "lane_id": ":3935_25_0",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 75.0,
+        "vehicle_id": "passenger_0_17567.0",
+        "tls_id": "demo_18",
+        "events": 1,
+        "distance_m": 2.5661491006815424,
+        "time_since_phase_change_s": 22.0,
+        "acceleration_mps2": -4.500000000000002,
+        "lane_id": "-56830_3",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 75.0,
+        "vehicle_id": "passenger_0_20223.0",
+        "tls_id": "demo_8",
+        "events": 1,
+        "distance_m": 48005.80207364218,
+        "time_since_phase_change_s": 65.0,
+        "acceleration_mps2": 0.0,
+        "lane_id": ":51_14_0",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 75.0,
+        "vehicle_id": "passenger_0_20271.0",
+        "tls_id": "demo_10",
+        "events": 1,
+        "distance_m": 51603.50904303913,
+        "time_since_phase_change_s": 5.0,
+        "acceleration_mps2": -3.5527609809084915,
+        "lane_id": "-51032_1",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 75.0,
+        "vehicle_id": "passenger_0_22266.0",
+        "tls_id": "demo_4",
+        "events": 1,
+        "distance_m": 23.013110618674432,
+        "time_since_phase_change_s": 50.0,
+        "acceleration_mps2": -1.549477941718207,
+        "lane_id": "-57229_2",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 75.0,
+        "vehicle_id": "passenger_0_22272.0",
+        "tls_id": "demo_4",
+        "events": 1,
+        "distance_m": 8.836946420525692,
+        "time_since_phase_change_s": 50.0,
+        "acceleration_mps2": -0.2734700118492661,
+        "lane_id": "-57229_2",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 3
+      },
+      {
+        "time_s": 75.0,
+        "vehicle_id": "passenger_0_5447.0",
+        "tls_id": "demo_10",
+        "events": 1,
+        "distance_m": 44.64318609289313,
+        "time_since_phase_change_s": 5.0,
+        "acceleration_mps2": -4.000471461634145,
+        "lane_id": "-50758_1",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 75.0,
+        "vehicle_id": "passenger_0_7103.0",
+        "tls_id": "demo_13",
+        "events": 1,
+        "distance_m": 8032.86386860512,
+        "time_since_phase_change_s": null,
+        "acceleration_mps2": 1.9894844920840127,
+        "lane_id": ":3279_21_0",
+        "last_change_from_phase": null,
+        "last_change_to_phase": null
+      },
+      {
+        "time_s": 75.0,
+        "vehicle_id": "passenger_0_9526.0",
+        "tls_id": "demo_5",
+        "events": 1,
+        "distance_m": 52584.184571429716,
+        "time_since_phase_change_s": 7.0,
+        "acceleration_mps2": 2.191312419692988,
+        "lane_id": "-52559_1",
+        "last_change_from_phase": 2,
+        "last_change_to_phase": 1
+      },
+      {
+        "time_s": 75.0,
+        "vehicle_id": "passenger_0_9584.0",
+        "tls_id": "demo_16",
+        "events": 1,
+        "distance_m": 4414.68151524967,
+        "time_since_phase_change_s": 67.0,
+        "acceleration_mps2": 1.7104383031837678,
+        "lane_id": "-46527_1",
+        "last_change_from_phase": 1,
+        "last_change_to_phase": 2
+      },
+      {
+        "time_s": 75.0,
+        "vehicle_id": "truck_0_26034.0",
+        "tls_id": "demo_13",
+        "events": 1,
+        "distance_m": 5035.547167695558,
+        "time_since_phase_change_s": null,
+        "acceleration_mps2": -4.499999999999993,
+        "lane_id": "-49533_0",
+        "last_change_from_phase": null,
+        "last_change_to_phase": null
+      }
+    ],
+    "pressure_shield_decisions": 20,
+    "pressure_shield_candidate_actions": 1033,
+    "pressure_shield_allowed_actions": 1033,
+    "pressure_shield_filtered_actions": 0,
+    "pressure_shield_filter_rate": 0.0,
+    "pressure_shield_mean_allowed_actions": 2.5825,
+    "selected_pressure_regret_mean": 0.030805353781252053,
+    "selected_pressure_regret_p95": 0.1504668090492485,
+    "selected_pressure_regret_max": 0.6376730082556605,
+    "selected_pressure_regret_positive_count": 164,
+    "maxpressure_reference_disagreement_count": 192,
+    "maxpressure_reference_disagreement_rate": 0.48,
+    "maxpressure_reference_disagreement_events": [
+      {
+        "time_s": 5.0,
+        "tls_id": "demo_1",
+        "selected_phase": 2,
+        "reference_phase": 1,
+        "best_pressure": 0.005753276403993368,
+        "selected_pressure": 0.005753276403993368,
+        "reference_pressure": 0.005753276403993368,
+        "pressure_regret": 0.0
+      },
+      {
+        "time_s": 5.0,
+        "tls_id": "demo_10",
+        "selected_phase": 2,
+        "reference_phase": 1,
+        "best_pressure": 0.0,
+        "selected_pressure": 0.0,
+        "reference_pressure": 0.0,
+        "pressure_regret": 0.0
+      },
+      {
+        "time_s": 5.0,
+        "tls_id": "demo_11",
+        "selected_phase": 3,
+        "reference_phase": 1,
+        "best_pressure": 0.0,
+        "selected_pressure": 0.0,
+        "reference_pressure": 0.0,
+        "pressure_regret": 0.0
+      },
+      {
+        "time_s": 5.0,
+        "tls_id": "demo_12",
+        "selected_phase": 3,
+        "reference_phase": 1,
+        "best_pressure": 0.0,
+        "selected_pressure": 0.0,
+        "reference_pressure": 0.0,
+        "pressure_regret": 0.0
+      },
+      {
+        "time_s": 5.0,
+        "tls_id": "demo_14",
+        "selected_phase": 2,
+        "reference_phase": 1,
+        "best_pressure": 0.0,
+        "selected_pressure": 0.0,
+        "reference_pressure": 0.0,
+        "pressure_regret": 0.0
+      },
+      {
+        "time_s": 5.0,
+        "tls_id": "demo_17",
+        "selected_phase": 2,
+        "reference_phase": 1,
+        "best_pressure": 0.08223684132099152,
+        "selected_pressure": 0.028450312092900276,
+        "reference_pressure": 0.08223684132099152,
+        "pressure_regret": 0.05378652922809124
+      },
+      {
+        "time_s": 5.0,
+        "tls_id": "demo_18",
+        "selected_phase": 2,
+        "reference_phase": 1,
+        "best_pressure": 0.1119205430150032,
+        "selected_pressure": 0.060527801513671875,
+        "reference_pressure": 0.1119205430150032,
+        "pressure_regret": 0.05139274150133133
+      },
+      {
+        "time_s": 5.0,
+        "tls_id": "demo_19",
+        "selected_phase": 2,
+        "reference_phase": 1,
+        "best_pressure": 0.062318239361047745,
+        "selected_pressure": 0.04154549166560173,
+        "reference_pressure": 0.062318239361047745,
+        "pressure_regret": 0.020772747695446014
+      },
+      {
+        "time_s": 5.0,
+        "tls_id": "demo_2",
+        "selected_phase": 2,
+        "reference_phase": 1,
+        "best_pressure": 0.0,
+        "selected_pressure": 0.0,
+        "reference_pressure": 0.0,
+        "pressure_regret": 0.0
+      },
+      {
+        "time_s": 5.0,
+        "tls_id": "demo_20",
+        "selected_phase": 3,
+        "reference_phase": 1,
+        "best_pressure": 0.0,
+        "selected_pressure": 0.0,
+        "reference_pressure": 0.0,
+        "pressure_regret": 0.0
+      },
+      {
+        "time_s": 5.0,
+        "tls_id": "demo_3",
+        "selected_phase": 2,
+        "reference_phase": 1,
+        "best_pressure": 0.003529241541400552,
+        "selected_pressure": 0.001764620770700276,
+        "reference_pressure": 0.003529241541400552,
+        "pressure_regret": 0.001764620770700276
+      },
+      {
+        "time_s": 5.0,
+        "tls_id": "demo_4",
+        "selected_phase": 2,
+        "reference_phase": 1,
+        "best_pressure": 0.0,
+        "selected_pressure": 0.0,
+        "reference_pressure": 0.0,
+        "pressure_regret": 0.0
+      },
+      {
+        "time_s": 5.0,
+        "tls_id": "demo_5",
+        "selected_phase": 2,
+        "reference_phase": 1,
+        "best_pressure": 0.0,
+        "selected_pressure": 0.0,
+        "reference_pressure": 0.0,
+        "pressure_regret": 0.0
+      },
+      {
+        "time_s": 5.0,
+        "tls_id": "demo_6",
+        "selected_phase": 3,
+        "reference_phase": 1,
+        "best_pressure": 0.0,
+        "selected_pressure": 0.0,
+        "reference_pressure": 0.0,
+        "pressure_regret": 0.0
+      },
+      {
+        "time_s": 5.0,
+        "tls_id": "demo_7",
+        "selected_phase": 2,
+        "reference_phase": 1,
+        "best_pressure": 0.0,
+        "selected_pressure": 0.0,
+        "reference_pressure": 0.0,
+        "pressure_regret": 0.0
+      },
+      {
+        "time_s": 5.0,
+        "tls_id": "demo_8",
+        "selected_phase": 3,
+        "reference_phase": 1,
+        "best_pressure": 0.0,
+        "selected_pressure": 0.0,
+        "reference_pressure": 0.0,
+        "pressure_regret": 0.0
+      },
+      {
+        "time_s": 5.0,
+        "tls_id": "demo_9",
+        "selected_phase": 2,
+        "reference_phase": 1,
+        "best_pressure": 0.0,
+        "selected_pressure": 0.0,
+        "reference_pressure": 0.0,
+        "pressure_regret": 0.0
+      },
+      {
+        "time_s": 20.0,
+        "tls_id": "demo_1",
+        "selected_phase": 3,
+        "reference_phase": 1,
+        "best_pressure": 0.017259828746318817,
+        "selected_pressure": 0.005753276403993368,
+        "reference_pressure": 0.017259828746318817,
+        "pressure_regret": 0.011506552342325449
+      },
+      {
+        "time_s": 20.0,
+        "tls_id": "demo_10",
+        "selected_phase": 2,
+        "reference_phase": 1,
+        "best_pressure": -0.023129943758249283,
+        "selected_pressure": -0.046259887516498566,
+        "reference_pressure": -0.023129943758249283,
+        "pressure_regret": 0.023129943758249283
+      },
+      {
+        "time_s": 20.0,
+        "tls_id": "demo_12",
+        "selected_phase": 3,
+        "reference_phase": 4,
+        "best_pressure": 0.11230907589197159,
+        "selected_pressure": 0.0,
+        "reference_pressure": 0.11230907589197159,
+        "pressure_regret": 0.11230907589197159
+      },
+      {
+        "time_s": 20.0,
+        "tls_id": "demo_14",
+        "selected_phase": 2,
+        "reference_phase": 1,
+        "best_pressure": 0.07293946295976639,
+        "selected_pressure": 0.0,
+        "reference_pressure": 0.07293946295976639,
+        "pressure_regret": 0.07293946295976639
+      },
+      {
+        "time_s": 20.0,
+        "tls_id": "demo_15",
+        "selected_phase": 2,
+        "reference_phase": 1,
+        "best_pressure": -0.04903468117117882,
+        "selected_pressure": -0.0984940305352211,
+        "reference_pressure": -0.04903468117117882,
+        "pressure_regret": 0.04945934936404228
+      },
+      {
+        "time_s": 20.0,
+        "tls_id": "demo_17",
+        "selected_phase": 2,
+        "reference_phase": 1,
+        "best_pressure": 0.0,
+        "selected_pressure": -0.1360233724117279,
+        "reference_pressure": 0.0,
+        "pressure_regret": 0.1360233724117279
+      },
+      {
+        "time_s": 20.0,
+        "tls_id": "demo_18",
+        "selected_phase": 2,
+        "reference_phase": 1,
+        "best_pressure": 0.11751696467399597,
+        "selected_pressure": -0.08805400878190994,
+        "reference_pressure": 0.11751696467399597,
+        "pressure_regret": 0.20557097345590591
+      },
+      {
+        "time_s": 20.0,
+        "tls_id": "demo_19",
+        "selected_phase": 2,
+        "reference_phase": 1,
+        "best_pressure": -0.006780028343200684,
+        "selected_pressure": -0.048325520008802414,
+        "reference_pressure": -0.006780028343200684,
+        "pressure_regret": 0.04154549166560173
+      },
+      {
+        "time_s": 20.0,
+        "tls_id": "demo_3",
+        "selected_phase": 2,
+        "reference_phase": 1,
+        "best_pressure": 0.003529241541400552,
+        "selected_pressure": 0.001764620770700276,
+        "reference_pressure": 0.003529241541400552,
+        "pressure_regret": 0.001764620770700276
+      },
+      {
+        "time_s": 20.0,
+        "tls_id": "demo_4",
+        "selected_phase": 3,
+        "reference_phase": 1,
+        "best_pressure": 0.019280577078461647,
+        "selected_pressure": 0.0064268591813743114,
+        "reference_pressure": 0.019280577078461647,
+        "pressure_regret": 0.012853717897087336
+      },
+      {
+        "time_s": 20.0,
+        "tls_id": "demo_5",
+        "selected_phase": 2,
+        "reference_phase": 1,
+        "best_pressure": 0.30553221702575684,
+        "selected_pressure": 0.06534239649772644,
+        "reference_pressure": 0.30553221702575684,
+        "pressure_regret": 0.2401898205280304
+      },
+      {
+        "time_s": 20.0,
+        "tls_id": "demo_9",
+        "selected_phase": 3,
+        "reference_phase": 2,
+        "best_pressure": 0.0,
+        "selected_pressure": 0.0,
+        "reference_pressure": 0.0,
+        "pressure_regret": 0.0
+      },
+      {
+        "time_s": 35.0,
+        "tls_id": "demo_11",
+        "selected_phase": 3,
+        "reference_phase": 1,
+        "best_pressure": 0.0598730705678463,
+        "selected_pressure": 0.0,
+        "reference_pressure": 0.0598730705678463,
+        "pressure_regret": 0.0598730705678463
+      },
+      {
+        "time_s": 35.0,
+        "tls_id": "demo_12",
+        "selected_phase": 3,
+        "reference_phase": 4,
+        "best_pressure": 0.03946525231003761,
+        "selected_pressure": -0.04856254905462265,
+        "reference_pressure": 0.03946525231003761,
+        "pressure_regret": 0.08802780136466026
+      },
+      {
+        "time_s": 35.0,
+        "tls_id": "demo_19",
+        "selected_phase": 2,
+        "reference_phase": 1,
+        "best_pressure": 0.0014926225412636995,
+        "selected_pressure": -0.0400528684258461,
+        "reference_pressure": 0.0014926225412636995,
+        "pressure_regret": 0.0415454909671098
+      },
+      {
+        "time_s": 35.0,
+        "tls_id": "demo_2",
+        "selected_phase": 1,
+        "reference_phase": 2,
+        "best_pressure": -0.012571342289447784,
+        "selected_pressure": -0.02514268457889557,
+        "reference_pressure": -0.012571342289447784,
+        "pressure_regret": 0.012571342289447784
+      },
+      {
+        "time_s": 35.0,
+        "tls_id": "demo_3",
+        "selected_phase": 1,
+        "reference_phase": 2,
+        "best_pressure": 0.0327165462076664,
+        "selected_pressure": 0.0225344467908144,
+        "reference_pressure": 0.0327165462076664,
+        "pressure_regret": 0.010182099416851997
+      },
+      {
+        "time_s": 35.0,
+        "tls_id": "demo_4",
+        "selected_phase": 3,
+        "reference_phase": 1,
+        "best_pressure": 0.05699460580945015,
+        "selected_pressure": 0.018998201936483383,
+        "reference_pressure": 0.05699460580945015,
+        "pressure_regret": 0.037996403872966766
+      },
+      {
+        "time_s": 50.0,
+        "tls_id": "demo_11",
+        "selected_phase": 3,
+        "reference_phase": 1,
+        "best_pressure": 0.1197461411356926,
+        "selected_pressure": 0.0,
+        "reference_pressure": 0.1197461411356926,
+        "pressure_regret": 0.1197461411356926
+      },
+      {
+        "time_s": 50.0,
+        "tls_id": "demo_12",
+        "selected_phase": 3,
+        "reference_phase": 1,
+        "best_pressure": 0.12042435258626938,
+        "selected_pressure": 0.0,
+        "reference_pressure": 0.12042435258626938,
+        "pressure_regret": 0.12042435258626938
+      },
+      {
+        "time_s": 50.0,
+        "tls_id": "demo_15",
+        "selected_phase": 2,
+        "reference_phase": 1,
+        "best_pressure": -0.010372050106525421,
+        "selected_pressure": -0.06204213947057724,
+        "reference_pressure": -0.010372050106525421,
+        "pressure_regret": 0.05167008936405182
+      },
+      {
+        "time_s": 50.0,
+        "tls_id": "demo_17",
+        "selected_phase": 2,
+        "reference_phase": 1,
+        "best_pressure": -0.020174305886030197,
+        "selected_pressure": -0.020174305886030197,
+        "reference_pressure": -0.020174305886030197,
+        "pressure_regret": 0.0
+      },
+      {
+        "time_s": 50.0,
+        "tls_id": "demo_19",
+        "selected_phase": 2,
+        "reference_phase": 1,
+        "best_pressure": 0.08309098333120346,
+        "selected_pressure": 0.0,
+        "reference_pressure": 0.08309098333120346,
+        "pressure_regret": 0.08309098333120346
+      },
+      {
+        "time_s": 50.0,
+        "tls_id": "demo_20",
+        "selected_phase": 3,
+        "reference_phase": 1,
+        "best_pressure": 0.048539310693740845,
+        "selected_pressure": -0.04590579867362976,
+        "reference_pressure": 0.048539310693740845,
+        "pressure_regret": 0.0944451093673706
+      },
+      {
+        "time_s": 50.0,
+        "tls_id": "demo_4",
+        "selected_phase": 3,
+        "reference_phase": 1,
+        "best_pressure": 0.0947086289525032,
+        "selected_pressure": 0.018998201936483383,
+        "reference_pressure": 0.0947086289525032,
+        "pressure_regret": 0.07571042701601982
+      },
+      {
+        "time_s": 50.0,
+        "tls_id": "demo_5",
+        "selected_phase": 2,
+        "reference_phase": 1,
+        "best_pressure": -0.054752517491579056,
+        "selected_pressure": -0.054752517491579056,
+        "reference_pressure": -0.054752517491579056,
+        "pressure_regret": 0.0
+      },
+      {
+        "time_s": 50.0,
+        "tls_id": "demo_7",
+        "selected_phase": 2,
+        "reference_phase": 1,
+        "best_pressure": 0.035019729286432266,
+        "selected_pressure": 0.0,
+        "reference_pressure": 0.035019729286432266,
+        "pressure_regret": 0.035019729286432266
+      },
+      {
+        "time_s": 65.0,
+        "tls_id": "demo_10",
+        "selected_phase": 1,
+        "reference_phase": 2,
+        "best_pressure": 0.09251977503299713,
+        "selected_pressure": 0.046259887516498566,
+        "reference_pressure": 0.09251977503299713,
+        "pressure_regret": 0.046259887516498566
+      },
+      {
+        "time_s": 65.0,
+        "tls_id": "demo_12",
+        "selected_phase": 3,
+        "reference_phase": 1,
+        "best_pressure": 0.23677106201648712,
+        "selected_pressure": 0.05817335844039917,
+        "reference_pressure": 0.23677106201648712,
+        "pressure_regret": 0.17859770357608795
+      },
+      {
+        "time_s": 65.0,
+        "tls_id": "demo_2",
+        "selected_phase": 1,
+        "reference_phase": 2,
+        "best_pressure": -0.02112981118261814,
+        "selected_pressure": -0.04225962236523628,
+        "reference_pressure": -0.02112981118261814,
+        "pressure_regret": 0.02112981118261814
+      },
+      {
+        "time_s": 65.0,
+        "tls_id": "demo_20",
+        "selected_phase": 3,
+        "reference_phase": 1,
+        "best_pressure": 0.048539310693740845,
+        "selected_pressure": -0.04590579867362976,
+        "reference_pressure": 0.048539310693740845,
+        "pressure_regret": 0.0944451093673706
+      },
+      {
+        "time_s": 65.0,
+        "tls_id": "demo_3",
+        "selected_phase": 1,
+        "reference_phase": 2,
+        "best_pressure": 0.06127774342894554,
+        "selected_pressure": 0.044657036662101746,
+        "reference_pressure": 0.06127774342894554,
+        "pressure_regret": 0.016620706766843796
+      },
+      {
+        "time_s": 65.0,
+        "tls_id": "demo_4",
+        "selected_phase": 3,
+        "reference_phase": 1,
+        "best_pressure": 0.1332697868347168,
+        "selected_pressure": 0.05113249644637108,
+        "reference_pressure": 0.1332697868347168,
+        "pressure_regret": 0.08213729038834572
+      },
+      {
+        "time_s": 65.0,
+        "tls_id": "demo_5",
+        "selected_phase": 1,
+        "reference_phase": 2,
+        "best_pressure": -0.06842605024576187,
+        "selected_pressure": -0.08209957927465439,
+        "reference_pressure": -0.06842605024576187,
+        "pressure_regret": 0.013673529028892517
+      },
+      {
+        "time_s": 65.0,
+        "tls_id": "demo_6",
+        "selected_phase": 3,
+        "reference_phase": 1,
+        "best_pressure": 0.03178078681230545,
+        "selected_pressure": 0.014213976450264454,
+        "reference_pressure": 0.03178078681230545,
+        "pressure_regret": 0.017566810362040997
+      },
+      {
+        "time_s": 65.0,
+        "tls_id": "demo_8",
+        "selected_phase": 3,
+        "reference_phase": 4,
+        "best_pressure": 0.16379481554031372,
+        "selected_pressure": 0.09051094204187393,
+        "reference_pressure": 0.16379481554031372,
+        "pressure_regret": 0.07328387349843979
+      },
+      {
+        "time_s": 80.0,
+        "tls_id": "demo_3",
+        "selected_phase": 1,
+        "reference_phase": 2,
+        "best_pressure": 0.06591752916574478,
+        "selected_pressure": 0.05746585130691528,
+        "reference_pressure": 0.06591752916574478,
+        "pressure_regret": 0.008451677858829498
+      },
+      {
+        "time_s": 80.0,
+        "tls_id": "demo_4",
+        "selected_phase": 1,
+        "reference_phase": 3,
+        "best_pressure": -0.05291217565536499,
+        "selected_pressure": -0.05875241011381149,
+        "reference_pressure": -0.05291217565536499,
+        "pressure_regret": 0.005840234458446503
+      },
+      {
+        "time_s": 80.0,
+        "tls_id": "demo_6",
+        "selected_phase": 3,
+        "reference_phase": 2,
+        "best_pressure": 0.13151288032531738,
+        "selected_pressure": 0.07641691714525223,
+        "reference_pressure": 0.13151288032531738,
+        "pressure_regret": 0.055095963180065155
+      },
+      {
+        "time_s": 80.0,
+        "tls_id": "demo_7",
+        "selected_phase": 1,
+        "reference_phase": 2,
+        "best_pressure": -0.055691689252853394,
+        "selected_pressure": -0.05882865563035011,
+        "reference_pressure": -0.055691689252853394,
+        "pressure_regret": 0.0031369663774967194
+      },
+      {
+        "time_s": 95.0,
+        "tls_id": "demo_10",
+        "selected_phase": 1,
+        "reference_phase": 2,
+        "best_pressure": -0.14152078330516815,
+        "selected_pressure": -0.1647830307483673,
+        "reference_pressure": -0.14152078330516815,
+        "pressure_regret": 0.023262247443199158
+      },
+      {
+        "time_s": 95.0,
+        "tls_id": "demo_11",
+        "selected_phase": 1,
+        "reference_phase": 3,
+        "best_pressure": 0.12892593443393707,
+        "selected_pressure": 0.11645082384347916,
+        "reference_pressure": 0.12892593443393707,
+        "pressure_regret": 0.012475110590457916
+      },
+      {
+        "time_s": 95.0,
+        "tls_id": "demo_12",
+        "selected_phase": 3,
+        "reference_phase": 2,
+        "best_pressure": -0.07075571268796921,
+        "selected_pressure": -0.12892907857894897,
+        "reference_pressure": -0.07075571268796921,
+        "pressure_regret": 0.05817336589097977
+      },
+      {
+        "time_s": 95.0,
+        "tls_id": "demo_15",
+        "selected_phase": 1,
+        "reference_phase": 2,
+        "best_pressure": -0.09982296824455261,
+        "selected_pressure": -0.1581694334745407,
+        "reference_pressure": -0.09982296824455261,
+        "pressure_regret": 0.0583464652299881
+      },
+      {
+        "time_s": 95.0,
+        "tls_id": "demo_17",
+        "selected_phase": 1,
+        "reference_phase": 2,
+        "best_pressure": 0.06904973834753036,
+        "selected_pressure": 0.00835601519793272,
+        "reference_pressure": 0.06904973834753036,
+        "pressure_regret": 0.060693723149597645
+      },
+      {
+        "time_s": 95.0,
+        "tls_id": "demo_2",
+        "selected_phase": 1,
+        "reference_phase": 2,
+        "best_pressure": 0.014319204725325108,
+        "selected_pressure": 0.0037504055071622133,
+        "reference_pressure": 0.014319204725325108,
+        "pressure_regret": 0.010568799218162894
+      },
+      {
+        "time_s": 95.0,
+        "tls_id": "demo_3",
+        "selected_phase": 1,
+        "reference_phase": 2,
+        "best_pressure": 0.0701373890042305,
+        "selected_pressure": 0.05658067390322685,
+        "reference_pressure": 0.0701373890042305,
+        "pressure_regret": 0.013556715101003647
+      },
+      {
+        "time_s": 95.0,
+        "tls_id": "demo_5",
+        "selected_phase": 1,
+        "reference_phase": 2,
+        "best_pressure": -0.013673530891537666,
+        "selected_pressure": -0.027347061783075333,
+        "reference_pressure": -0.013673530891537666,
+        "pressure_regret": 0.013673530891537666
+      },
+      {
+        "time_s": 95.0,
+        "tls_id": "demo_8",
+        "selected_phase": 3,
+        "reference_phase": 2,
+        "best_pressure": 0.06821282207965851,
+        "selected_pressure": 0.05773672088980675,
+        "reference_pressure": 0.06821282207965851,
+        "pressure_regret": 0.01047610118985176
+      },
+      {
+        "time_s": 95.0,
+        "tls_id": "demo_9",
+        "selected_phase": 1,
+        "reference_phase": 3,
+        "best_pressure": 0.028302108868956566,
+        "selected_pressure": -0.021296760067343712,
+        "reference_pressure": 0.028302108868956566,
+        "pressure_regret": 0.04959886893630028
+      },
+      {
+        "time_s": 110.0,
+        "tls_id": "demo_1",
+        "selected_phase": 3,
+        "reference_phase": 2,
+        "best_pressure": 0.03182348981499672,
+        "selected_pressure": 0.00574996555224061,
+        "reference_pressure": 0.03182348981499672,
+        "pressure_regret": 0.02607352426275611
+      },
+      {
+        "time_s": 110.0,
+        "tls_id": "demo_11",
+        "selected_phase": 3,
+        "reference_phase": 4,
+        "best_pressure": 0.6783450841903687,
+        "selected_pressure": 0.6062411665916443,
+        "reference_pressure": 0.6783450841903687,
+        "pressure_regret": 0.07210391759872437
+      },
+      {
+        "time_s": 110.0,
+        "tls_id": "demo_12",
+        "selected_phase": 3,
+        "reference_phase": 4,
+        "best_pressure": 0.1517743319272995,
+        "selected_pressure": 0.11990106105804443,
+        "reference_pressure": 0.1517743319272995,
+        "pressure_regret": 0.031873270869255066
+      },
+      {
+        "time_s": 110.0,
+        "tls_id": "demo_18",
+        "selected_phase": 1,
+        "reference_phase": 2,
+        "best_pressure": 0.005133568309247494,
+        "selected_pressure": -0.05742662027478218,
+        "reference_pressure": 0.005133568309247494,
+        "pressure_regret": 0.06256018858402967
+      },
+      {
+        "time_s": 110.0,
+        "tls_id": "demo_19",
+        "selected_phase": 2,
+        "reference_phase": 1,
+        "best_pressure": -0.07438567280769348,
+        "selected_pressure": -0.11518485099077225,
+        "reference_pressure": -0.07438567280769348,
+        "pressure_regret": 0.040799178183078766
+      },
+      {
+        "time_s": 110.0,
+        "tls_id": "demo_4",
+        "selected_phase": 3,
+        "reference_phase": 1,
+        "best_pressure": 0.06705845892429352,
+        "selected_pressure": 0.025425059720873833,
+        "reference_pressure": 0.06705845892429352,
+        "pressure_regret": 0.041633399203419685
+      },
+      {
+        "time_s": 110.0,
+        "tls_id": "demo_5",
+        "selected_phase": 2,
+        "reference_phase": 1,
+        "best_pressure": 0.0,
+        "selected_pressure": 0.0,
+        "reference_pressure": 0.0,
+        "pressure_regret": 0.0
+      },
+      {
+        "time_s": 110.0,
+        "tls_id": "demo_6",
+        "selected_phase": 3,
+        "reference_phase": 1,
+        "best_pressure": 0.18627113103866577,
+        "selected_pressure": 0.17082230746746063,
+        "reference_pressure": 0.18627113103866577,
+        "pressure_regret": 0.01544882357120514
+      },
+      {
+        "time_s": 110.0,
+        "tls_id": "demo_7",
+        "selected_phase": 2,
+        "reference_phase": 1,
+        "best_pressure": 0.001131174387410283,
+        "selected_pressure": 0.0,
+        "reference_pressure": 0.001131174387410283,
+        "pressure_regret": 0.001131174387410283
+      },
+      {
+        "time_s": 110.0,
+        "tls_id": "demo_9",
+        "selected_phase": 3,
+        "reference_phase": 1,
+        "best_pressure": 0.2543908953666687,
+        "selected_pressure": 0.017653729766607285,
+        "reference_pressure": 0.2543908953666687,
+        "pressure_regret": 0.23673716560006142
+      },
+      {
+        "time_s": 125.0,
+        "tls_id": "demo_1",
+        "selected_phase": 3,
+        "reference_phase": 2,
+        "best_pressure": 0.03757842257618904,
+        "selected_pressure": 0.011504897847771645,
+        "reference_pressure": 0.03757842257618904,
+        "pressure_regret": 0.026073524728417397
+      },
+      {
+        "time_s": 125.0,
+        "tls_id": "demo_12",
+        "selected_phase": 3,
+        "reference_phase": 4,
+        "best_pressure": -0.009097296744585037,
+        "selected_pressure": -0.07284381985664368,
+        "reference_pressure": -0.009097296744585037,
+        "pressure_regret": 0.06374652311205864
+      },
+      {
+        "time_s": 125.0,
+        "tls_id": "demo_2",
+        "selected_phase": 1,
+        "reference_phase": 2,
+        "best_pressure": 0.008033533580601215,
+        "selected_pressure": -0.008820937015116215,
+        "reference_pressure": 0.008033533580601215,
+        "pressure_regret": 0.01685447059571743
+      },
+      {
+        "time_s": 125.0,
+        "tls_id": "demo_20",
+        "selected_phase": 1,
+        "reference_phase": 2,
+        "best_pressure": 0.0,
+        "selected_pressure": -0.015942351892590523,
+        "reference_pressure": 0.0,
+        "pressure_regret": 0.015942351892590523
+      },
+      {
+        "time_s": 125.0,
+        "tls_id": "demo_3",
+        "selected_phase": 1,
+        "reference_phase": 2,
+        "best_pressure": 0.03292188420891762,
+        "selected_pressure": 0.01983041688799858,
+        "reference_pressure": 0.03292188420891762,
+        "pressure_regret": 0.013091467320919037
+      },
+      {
+        "time_s": 125.0,
+        "tls_id": "demo_5",
+        "selected_phase": 1,
+        "reference_phase": 2,
+        "best_pressure": 0.06940938532352448,
+        "selected_pressure": -0.054752517491579056,
+        "reference_pressure": 0.06940938532352448,
+        "pressure_regret": 0.12416190281510353
+      },
+      {
+        "time_s": 125.0,
+        "tls_id": "demo_8",
+        "selected_phase": 3,
+        "reference_phase": 2,
+        "best_pressure": 0.05832280218601227,
+        "selected_pressure": 0.04784669727087021,
+        "reference_pressure": 0.05832280218601227,
+        "pressure_regret": 0.01047610491514206
+      },
+      {
+        "time_s": 140.0,
+        "tls_id": "demo_11",
+        "selected_phase": 3,
+        "reference_phase": 1,
+        "best_pressure": 0.8390564322471619,
+        "selected_pressure": 0.49187007546424866,
+        "reference_pressure": 0.8390564322471619,
+        "pressure_regret": 0.3471863567829132
+      },
+      {
+        "time_s": 140.0,
+        "tls_id": "demo_15",
+        "selected_phase": 1,
+        "reference_phase": 2,
+        "best_pressure": 0.08330510556697845,
+        "selected_pressure": 0.07559093087911606,
+        "reference_pressure": 0.08330510556697845,
+        "pressure_regret": 0.007714174687862396
+      },
+      {
+        "time_s": 140.0,
+        "tls_id": "demo_20",
+        "selected_phase": 3,
+        "reference_phase": 2,
+        "best_pressure": 0.05519372969865799,
+        "selected_pressure": 0.0,
+        "reference_pressure": 0.05519372969865799,
+        "pressure_regret": 0.05519372969865799
+      },
+      {
+        "time_s": 140.0,
+        "tls_id": "demo_3",
+        "selected_phase": 1,
+        "reference_phase": 2,
+        "best_pressure": 0.0032213344238698483,
+        "selected_pressure": -0.008948416449129581,
+        "reference_pressure": 0.0032213344238698483,
+        "pressure_regret": 0.01216975087299943
+      },
+      {
+        "time_s": 140.0,
+        "tls_id": "demo_5",
+        "selected_phase": 2,
+        "reference_phase": 1,
+        "best_pressure": 0.0,
+        "selected_pressure": 0.0,
+        "reference_pressure": 0.0,
+        "pressure_regret": 0.0
+      },
+      {
+        "time_s": 140.0,
+        "tls_id": "demo_6",
+        "selected_phase": 3,
+        "reference_phase": 2,
+        "best_pressure": 0.2658146023750305,
+        "selected_pressure": 0.2107258290052414,
+        "reference_pressure": 0.2658146023750305,
+        "pressure_regret": 0.055088773369789124
+      },
+      {
+        "time_s": 140.0,
+        "tls_id": "demo_8",
+        "selected_phase": 1,
+        "reference_phase": 2,
+        "best_pressure": 0.12653562426567078,
+        "selected_pressure": -0.019780045375227928,
+        "reference_pressure": 0.12653562426567078,
+        "pressure_regret": 0.1463156696408987
+      },
+      {
+        "time_s": 140.0,
+        "tls_id": "demo_9",
+        "selected_phase": 3,
+        "reference_phase": 2,
+        "best_pressure": -0.07157127559185028,
+        "selected_pressure": -0.13559995591640472,
+        "reference_pressure": -0.07157127559185028,
+        "pressure_regret": 0.06402868032455444
+      },
+      {
+        "time_s": 155.0,
+        "tls_id": "demo_1",
+        "selected_phase": 3,
+        "reference_phase": 2,
+        "best_pressure": -0.0724739134311676,
+        "selected_pressure": -0.10430071502923965,
+        "reference_pressure": -0.0724739134311676,
+        "pressure_regret": 0.03182680159807205
+      },
+      {
+        "time_s": 155.0,
+        "tls_id": "demo_10",
+        "selected_phase": 1,
+        "reference_phase": 2,
+        "best_pressure": 0.046259887516498566,
+        "selected_pressure": 0.023129943758249283,
+        "reference_pressure": 0.046259887516498566,
+        "pressure_regret": 0.023129943758249283
+      },
+      {
+        "time_s": 155.0,
+        "tls_id": "demo_12",
+        "selected_phase": 3,
+        "reference_phase": 4,
+        "best_pressure": 0.06374652683734894,
+        "selected_pressure": -0.024281274527311325,
+        "reference_pressure": 0.06374652683734894,
+        "pressure_regret": 0.08802780136466026
+      },
+      {
+        "time_s": 155.0,
+        "tls_id": "demo_2",
+        "selected_phase": 1,
+        "reference_phase": 2,
+        "best_pressure": -0.008114643394947052,
+        "selected_pressure": -0.014400314539670944,
+        "reference_pressure": -0.008114643394947052,
+        "pressure_regret": 0.006285671144723892
+      },
+      {
+        "time_s": 155.0,
+        "tls_id": "demo_20",
+        "selected_phase": 1,
+        "reference_phase": 2,
+        "best_pressure": 0.05519372969865799,
+        "selected_pressure": 0.03925137594342232,
+        "reference_pressure": 0.05519372969865799,
+        "pressure_regret": 0.015942353755235672
+      },
+      {
+        "time_s": 155.0,
+        "tls_id": "demo_3",
+        "selected_phase": 1,
+        "reference_phase": 2,
+        "best_pressure": -0.007857060059905052,
+        "selected_pressure": -0.014732948504388332,
+        "reference_pressure": -0.007857060059905052,
+        "pressure_regret": 0.00687588844448328
+      },
+      {
+        "time_s": 155.0,
+        "tls_id": "demo_4",
+        "selected_phase": 3,
+        "reference_phase": 2,
+        "best_pressure": 0.010022792965173721,
+        "selected_pressure": -0.08968354016542435,
+        "reference_pressure": 0.010022792965173721,
+        "pressure_regret": 0.09970633313059807
+      },
+      {
+        "time_s": 155.0,
+        "tls_id": "demo_5",
+        "selected_phase": 1,
+        "reference_phase": 2,
+        "best_pressure": -0.054752517491579056,
+        "selected_pressure": -0.054752517491579056,
+        "reference_pressure": -0.054752517491579056,
+        "pressure_regret": 0.0
+      }
+    ],
+    "residual_guarded_agent_decisions": 0,
+    "residual_guard_rate": 0.0,
+    "pressure_shield_per_intersection": {
+      "demo_1": {
+        "decisions": 20,
+        "positive_regret_count": 9,
+        "reference_disagreements": 10,
+        "zero_regret_reference_disagreements": 1,
+        "residual_guarded_count": 0,
+        "selected_regret_mean": 0.015359692880883813,
+        "selected_regret_max": 0.08438635803759098
+      },
+      "demo_10": {
+        "decisions": 20,
+        "positive_regret_count": 8,
+        "reference_disagreements": 11,
+        "zero_regret_reference_disagreements": 3,
+        "residual_guarded_count": 0,
+        "selected_regret_mean": 0.01232280934927985,
+        "selected_regret_max": 0.07082654535770416
+      },
+      "demo_11": {
+        "decisions": 20,
+        "positive_regret_count": 10,
+        "reference_disagreements": 11,
+        "zero_regret_reference_disagreements": 1,
+        "residual_guarded_count": 0,
+        "selected_regret_mean": 0.054974053613841535,
+        "selected_regret_max": 0.3471863567829132
+      },
+      "demo_12": {
+        "decisions": 20,
+        "positive_regret_count": 14,
+        "reference_disagreements": 16,
+        "zero_regret_reference_disagreements": 2,
+        "residual_guarded_count": 0,
+        "selected_regret_mean": 0.08923578355461359,
+        "selected_regret_max": 0.309196162968874
+      },
+      "demo_13": {
+        "decisions": 20,
+        "positive_regret_count": 0,
+        "reference_disagreements": 0,
+        "zero_regret_reference_disagreements": 0,
+        "residual_guarded_count": 0,
+        "selected_regret_mean": 0.0,
+        "selected_regret_max": 0.0
+      },
+      "demo_14": {
+        "decisions": 20,
+        "positive_regret_count": 3,
+        "reference_disagreements": 4,
+        "zero_regret_reference_disagreements": 1,
+        "residual_guarded_count": 0,
+        "selected_regret_mean": 0.018063351139426233,
+        "selected_regret_max": 0.16904865205287933
+      },
+      "demo_15": {
+        "decisions": 20,
+        "positive_regret_count": 9,
+        "reference_disagreements": 9,
+        "zero_regret_reference_disagreements": 0,
+        "residual_guarded_count": 0,
+        "selected_regret_mean": 0.037159825675189495,
+        "selected_regret_max": 0.2262321412563324
+      },
+      "demo_16": {
+        "decisions": 20,
+        "positive_regret_count": 2,
+        "reference_disagreements": 2,
+        "zero_regret_reference_disagreements": 0,
+        "residual_guarded_count": 0,
+        "selected_regret_mean": 0.013884690869599581,
+        "selected_regret_max": 0.13884690962731838
+      },
+      "demo_17": {
+        "decisions": 20,
+        "positive_regret_count": 6,
+        "reference_disagreements": 7,
+        "zero_regret_reference_disagreements": 1,
+        "residual_guarded_count": 0,
+        "selected_regret_mean": 0.02848197859711945,
+        "selected_regret_max": 0.19629967585206032
+      },
+      "demo_18": {
+        "decisions": 20,
+        "positive_regret_count": 6,
+        "reference_disagreements": 6,
+        "zero_regret_reference_disagreements": 0,
+        "residual_guarded_count": 0,
+        "selected_regret_mean": 0.022558233654126524,
+        "selected_regret_max": 0.20557097345590591
+      },
+      "demo_19": {
+        "decisions": 20,
+        "positive_regret_count": 10,
+        "reference_disagreements": 10,
+        "zero_regret_reference_disagreements": 0,
+        "residual_guarded_count": 0,
+        "selected_regret_mean": 0.03388956830604002,
+        "selected_regret_max": 0.19163046032190323
+      },
+      "demo_2": {
+        "decisions": 20,
+        "positive_regret_count": 9,
+        "reference_disagreements": 10,
+        "zero_regret_reference_disagreements": 1,
+        "residual_guarded_count": 0,
+        "selected_regret_mean": 0.0179607811383903,
+        "selected_regret_max": 0.07894000015221536
+      },
+      "demo_20": {
+        "decisions": 20,
+        "positive_regret_count": 8,
+        "reference_disagreements": 11,
+        "zero_regret_reference_disagreements": 3,
+        "residual_guarded_count": 0,
+        "selected_regret_mean": 0.030879358388483526,
+        "selected_regret_max": 0.1546001434326172
+      },
+      "demo_3": {
+        "decisions": 20,
+        "positive_regret_count": 17,
+        "reference_disagreements": 17,
+        "zero_regret_reference_disagreements": 0,
+        "residual_guarded_count": 0,
+        "selected_regret_mean": 0.017378664341231344,
+        "selected_regret_max": 0.06997164711356163
+      },
+      "demo_4": {
+        "decisions": 20,
+        "positive_regret_count": 11,
+        "reference_disagreements": 12,
+        "zero_regret_reference_disagreements": 1,
+        "residual_guarded_count": 0,
+        "selected_regret_mean": 0.0677472349954769,
+        "selected_regret_max": 0.6376730082556605
+      },
+      "demo_5": {
+        "decisions": 20,
+        "positive_regret_count": 5,
+        "reference_disagreements": 14,
+        "zero_regret_reference_disagreements": 9,
+        "residual_guarded_count": 0,
+        "selected_regret_mean": 0.022525914292782546,
+        "selected_regret_max": 0.2401898205280304
+      },
+      "demo_6": {
+        "decisions": 20,
+        "positive_regret_count": 12,
+        "reference_disagreements": 13,
+        "zero_regret_reference_disagreements": 1,
+        "residual_guarded_count": 0,
+        "selected_regret_mean": 0.027136481506749986,
+        "selected_regret_max": 0.09273938834667206
+      },
+      "demo_7": {
+        "decisions": 20,
+        "positive_regret_count": 6,
+        "reference_disagreements": 7,
+        "zero_regret_reference_disagreements": 1,
+        "residual_guarded_count": 0,
+        "selected_regret_mean": 0.0048144619562663134,
+        "selected_regret_max": 0.035019729286432266
+      },
+      "demo_8": {
+        "decisions": 20,
+        "positive_regret_count": 11,
+        "reference_disagreements": 12,
+        "zero_regret_reference_disagreements": 1,
+        "residual_guarded_count": 0,
+        "selected_regret_mean": 0.07016194257885218,
+        "selected_regret_max": 0.36001382768154144
+      },
+      "demo_9": {
+        "decisions": 20,
+        "positive_regret_count": 8,
+        "reference_disagreements": 10,
+        "zero_regret_reference_disagreements": 2,
+        "residual_guarded_count": 0,
+        "selected_regret_mean": 0.03157224878668785,
+        "selected_regret_max": 0.23673716560006142
+      }
+    },
+    "per_intersection": {
+      "demo_1": {
+        "valid_phase_count": 4,
+        "commands": 20.0,
+        "change_requests": 10.0,
+        "observed_changes": 10.0,
+        "unresolved_changes": 0.0,
+        "change_delay_total_s": 50.0,
+        "change_delay_max_s": 5.0,
+        "max_observed_green_s": 70.0,
+        "max_green_forced_commands": 2.0,
+        "phase_commands": {
+          "2": 1,
+          "3": 15,
+          "4": 1,
+          "1": 3
+        }
+      },
+      "demo_10": {
+        "valid_phase_count": 2,
+        "commands": 20.0,
+        "change_requests": 14.0,
+        "observed_changes": 14.0,
+        "unresolved_changes": 0.0,
+        "change_delay_total_s": 70.0,
+        "change_delay_max_s": 5.0,
+        "max_observed_green_s": 55.0,
+        "max_green_forced_commands": 0.0,
+        "phase_commands": {
+          "2": 10,
+          "1": 10
+        }
+      },
+      "demo_11": {
+        "valid_phase_count": 4,
+        "commands": 20.0,
+        "change_requests": 17.0,
+        "observed_changes": 17.0,
+        "unresolved_changes": 0.0,
+        "change_delay_total_s": 85.0,
+        "change_delay_max_s": 5.0,
+        "max_observed_green_s": 55.0,
+        "max_green_forced_commands": 0.0,
+        "phase_commands": {
+          "3": 11,
+          "1": 5,
+          "4": 3,
+          "2": 1
+        }
+      },
+      "demo_12": {
+        "valid_phase_count": 4,
+        "commands": 20.0,
+        "change_requests": 11.0,
+        "observed_changes": 11.0,
+        "unresolved_changes": 0.0,
+        "change_delay_total_s": 55.0,
+        "change_delay_max_s": 5.0,
+        "max_observed_green_s": 70.0,
+        "max_green_forced_commands": 0.0,
+        "phase_commands": {
+          "3": 14,
+          "1": 4,
+          "4": 1,
+          "2": 1
+        }
+      },
+      "demo_13": {
+        "valid_phase_count": 1,
+        "commands": 20.0,
+        "change_requests": 0.0,
+        "observed_changes": 0.0,
+        "unresolved_changes": 0.0,
+        "change_delay_total_s": 0.0,
+        "change_delay_max_s": 0.0,
+        "max_observed_green_s": 300.0,
+        "max_green_forced_commands": 0.0,
+        "phase_commands": {
+          "1": 20
+        }
+      },
+      "demo_14": {
+        "valid_phase_count": 2,
+        "commands": 20.0,
+        "change_requests": 15.0,
+        "observed_changes": 15.0,
+        "unresolved_changes": 0.0,
+        "change_delay_total_s": 75.0,
+        "change_delay_max_s": 5.0,
+        "max_observed_green_s": 57.0,
+        "max_green_forced_commands": 0.0,
+        "phase_commands": {
+          "2": 9,
+          "1": 11
+        }
+      },
+      "demo_15": {
+        "valid_phase_count": 2,
+        "commands": 20.0,
+        "change_requests": 16.0,
+        "observed_changes": 16.0,
+        "unresolved_changes": 0.0,
+        "change_delay_total_s": 80.0,
+        "change_delay_max_s": 5.0,
+        "max_observed_green_s": 27.0,
+        "max_green_forced_commands": 0.0,
+        "phase_commands": {
+          "2": 10,
+          "1": 10
+        }
+      },
+      "demo_16": {
+        "valid_phase_count": 2,
+        "commands": 20.0,
+        "change_requests": 14.0,
+        "observed_changes": 14.0,
+        "unresolved_changes": 0.0,
+        "change_delay_total_s": 70.0,
+        "change_delay_max_s": 5.0,
+        "max_observed_green_s": 72.0,
+        "max_green_forced_commands": 0.0,
+        "phase_commands": {
+          "2": 11,
+          "1": 9
+        }
+      },
+      "demo_17": {
+        "valid_phase_count": 2,
+        "commands": 20.0,
+        "change_requests": 15.0,
+        "observed_changes": 15.0,
+        "unresolved_changes": 0.0,
+        "change_delay_total_s": 75.0,
+        "change_delay_max_s": 5.0,
+        "max_observed_green_s": 57.0,
+        "max_green_forced_commands": 0.0,
+        "phase_commands": {
+          "2": 10,
+          "1": 10
+        }
+      },
+      "demo_18": {
+        "valid_phase_count": 2,
+        "commands": 20.0,
+        "change_requests": 17.0,
+        "observed_changes": 17.0,
+        "unresolved_changes": 0.0,
+        "change_delay_total_s": 85.0,
+        "change_delay_max_s": 5.0,
+        "max_observed_green_s": 27.0,
+        "max_green_forced_commands": 0.0,
+        "phase_commands": {
+          "2": 11,
+          "1": 9
+        }
+      },
+      "demo_19": {
+        "valid_phase_count": 2,
+        "commands": 20.0,
+        "change_requests": 14.0,
+        "observed_changes": 14.0,
+        "unresolved_changes": 0.0,
+        "change_delay_total_s": 70.0,
+        "change_delay_max_s": 5.0,
+        "max_observed_green_s": 57.0,
+        "max_green_forced_commands": 0.0,
+        "phase_commands": {
+          "2": 10,
+          "1": 10
+        }
+      },
+      "demo_2": {
+        "valid_phase_count": 2,
+        "commands": 20.0,
+        "change_requests": 13.0,
+        "observed_changes": 13.0,
+        "unresolved_changes": 0.0,
+        "change_delay_total_s": 65.0,
+        "change_delay_max_s": 5.0,
+        "max_observed_green_s": 57.0,
+        "max_green_forced_commands": 0.0,
+        "phase_commands": {
+          "2": 11,
+          "1": 9
+        }
+      },
+      "demo_20": {
+        "valid_phase_count": 4,
+        "commands": 20.0,
+        "change_requests": 15.0,
+        "observed_changes": 15.0,
+        "unresolved_changes": 0.0,
+        "change_delay_total_s": 75.0,
+        "change_delay_max_s": 5.0,
+        "max_observed_green_s": 72.0,
+        "max_green_forced_commands": 1.0,
+        "phase_commands": {
+          "3": 13,
+          "1": 7
+        }
+      },
+      "demo_3": {
+        "valid_phase_count": 2,
+        "commands": 20.0,
+        "change_requests": 8.0,
+        "observed_changes": 8.0,
+        "unresolved_changes": 0.0,
+        "change_delay_total_s": 40.0,
+        "change_delay_max_s": 5.0,
+        "max_observed_green_s": 117.0,
+        "max_green_forced_commands": 1.0,
+        "phase_commands": {
+          "2": 5,
+          "1": 15
+        }
+      },
+      "demo_4": {
+        "valid_phase_count": 3,
+        "commands": 20.0,
+        "change_requests": 15.0,
+        "observed_changes": 15.0,
+        "unresolved_changes": 0.0,
+        "change_delay_total_s": 75.0,
+        "change_delay_max_s": 5.0,
+        "max_observed_green_s": 55.0,
+        "max_green_forced_commands": 0.0,
+        "phase_commands": {
+          "2": 3,
+          "3": 12,
+          "1": 5
+        }
+      },
+      "demo_5": {
+        "valid_phase_count": 2,
+        "commands": 20.0,
+        "change_requests": 19.0,
+        "observed_changes": 19.0,
+        "unresolved_changes": 0.0,
+        "change_delay_total_s": 95.0,
+        "change_delay_max_s": 5.0,
+        "max_observed_green_s": 27.0,
+        "max_green_forced_commands": 0.0,
+        "phase_commands": {
+          "2": 11,
+          "1": 9
+        }
+      },
+      "demo_6": {
+        "valid_phase_count": 3,
+        "commands": 20.0,
+        "change_requests": 9.0,
+        "observed_changes": 9.0,
+        "unresolved_changes": 0.0,
+        "change_delay_total_s": 45.0,
+        "change_delay_max_s": 5.0,
+        "max_observed_green_s": 87.0,
+        "max_green_forced_commands": 0.0,
+        "phase_commands": {
+          "3": 16,
+          "1": 4
+        }
+      },
+      "demo_7": {
+        "valid_phase_count": 2,
+        "commands": 20.0,
+        "change_requests": 9.0,
+        "observed_changes": 9.0,
+        "unresolved_changes": 0.0,
+        "change_delay_total_s": 45.0,
+        "change_delay_max_s": 5.0,
+        "max_observed_green_s": 72.0,
+        "max_green_forced_commands": 2.0,
+        "phase_commands": {
+          "2": 6,
+          "1": 14
+        }
+      },
+      "demo_8": {
+        "valid_phase_count": 4,
+        "commands": 20.0,
+        "change_requests": 14.0,
+        "observed_changes": 14.0,
+        "unresolved_changes": 0.0,
+        "change_delay_total_s": 70.0,
+        "change_delay_max_s": 5.0,
+        "max_observed_green_s": 70.0,
+        "max_green_forced_commands": 1.0,
+        "phase_commands": {
+          "3": 12,
+          "4": 2,
+          "1": 4,
+          "2": 2
+        }
+      },
+      "demo_9": {
+        "valid_phase_count": 3,
+        "commands": 20.0,
+        "change_requests": 16.0,
+        "observed_changes": 16.0,
+        "unresolved_changes": 0.0,
+        "change_delay_total_s": 80.0,
+        "change_delay_max_s": 5.0,
+        "max_observed_green_s": 42.0,
+        "max_green_forced_commands": 0.0,
+        "phase_commands": {
+          "2": 1,
+          "3": 12,
+          "1": 7
+        }
+      }
+    }
+  },
+  "avg_travel_time_s": 147.92,
+  "avg_waiting_time_s": 22.0,
+  "avg_queue_length_veh": 0.13,
+  "throughput_veh_per_h": 840.0,
+  "avg_decision_latency_ms": null,
+  "decision_latency_p95_ms": null,
+  "emergency_braking_exposure_per_1000": 1054.02,
+  "controlled_intersection_passages": 759,
+  "emergency_braking_events": 800,
+  "controlled_avg_waiting_time_s": 8.88,
+  "controlled_waiting_availability": {
+    "status": "available",
+    "reason": null
+  },
+  "emergency_braking_availability": {
+    "status": "available",
+    "reason": null
+  },
+  "end_queue_veh": 0.16,
+  "simulation_duration_s": 300.0,
+  "ai_frame_interval_seconds": 1.0,
+  "departed_count": 837,
+  "arrived_count": 70,
+  "passage_count": 759,
+  "emergency_braking_event_count": 800,
+  "availability": {
+    "all_waiting_total_s": "available",
+    "unfinished_waiting_total_s": "available",
+    "departed_count": "available",
+    "end_waiting_total_s": "available",
+    "end_queue_veh": "available",
+    "avg_travel_time_s": "available",
+    "avg_waiting_time_s": "available",
+    "avg_queue_length_veh": "available",
+    "arrived_count": "available",
+    "simulation_duration_s": "available",
+    "emergency_braking_event_count": "available",
+    "passage_count": "available",
+    "ai_frame_interval_seconds": "available",
+    "fuel_intensity_l_per_100km": "available"
+  },
+  "provenance": {
+    "all_waiting_total_s": "tripinfo_all_departed",
+    "unfinished_waiting_total_s": "tripinfo_unfinished",
+    "departed_count": "tripinfo_records",
+    "end_waiting_total_s": "tripinfo_all_departed (== all_waiting_total_s, frozen redundancy)",
+    "end_queue_veh": "collector_last_observer_frame",
+    "avg_travel_time_s": "tripinfo_all_departed",
+    "avg_waiting_time_s": "tripinfo_all_departed",
+    "avg_queue_length_veh": "incoming_lane_halting_count",
+    "arrived_count": "tripinfo_completed",
+    "simulation_duration_s": "collector_finish_summary",
+    "emergency_braking_event_count": "protocol_hard_braking_onset_delta",
+    "passage_count": "protocol_controlled_intersection_passages",
+    "ai_frame_interval_seconds": "observed_frame_delta_s",
+    "fuel_intensity_l_per_100km": "fuel_powertrain_vehicle_totals_legacy_ml"
+  },
+  "metric_sources": {
+    "avg_queue_length_veh": "incoming_lane_halting_count",
+    "throughput_veh_per_h": "finish_totals",
+    "fuel_intensity_L_per_100km": "fuel_powertrain_vehicle_totals_legacy_ml",
+    "fuel_intensity_l_per_100km": "fuel_powertrain_vehicle_totals_legacy_ml",
+    "emergency_braking_exposure_per_1000": "protocol_hard_braking_per_controlled_intersection_passage",
+    "avg_travel_time_s": "tripinfo_all_departed",
+    "avg_waiting_time_s": "tripinfo_all_departed"
+  },
+  "warnings": [
+    "检测到 SUMO 1.12：按 1.14 以前的 mL/s 单位修正燃油遥测。"
+  ],
+  "fuel_intensity_l_per_100km": 14.14,
+  "valid": true,
+  "invalid_reasons": []
+}
