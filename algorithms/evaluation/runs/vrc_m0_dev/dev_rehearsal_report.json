@@ -1,0 +1,265 @@
+{
+  "rehearsal_verdict": "DEV_BLOCKED",
+  "verdict_reasons": [
+    "M0 not pass (fail)",
+    "INVALID gates: fuel_intensity_l_per_100km",
+    "dev main H1 median relative improvement <= 0",
+    "dev NoCollab mean(VRC-NoCollab) >= 0"
+  ],
+  "m0": {
+    "status": "fail",
+    "checks": {
+      "wiring": true,
+      "schema": true,
+      "exposure": true,
+      "observer_interval_1s": true,
+      "fuel_four_checks": false
+    },
+    "fuel_audit_status": "blocked",
+    "wiring_problems": [],
+    "schema_invalid": [],
+    "exposure_missing": [],
+    "interval_violations": [],
+    "methods": {
+      "fixed": {
+        "run_files": 8,
+        "expected": 8,
+        "wiring_status": "ok",
+        "observer_interval_s": 1.0
+      },
+      "senior": {
+        "run_files": 8,
+        "expected": 8,
+        "wiring_status": "ok",
+        "observer_interval_s": 1.0
+      },
+      "ippo_v8_ep160": {
+        "run_files": 8,
+        "expected": 8,
+        "wiring_status": "ok",
+        "observer_interval_s": 1.0
+      },
+      "mappo_cooperative_ep160": {
+        "run_files": 8,
+        "expected": 8,
+        "wiring_status": "ok",
+        "observer_interval_s": 1.0
+      },
+      "vrc_full": {
+        "run_files": 8,
+        "expected": 8,
+        "wiring_status": "ok",
+        "observer_interval_s": 1.0
+      },
+      "vrc_nocollab": {
+        "run_files": 8,
+        "expected": 8,
+        "wiring_status": "ok",
+        "observer_interval_s": 1.0
+      }
+    }
+  },
+  "selected_anchor": {
+    "selected": "senior",
+    "pooled_m": 16.01514336917563,
+    "median_m": 16.024970131421743,
+    "candidates": [
+      {
+        "method": "senior",
+        "pooled_m": 16.01514336917563,
+        "median_m": 16.024970131421743,
+        "mean_m": 16.015143369175625,
+        "per_seed_m": {
+          "66501": 15.946833930704898,
+          "66502": 15.90573476702509,
+          "66503": 16.11899641577061,
+          "66504": 15.96236559139785,
+          "66505": 16.128554360812426,
+          "66506": 16.09856630824373,
+          "66507": 15.872520908004779,
+          "66508": 16.087574671445637
+        }
+      },
+      {
+        "method": "ippo_v8_ep160",
+        "pooled_m": 17.719907407407405,
+        "median_m": 17.728016726403823,
+        "mean_m": 17.719907407407405,
+        "per_seed_m": {
+          "66501": 17.604181600955794,
+          "66502": 17.830704898446832,
+          "66503": 17.778972520908006,
+          "66504": 17.724253285543607,
+          "66505": 17.731780167264038,
+          "66506": 17.63405017921147,
+          "66507": 17.697610513739544,
+          "66508": 17.757706093189967
+        }
+      },
+      {
+        "method": "mappo_cooperative_ep160",
+        "pooled_m": 17.751553166069293,
+        "median_m": 17.793010752688172,
+        "mean_m": 17.751553166069296,
+        "per_seed_m": {
+          "66501": 17.547550776583034,
+          "66502": 17.69928315412186,
+          "66503": 17.630346475507768,
+          "66504": 17.84910394265233,
+          "66505": 17.78936678614098,
+          "66506": 17.801792114695342,
+          "66507": 17.796654719235363,
+          "66508": 17.89832735961768
+        }
+      },
+      {
+        "method": "fixed",
+        "pooled_m": 27.78289711191336,
+        "median_m": 27.782430806257523,
+        "mean_m": 27.782897111913353,
+        "per_seed_m": {
+          "66501": 27.73225030084236,
+          "66502": 27.669434416365824,
+          "66503": 27.772442839951868,
+          "66504": 27.720938628158844,
+          "66505": 27.806257521058964,
+          "66506": 27.792418772563177,
+          "66507": 27.857400722021662,
+          "66508": 27.912033694344167
+        }
+      }
+    ],
+    "tiebreak_applied": true
+  },
+  "main_h1": {
+    "status": "fail",
+    "valid_pairs": 8,
+    "required_wins": 6,
+    "wins": 0,
+    "ties": 0,
+    "losses": 8,
+    "win_rate": 0.0,
+    "p_value": 1.0,
+    "wilcoxon_method": "exact",
+    "median_relative_improvement": -0.4095626853526762,
+    "mean_relative_improvement": -0.4049875557889127,
+    "required_relative_improvement": 0.05
+  },
+  "nocollab_h1": {
+    "status": "fail",
+    "valid_pairs": 8,
+    "required_wins": 6,
+    "wins": 0,
+    "ties": 0,
+    "losses": 8,
+    "win_rate": 0.0,
+    "p_value": 1.0,
+    "wilcoxon_method": "exact",
+    "mean_difference_vrc_minus_nocollab": 4.498028673835126
+  },
+  "secondary_gates": {
+    "avg_travel_time_s": {
+      "metric": "avg_travel_time_s",
+      "status": "pass",
+      "side": "ucb",
+      "bound": 1.0,
+      "point": 0.43625000000000114,
+      "ucb95": 0.49874999999999403,
+      "lcb95": 0.3712500000000034,
+      "valid_resamples": null
+    },
+    "avg_queue_length_veh": {
+      "metric": "avg_queue_length_veh",
+      "status": "fail",
+      "side": "ucb",
+      "bound": 0.005,
+      "point": 0.09,
+      "ucb95": 0.095,
+      "lcb95": 0.08375,
+      "valid_resamples": null
+    },
+    "fuel_intensity_l_per_100km": {
+      "metric": "fuel_intensity_l_per_100km",
+      "status": "invalid",
+      "reason": "fuel audit status='blocked' is not pass; fuel gate disabled until a versioned delta decision"
+    },
+    "throughput": {
+      "metric": "throughput",
+      "status": "fail",
+      "side": "lcb",
+      "bound": 0.98,
+      "point": 0.9111470113085621,
+      "ucb95": 0.9301948051948052,
+      "lcb95": 0.893987341772152,
+      "valid_resamples": 100000
+    },
+    "unfinished_waiting_per_departed": {
+      "metric": "unfinished_waiting_per_departed",
+      "status": "fail",
+      "side": "ucb",
+      "bound": 1.05,
+      "point": 1.4176990512485548,
+      "ucb95": 1.436773554311031,
+      "lcb95": 1.397344093781181,
+      "valid_resamples": 100000
+    },
+    "end_waiting_per_departed": {
+      "metric": "end_waiting_per_departed",
+      "status": "fail",
+      "side": "ucb",
+      "bound": 1.05,
+      "point": 1.4049976966990991,
+      "ucb95": 1.423034888880229,
+      "lcb95": 1.3865398608182984,
+      "valid_resamples": 100000
+    },
+    "end_queue_veh": {
+      "metric": "end_queue_veh",
+      "status": "fail",
+      "side": "ucb",
+      "bound": 1.05,
+      "point": 3.682926829268293,
+      "ucb95": 4.216216216216217,
+      "lcb95": 3.186046511627907,
+      "valid_resamples": 100000
+    }
+  },
+  "safety": {
+    "metric": "emergency_braking",
+    "status": "pass",
+    "side": "ucb",
+    "bound": 1.1,
+    "point": 1.0334219070617086,
+    "ucb95": 1.0433403196361137,
+    "lcb95": 1.022817791198227,
+    "valid_resamples": 100000,
+    "tier": "high",
+    "anchor_rate_per_1000": 1006.339144215531,
+    "anchor_events_total": 6350,
+    "anchor_passages_total": 6310,
+    "vrc_events_total": 6262,
+    "vrc_passages_total": 6022
+  },
+  "overall": {
+    "status": "INVALID",
+    "reason": "M0 status is 'fail'; acceptance cannot conclude"
+  },
+  "methods": [
+    "fixed",
+    "senior",
+    "ippo_v8_ep160",
+    "mappo_cooperative_ep160",
+    "vrc_full",
+    "vrc_nocollab"
+  ],
+  "seeds": [
+    66501,
+    66502,
+    66503,
+    66504,
+    66505,
+    66506,
+    66507,
+    66508
+  ]
+}

@@ -32,13 +32,11 @@
       "observer_wired": true,
       "collector_wired": true,
       "official_metrics_wired": true,
-      "observer_interval_s": 0.2,
+      "observer_interval_s": 1.0,
       "interval_source": "literal",
       "end_frame_capable": true,
-      "status": "needs_fix",
-      "missing": [
-        "observer_interval_1s"
-      ]
+      "status": "ok",
+      "missing": []
     },
     "mappo_cooperative_ep160": {
       "method": "mappo_cooperative_ep160",
@@ -55,46 +53,37 @@
     "vrc_full": {
       "method": "vrc_full",
       "entry_point": "algorithms/coslight/evaluate.py",
-      "observer_wired": false,
-      "collector_wired": false,
-      "official_metrics_wired": false,
+      "observer_wired": true,
+      "collector_wired": true,
+      "official_metrics_wired": true,
       "observer_interval_s": 1.0,
       "interval_source": "cli_default",
-      "end_frame_capable": false,
-      "status": "needs_fix",
-      "missing": [
-        "observer",
-        "collector",
-        "official_metrics"
-      ]
+      "end_frame_capable": true,
+      "status": "ok",
+      "missing": []
     },
     "vrc_nocollab": {
       "method": "vrc_nocollab",
       "entry_point": "algorithms/coslight/evaluate.py",
-      "observer_wired": false,
-      "collector_wired": false,
-      "official_metrics_wired": false,
+      "observer_wired": true,
+      "collector_wired": true,
+      "official_metrics_wired": true,
       "observer_interval_s": 1.0,
       "interval_source": "cli_default",
-      "end_frame_capable": false,
-      "status": "needs_fix",
-      "missing": [
-        "observer",
-        "collector",
-        "official_metrics"
-      ]
+      "end_frame_capable": true,
+      "status": "ok",
+      "missing": []
     }
   },
   "summary": {
     "ok": [
       "fixed",
-      "mappo_cooperative_ep160",
-      "senior"
-    ],
-    "needs_fix": [
       "ippo_v8_ep160",
+      "mappo_cooperative_ep160",
+      "senior",
       "vrc_full",
       "vrc_nocollab"
-    ]
+    ],
+    "needs_fix": []
   }
 }

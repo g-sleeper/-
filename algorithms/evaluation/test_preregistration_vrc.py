@@ -584,3 +584,30 @@ def test_audit_m0_fuel_blocks(tmp_path):
     )
     assert result["status"] == "fail"
     assert result["checks"]["fuel_four_checks"] is False
+
+
+def test_audit_m0_reports_wiring_problems_without_crashing(tmp_path):
+    """wiring_problems must be computed even when some methods are not ok."""
+    runs_dir = tmp_path / "runs"
+    runs_dir.mkdir()
+    for method in ("fixed", "vrc_full"):
+        for seed in (66501, 66502):
+            path = runs_dir / f"{method}_seed{seed}.json"
+            path.write_text(json.dumps(_run(seed, method)))
+    wiring = {
+        "methods": {
+            "fixed": {"status": "ok"},
+            "vrc_full": {"status": "needs_fix"},
+        }
+    }
+    fuel = {"status": "blocked", "decision_required": True}
+    result = audit_m0(
+        runs_dir=runs_dir,
+        wiring=wiring,
+        fuel_audit=fuel,
+        methods=("fixed", "vrc_full"),
+        seeds=(66501, 66502),
+    )
+    assert result["status"] == "fail"
+    assert any("needs_fix" in item for item in result["wiring_problems"])
+    assert result["checks"]["wiring"] is False

@@ -902,7 +902,7 @@ def audit_m0(
         },
         "fuel_audit_status": (fuel_audit or {}).get("status"),
         "wiring_problems": [
-            f"{m}: {method_status[m].get(wiring_status)}"
+            f"{m}: {method_status[m].get('wiring_status')}"
             for m in methods
             if method_status[m].get("wiring_status") != "ok"
         ],
@@ -927,7 +927,7 @@ def rehearsal_verdict(
     """Task G verdict: READY_FOR_FINAL or DEV_BLOCKED with reasons."""
     reasons: list[str] = []
     if m0.get("status") != "pass":
-        reasons.append(f"M0 not pass ({m0.get(status)})")
+        reasons.append(f"M0 not pass ({m0.get('status')})")
     invalid = [
         name
         for name, gate in {**secondary, "emergency_braking": safety}.items()
@@ -1521,45 +1521,45 @@ def _report_markdown(report: Mapping[str, Any]) -> str:
     lines = [
         "# VRC 开发集彩排报告（66501-66508）",
         "",
-        f"- **rehearsal_verdict**: `{report[rehearsal_verdict]}`",
-        f"- **overall**: `{report[overall][status]}`",
+        f"- **rehearsal_verdict**: `{report['rehearsal_verdict']}`",
+        f"- **overall**: `{report['overall']['status']}`",
         "",
         "## M0 审计",
-        f"- status: `{report[m0][status]}`",
+        f"- status: `{report['m0']['status']}`",
         "- checks: "
         + ", ".join(
             f"{key}={value}" for key, value in report["m0"]["checks"].items()
         ),
         "",
         "## 锚点",
-        f"- selected: `{report[selected_anchor][selected]}` "
-        f"(pooled M={report[selected_anchor][pooled_m]:.3f})",
+        f"- selected: `{report['selected_anchor']['selected']}` "
+        f"(pooled M={report['selected_anchor']['pooled_m']:.3f})",
         "",
         "## 主 H1（VRC vs anchor）",
-        f"- status: `{report[main_h1][status]}`; wins "
-        f"{report[main_h1][wins]}/{report[main_h1][valid_pairs]}; "
-        f"p={report[main_h1][p_value]:.4g}; median rel improvement="
-        f"{report[main_h1][median_relative_improvement]}",
+        f"- status: `{report['main_h1']['status']}`; wins "
+        f"{report['main_h1']['wins']}/{report['main_h1']['valid_pairs']}; "
+        f"p={report['main_h1']['p_value']:.4g}; median rel improvement="
+        f"{report['main_h1']['median_relative_improvement']}",
         "",
         "## NoCollab H1",
-        f"- status: `{report[nocollab_h1][status]}`; mean diff="
-        f"{report[nocollab_h1][mean_difference_vrc_minus_nocollab]}",
+        f"- status: `{report['nocollab_h1']['status']}`; mean diff="
+        f"{report['nocollab_h1']['mean_difference_vrc_minus_nocollab']}",
         "",
         "## 二级门禁",
     ]
     for name, gate in report["secondary_gates"].items():
         lines.append(
-            f"- `{name}`: **{gate[status]}** (ucb95="
-            f"{gate.get(ucb95)}, lcb95={gate.get(lcb95)}, bound="
-            f"{gate.get(bound)})"
+            f"- `{name}`: **{gate['status']}** (ucb95="
+            f"{gate.get('ucb95')}, lcb95={gate.get('lcb95')}, bound="
+            f"{gate.get('bound')})"
         )
     lines.append("")
     lines.append("## 安全门禁")
     safety = report["safety"]
     lines.append(
-        f"- `emergency_braking`: **{safety[status]}** tier="
-        f"{safety.get(tier)} anchor_rate="
-        f"{safety.get(anchor_rate_per_1000)}"
+        f"- `emergency_braking`: **{safety['status']}** tier="
+        f"{safety.get('tier')} anchor_rate="
+        f"{safety.get('anchor_rate_per_1000')}"
     )
     lines.append("")
     lines.append(
