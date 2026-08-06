@@ -545,6 +545,8 @@ def compute_seed_artifacts(
             tensors["message_age"],
             tensors["message_delay"],
             pressure_prior_scale=scale,
+            valid_counts=tensors["valid_counts"],
+            action_masks=tensors["action_masks"],
         )
         variants[scale] = {
             "full_logits": full["action_logits"],

@@ -437,6 +437,12 @@ def test_recompute_logits_masks_illegal_slots(tmp_path):
     )["action_logits"]
     assert bool((torch.argmax(masked, dim=-1) < 2).all())
 
+    # The full variant produced by compute_seed_artifacts must also be masked:
+    # build_report feeds it straight into compute_gate_metrics.
+    artifacts = gate.compute_seed_artifacts(net, data, pressure_scales=[1.0])
+    full_variant = artifacts["variants"][1.0]["full_logits"]
+    assert bool((torch.argmax(full_variant, dim=-1) < 2).all())
+
     metrics = gate.compute_gate_metrics(
         full_logits=masked,
         nocollab_logits=masked,
