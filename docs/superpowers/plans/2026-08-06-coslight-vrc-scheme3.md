@@ -77,7 +77,7 @@
 - Modify: `algorithms/v2x/hub.py`
 - Test: `algorithms/v2x/tests/test_messages.py`, `algorithms/v2x/tests/test_hub.py`
 
-- [ ] **Step 1: 写失败测试**（`test_hub.py`，仿照既有 `test_advance_delivers_with_latency` 模式；先读该测试确认 publish/advance 用法）
+- [x] **Step 1: 写失败测试**（`test_hub.py`，仿照既有 `test_advance_delivers_with_latency` 模式；先读该测试确认 publish/advance 用法）
 
 ```python
 def test_delivered_at_is_written_into_message_on_delivery():
@@ -101,7 +101,7 @@ def test_delivered_at_is_written_into_message_on_delivery():
 
 Expected: FAIL（`V2XMessage` 无 `delivered_at` 属性 / dataclass 构造报错）
 
-- [ ] **Step 2: 实现**（`messages.py` 的 `V2XMessage` 增加字段；`hub.py` 投递时 replace）
+- [x] **Step 2: 实现**（`messages.py` 的 `V2XMessage` 增加字段；`hub.py` 投递时 replace）
 
 ```python
 # messages.py V2XMessage：在 correlation_id 之后、payload 之前增加
@@ -118,7 +118,7 @@ for handler in self._subscribers.get(p.message.message_type, []):
 
 注意：`V2XMessage` 是 frozen slots dataclass，用 `dataclasses.replace`；`_record_delivery` 不动（logger 侧 delivered_at 保留）。
 
-- [ ] **Step 3: 运行确认通过**
+- [x] **Step 3: 运行确认通过**
 
 ```bash
 cd /home/kemove/devdata1/gsb/citypulse-v2x-sim && /home/kemove/anaconda3/envs/v2x-ai-py310/bin/python -m pytest algorithms/v2x/tests/test_hub.py algorithms/v2x/tests/test_messages.py -q --tb=short
@@ -126,20 +126,23 @@ cd /home/kemove/devdata1/gsb/citypulse-v2x-sim && /home/kemove/anaconda3/envs/v2
 
 Expected: PASS（含既有测试）
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add algorithms/v2x/messages.py algorithms/v2x/hub.py algorithms/v2x/tests/test_hub.py algorithms/v2x/tests/test_messages.py
 git commit -m "feat(v2x): stamp delivered_at onto delivered V2XMessage"
 ```
 
+### Task 0.1 执行结果
+
+- `fdd84ff` feat(v2x): stamp delivered_at onto delivered V2XMessage（hub 投递时 replace，含单测）。
 ## Task 0.2: capability 域标签（预注册 4.6 前置）
 
 **Files:**
 - Modify: `algorithms/v2x/entities.py`
 - Test: `algorithms/v2x/tests/test_entities.py`
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```python
 def test_capability_hash_namespace_matches_preregistration():
@@ -156,13 +159,13 @@ def test_capability_hash_namespace_matches_preregistration():
 
 Expected: FAIL（现实现用 `f"{capability_seed}|{vehicle_id}"`）
 
-- [ ] **Step 2: 实现**（`entities.py` `resolve_v2x_enabled` 唯一一行）
+- [x] **Step 2: 实现**（`entities.py` `resolve_v2x_enabled` 唯一一行）
 
 ```python
 score = stable_hash01(f"{config.capability_seed}|capability|{vehicle_id}")
 ```
 
-- [ ] **Step 3: 运行确认通过**
+- [x] **Step 3: 运行确认通过**
 
 ```bash
 cd /home/kemove/devdata1/gsb/citypulse-v2x-sim && /home/kemove/anaconda3/envs/v2x-ai-py310/bin/python -m pytest algorithms/v2x/tests/test_entities.py -q --tb=short
@@ -170,13 +173,16 @@ cd /home/kemove/devdata1/gsb/citypulse-v2x-sim && /home/kemove/anaconda3/envs/v2
 
 Expected: PASS（含既有测试）
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add algorithms/v2x/entities.py algorithms/v2x/tests/test_entities.py
 git commit -m "fix(v2x): add capability domain label to penetration hash"
 ```
 
+### Task 0.2 执行结果
+
+- `b978540` fix(v2x): add capability domain label to penetration hash（capability 域标签，与预注册 4.6 一致）。
 ## Task 0.3: SPaT payload 扩展（本地特征 + 车辆派生特征 + valid 标志）
 
 **Files:**
@@ -188,7 +194,7 @@ git commit -m "fix(v2x): add capability domain label to penetration hash"
 - 冻结字段名：`"vrc_local_features"`（相位 one-hot + stage_elapsed + 受控进口车道汇总特征，长度 = `VRC_LOCAL_FEATURE_DIM`）、`"vrc_derived_features"`（连接车辆派生特征，长度 = `VRC_DERIVED_FEATURE_DIM`）、`"vrc_valid"`。
 - 在 `protocol.py` 顶部定义常量 `VRC_LOCAL_FEATURE_DIM`、`VRC_DERIVED_FEATURE_DIM`（具体数值由 Task 1.1 的 learned 桥冻结；先定义为 `LOCAL=8`、`DERIVED=6`，Task 1.1 若调整须改这里并版本化记录）。
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```python
 def test_build_spat_draft_accepts_vrc_extension():
@@ -212,7 +218,7 @@ def test_build_spat_draft_without_extension_keeps_legacy_payload():
 
 Expected: FAIL（`build_spat_draft` 不接受新 kwargs / payload 无新字段）
 
-- [ ] **Step 2: 实现**（`protocol.py`：签名加 kwargs，payload 条件写入）
+- [x] **Step 2: 实现**（`protocol.py`：签名加 kwargs，payload 条件写入）
 
 ```python
 def build_spat_draft(intersection_id, state, phases_meta, *, sim_time,
@@ -228,7 +234,7 @@ def build_spat_draft(intersection_id, state, phases_meta, *, sim_time,
     return MessageDraft("SPaT", intersection_id, "cloud", sim_time, payload)
 ```
 
-- [ ] **Step 3: 运行确认通过**
+- [x] **Step 3: 运行确认通过**
 
 ```bash
 cd /home/kemove/devdata1/gsb/citypulse-v2x-sim && /home/kemove/anaconda3/envs/v2x-ai-py310/bin/python -m pytest algorithms/v2x/tests/test_protocol.py -q --tb=short
@@ -236,13 +242,16 @@ cd /home/kemove/devdata1/gsb/citypulse-v2x-sim && /home/kemove/anaconda3/envs/v2
 
 Expected: PASS（含既有测试）
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add algorithms/v2x/protocol.py algorithms/v2x/tests/test_protocol.py
 git commit -m "feat(v2x): extend SPaT payload with vrc local/derived features"
 ```
 
+### Task 0.3 执行结果
+
+- `77fd7b9` feat(v2x): extend SPaT payload with vrc local/derived features（本地特征 + 车辆派生特征 + valid 标志，含单测）。
 ## Task 0.4: CoSLightNetwork VRC 结构（msg_encoder、候选掩码、变长 k_eff、NoCollab 精确零）
 
 **Files:**
@@ -625,7 +634,7 @@ git commit -m "feat(coslight): parameterize step/ai-frame/pressure-scale and V2X
   - 模式：`ideal` → V2XConfig(penetration=1.0, default_latency=0, jitter=0, drop=0)，TTL 不失效（age 恒 0）；`real` → 冻结配置；`nocollab` → `candidate_mask` 全 False（且不启动 hub）。
 - `NoCollab` 在桥层即不启动 hub（`on_initialize` 里 `config=None → hub=None`），`policy_tensors` 返回全 False mask 与零张量。
 
-- [ ] **Step 1: 写失败测试**（`test_coslight_learned.py`，纯桥级，不依赖 SUMO）
+- [x] **Step 1: 写失败测试**（`test_coslight_learned.py`，纯桥级，不依赖 SUMO）
 
 ```python
 def test_policy_tensors_candidate_set_filters_by_delivered_age_valid():
@@ -647,9 +656,9 @@ def test_penetration_zero_makes_derived_features_invalid():
 
 Expected: FAIL（`LearnedV2XBridge` 不存在）
 
-- [ ] **Step 2: 实现**（如上设计；`test_coslight_learned.py` 的桥级 fixture 用最小 `payload`：`episode_id/vehicle_types/intersections/lanes/vehicles`）
+- [x] **Step 2: 实现**（如上设计；`test_coslight_learned.py` 的桥级 fixture 用最小 `payload`：`episode_id/vehicle_types/intersections/lanes/vehicles`）
 
-- [ ] **Step 3: 运行确认通过**
+- [x] **Step 3: 运行确认通过**
 
 ```bash
 cd /home/kemove/devdata1/gsb/citypulse-v2x-sim && /home/kemove/anaconda3/envs/v2x-ai-py310/bin/python -m pytest algorithms/v2x/tests/test_coslight_learned.py -q --tb=short
@@ -657,13 +666,16 @@ cd /home/kemove/devdata1/gsb/citypulse-v2x-sim && /home/kemove/anaconda3/envs/v2
 
 Expected: PASS
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add algorithms/v2x/adapters/coslight_learned.py algorithms/v2x/tests/test_coslight_learned.py
 git commit -m "feat(v2x): learned VRC bridge with delivered-set policy tensors"
 ```
 
+### Task 1.1 执行结果
+
+- `0abf024` feat(v2x): learned VRC bridge with delivered-set policy tensors（桥级单测通过）。
 ## Task 1.2: 控制器接线（VRC 钩子 + act kwargs 注入 + probe-log）
 
 **Files:**
@@ -690,7 +702,7 @@ if _vrc_enabled:
 - probe-log：`COSLIGHT_VRC_PROBE_LOG` 存在时，在每次 model 决策把 `{"simulation_time", "observations", "valid_counts", "action_masks", "phase_features", "candidate_mask", "message_features", "message_age", "message_delay", "actions"}` 以 npz 追加/收集，episode 结束写盘（文件为每 seed 独立 `probe_log_<seed>.npz`；实现用内存列表收集，避免频繁 IO）。
 - `initialize(payload)` 读取 `COSLIGHT_VRC_MODE`/`COSLIGHT_VRC_TTL`/`COSLIGHT_VRC_PROBE_LOG`/`COSLIGHT_PRESSURE_PRIOR_SCALE`。
 
-- [ ] **Step 1: 写失败测试**（monkeypatch 桥返回固定 tensors，断言 `_model.act` 收到 kwargs）
+- [x] **Step 1: 写失败测试**（monkeypatch 桥返回固定 tensors，断言 `_model.act` 收到 kwargs）
 
 ```python
 def test_vrc_policy_kwargs_builds_tensors_from_bridge(monkeypatch):
@@ -716,9 +728,9 @@ def test_vrc_disabled_returns_empty_kwargs(monkeypatch):
 
 Expected: FAIL（`_vrc_policy_kwargs` 不存在）
 
-- [ ] **Step 2: 实现**（如上设计）
+- [x] **Step 2: 实现**（如上设计）
 
-- [ ] **Step 3: 运行确认通过**
+- [x] **Step 3: 运行确认通过**
 
 ```bash
 cd /home/kemove/devdata1/gsb/citypulse-v2x-sim && /home/kemove/anaconda3/envs/v2x-ai-py310/bin/python -m pytest algorithms/coslight/test_controller.py -q --tb=short
@@ -726,13 +738,16 @@ cd /home/kemove/devdata1/gsb/citypulse-v2x-sim && /home/kemove/anaconda3/envs/v2
 
 Expected: PASS
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add algorithms/coslight/controller.py algorithms/coslight/test_controller.py
 git commit -m "feat(coslight): wire VRC bridge tensors into model act + probe log"
 ```
 
+### Task 1.2 执行结果
+
+- `02f3040` feat(coslight): wire VRC bridge tensors into model act + probe log；配套 `5c2531b`（checkpoint v18）/`c5d48a7`（VRC network 结构）/`37a609f`（CLI 参数化）/`d5bcd49`/`8d08e05`/`f0ca48f`。
 ## Task 1.3: Step A 结构门禁报告脚本 + 开发集运行
 
 **Files:**
