@@ -70,3 +70,46 @@
 - 只改 algorithms/ 与 docs/superpowers/；simulation/、backend/ 只读。
 - 不修改已冻结门禁数值/种子/bootstrap 参数/统计方向。
 - 每步独立 commit，工作树保持干净。
+
+## 6. 诊断结果（2026-08-07，real-V2X probe，commit 15f0db7）
+
+### 6.1 已确认事实（probe 证据，8 seeds × 20 决策点）
+
+- 信号联合决策间隔 `JOINT_DECISION_INTERVAL = 15.0`（controller.py），
+  决策点 5,20,35,…,290（probe 每决策点记录一次）。
+- Full vs NoCollab argmax flip rate = **50.84%**（3200 个 agent-决策），
+  即协作介入改变一半以上决策；demo_19/20 达 0.81/0.76。
+- 每个决策时刻 fresh SPaT 的归一化 age ≈ **0.985–0.991**（TTL=10s），
+  age>0.9 占比 100% → 决策时看到的消息恒为 ~9.9s 前生成。
+- 投递延迟正常（mean 10ms / max 15ms，对应冻结 100±50ms），
+  问题不在延迟而在**消息到达与决策的时序**。
+- 候选集合：t=0（首个决策点）无任何候选；其余时刻平均 16.4/19 候选
+  （基础设施节点间全可达，渗透率只影响消息内容质量，符合已冻结语义）。
+
+### 6.2 根因（wiring，非算法）
+
+`controller.step()` 顺序为：`_step_impl`（信号决策，15s 网格）
+→ `_vrc_step`（`hub.ingest_step`：先 advance 投递旧消息，再发布新 SPaT）。
+SPaT 每 5s 发布（on_step 5s 网格），但决策在投递之前执行 →
+**每次决策看到的都是 10s 前生成的消息**（恰好错过最近两个 5s 周期）。
+冻结 spec §1.1 要求 SPaT=5s 周期的新鲜度收益在决策时刻从未实现
+（有效观察周期 ≈ 15s、相位偏移 10s）。
+
+训练（step_b，vrc real 同配置）同样受影响：模型学习到的协作基于
+陈旧邻居状态 → 协作 logits 由过时信息驱动 → 动作翻转近半且性能下降。
+这解释了 Full < NoCollab（协作净损失 +4.50s M），但**不解释**
+NoCollab < senior（-12%），后者需单独归因（模型策略 vs MaxPressure）。
+
+### 6.3 下一步（v2，按序）
+
+1. **修复投递时序（P0）**：让 `policy_tensors` 在决策前看到最新已投递
+   消息（决策前 advance/ingest，或把 `_vrc_step` 拆为决策前 ingest +
+   决策后 ingest_actions）；修复后重跑三线 dev（同 8 seeds）验证
+   age 分布变为 ≤5s、argmax flip 与 Full-vs-NoCollab 表现。
+2. **probe 增强**：记录 Top-K 选择 id（当前 probe 只有 candidate_mask/
+   message 张量，无选择结果）→ 才能测选择 churn 与车流相关性。
+3. **消融**（修复后）：ideal-delivery 与 shuffle-message，区分
+   "陈旧消息" 与 "协作机制本身"。
+4. **NoCollab-vs-senior 归因**：动作级对比（模型压力先验权重、
+   决策频率 15s vs MaxPressure 5s）单独立项。
+5. 在以上证据后重训方案 3 v2；开发集门禁通过前不跑最终集。
