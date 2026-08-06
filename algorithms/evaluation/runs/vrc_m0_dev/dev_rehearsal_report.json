@@ -1,21 +1,19 @@
 {
   "rehearsal_verdict": "DEV_BLOCKED",
   "verdict_reasons": [
-    "M0 not pass (fail)",
-    "INVALID gates: fuel_intensity_l_per_100km",
     "dev main H1 median relative improvement <= 0",
     "dev NoCollab mean(VRC-NoCollab) >= 0"
   ],
   "m0": {
-    "status": "fail",
+    "status": "pass",
     "checks": {
       "wiring": true,
       "schema": true,
       "exposure": true,
       "observer_interval_1s": true,
-      "fuel_four_checks": false
+      "fuel_four_checks": true
     },
-    "fuel_audit_status": "blocked",
+    "fuel_audit_status": "pass",
     "wiring_problems": [],
     "schema_invalid": [],
     "exposure_missing": [],
@@ -180,8 +178,13 @@
     },
     "fuel_intensity_l_per_100km": {
       "metric": "fuel_intensity_l_per_100km",
-      "status": "invalid",
-      "reason": "fuel audit status='blocked' is not pass; fuel gate disabled until a versioned delta decision"
+      "status": "fail",
+      "side": "ucb",
+      "bound": 0.05,
+      "point": 0.6400000000000001,
+      "ucb95": 0.6812500000000001,
+      "lcb95": 0.5987500000000001,
+      "valid_resamples": null
     },
     "throughput": {
       "metric": "throughput",
@@ -241,8 +244,8 @@
     "vrc_passages_total": 6022
   },
   "overall": {
-    "status": "INVALID",
-    "reason": "M0 status is 'fail'; acceptance cannot conclude"
+    "status": "FAIL",
+    "reason": "failed gates: avg_queue_length_veh, end_queue_veh, end_waiting_per_departed, fuel_intensity_l_per_100km, main_h1, nocollab_h1, throughput, unfinished_waiting_per_departed"
   },
   "methods": [
     "fixed",

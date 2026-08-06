@@ -10,7 +10,7 @@
     "throughput_veh_per_h": 888.0,
     "avg_decision_latency_ms": null,
     "decision_latency_p95_ms": null,
-    "fuel_intensity_L_per_100km": 13.8,
+    "fuel_intensity_L_per_100km": 13.85,
     "emergency_braking_exposure_per_1000": 1019.4,
     "controlled_intersection_passages": 773,
     "emergency_braking_events": 788,
@@ -70,8 +70,8 @@
     "metric_sources": {
       "avg_queue_length_veh": "incoming_lane_halting_count",
       "throughput_veh_per_h": "finish_totals",
-      "fuel_intensity_L_per_100km": "fuel_powertrain_vehicle_totals_legacy_ml",
-      "fuel_intensity_l_per_100km": "fuel_powertrain_vehicle_totals_legacy_ml",
+      "fuel_intensity_L_per_100km": "tripinfo_fuel_totals_legacy_ml",
+      "fuel_intensity_l_per_100km": "tripinfo_fuel_totals_legacy_ml",
       "emergency_braking_exposure_per_1000": "protocol_hard_braking_per_controlled_intersection_passage",
       "avg_travel_time_s": "tripinfo_all_departed",
       "avg_waiting_time_s": "tripinfo_all_departed"
@@ -82,8 +82,8 @@
   },
   "v2x_capability_seed": 0,
   "v2x_network_seed": 0,
-  "session_id": "007e0601-497f-4a13-b781-b6cd4725f091",
-  "elapsed_s": 276.64866242097924,
+  "session_id": "ba1be558-c18f-4ca8-bfd6-b1d734057ab5",
+  "elapsed_s": 180.761417495989,
   "active": 763,
   "departed": 837,
   "arrived": 74,
@@ -4870,13 +4870,13 @@
     "emergency_braking_event_count": "protocol_hard_braking_onset_delta",
     "passage_count": "protocol_controlled_intersection_passages",
     "ai_frame_interval_seconds": "observed_frame_delta_s",
-    "fuel_intensity_l_per_100km": "fuel_powertrain_vehicle_totals_legacy_ml"
+    "fuel_intensity_l_per_100km": "tripinfo_fuel_totals_legacy_ml"
   },
   "metric_sources": {
     "avg_queue_length_veh": "incoming_lane_halting_count",
     "throughput_veh_per_h": "finish_totals",
-    "fuel_intensity_L_per_100km": "fuel_powertrain_vehicle_totals_legacy_ml",
-    "fuel_intensity_l_per_100km": "fuel_powertrain_vehicle_totals_legacy_ml",
+    "fuel_intensity_L_per_100km": "tripinfo_fuel_totals_legacy_ml",
+    "fuel_intensity_l_per_100km": "tripinfo_fuel_totals_legacy_ml",
     "emergency_braking_exposure_per_1000": "protocol_hard_braking_per_controlled_intersection_passage",
     "avg_travel_time_s": "tripinfo_all_departed",
     "avg_waiting_time_s": "tripinfo_all_departed"
@@ -4884,7 +4884,7 @@
   "warnings": [
     "检测到 SUMO 1.12：按 1.14 以前的 mL/s 单位修正燃油遥测。"
   ],
-  "fuel_intensity_l_per_100km": 13.8,
+  "fuel_intensity_l_per_100km": 13.85,
   "valid": true,
   "invalid_reasons": []
 }
