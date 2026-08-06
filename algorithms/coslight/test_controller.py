@@ -2811,3 +2811,34 @@ def test_vrc_probe_log_writes_npz_on_finish(monkeypatch, tmp_path):
     assert data["message_features"].shape == (2, 2, 2, coslight.MSG_FEATURE_DIM)
     assert data["actions"].shape == (2, 2)
     assert list(data["simulation_time"]) == [0.0, 15.0]
+
+
+def test_vrc_mode_forces_collaboration_flags_after_v16_style_load(monkeypatch):
+    monkeypatch.delenv("COSLIGHT_VRC_MODE", raising=False)
+    monkeypatch.delenv("COSLIGHT_VRC_TTL", raising=False)
+    monkeypatch.delenv("COSLIGHT_VRC_PROBE_LOG", raising=False)
+    monkeypatch.delenv("COSLIGHT_VRC_NOCOLLAB", raising=False)
+    coslight.initialize(_metadata())
+    # Simulate a V16 warm-start: format_version<18 load leaves VRC off.
+    coslight._model.use_vrc_collaboration = False
+    coslight._model.use_learned_topk_collaboration = False
+    coslight._model.use_legacy_collaboration = False
+    monkeypatch.setenv("COSLIGHT_VRC_MODE", "ideal")
+    coslight._vrc_initialize(_metadata())
+    assert coslight._vrc_enabled is True
+    assert coslight._model.use_vrc_collaboration is True
+    assert coslight._model.use_learned_topk_collaboration is True
+    assert coslight._model.use_legacy_collaboration is False
+    assert coslight._model.use_local_actor_encoder is True
+
+
+def test_vrc_off_does_not_force_collaboration_flags(monkeypatch):
+    monkeypatch.delenv("COSLIGHT_VRC_MODE", raising=False)
+    monkeypatch.delenv("COSLIGHT_VRC_TTL", raising=False)
+    monkeypatch.delenv("COSLIGHT_VRC_PROBE_LOG", raising=False)
+    monkeypatch.delenv("COSLIGHT_VRC_NOCOLLAB", raising=False)
+    coslight.initialize(_metadata())
+    coslight._model.use_vrc_collaboration = False
+    coslight._vrc_initialize(_metadata())
+    assert coslight._vrc_enabled is False
+    assert coslight._model.use_vrc_collaboration is False

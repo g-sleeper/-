@@ -108,6 +108,17 @@ def _vrc_initialize(payload: dict) -> None:
     else:  # real（默认）
         _vrc_bridge = LearnedV2XBridge(config=v2x_config_from_env())
     _vrc_enabled = True
+
+    if _model is not None:
+        # VRC mode must make the model actually consume the collaboration
+        # tensors: V16 warm-start and other format_version<18 checkpoints keep
+        # use_vrc_collaboration=False, silently ignoring candidate/message
+        # tensors (Step A gate would always fail).  Forcing the VRC flags here
+        # covers main process and workers uniformly.
+        _model.use_vrc_collaboration = True
+        _model.use_learned_topk_collaboration = True
+        _model.use_legacy_collaboration = False
+        _model.use_local_actor_encoder = True
     episode_id = str(payload.get("episode_id") or "episode")
     _vrc_bridge.on_initialize(
         payload,
