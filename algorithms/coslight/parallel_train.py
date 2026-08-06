@@ -221,6 +221,9 @@ def _run_sumo_worker(request: Mapping[str, object]) -> dict:
     )
     os.environ["COSLIGHT_VRC_MODE"] = str(request["vrc_mode"])
     os.environ["COSLIGHT_VRC_TTL"] = str(request["vrc_ttl_s"])
+    os.environ["COSLIGHT_PHASE_COLLAB_SCOPE"] = str(
+        request.get("phase_collab_scope", "collab")
+    )
     if str(request["vrc_mode"]) == "nocollab":
         os.environ["COSLIGHT_VRC_NOCOLLAB"] = "1"
     else:
@@ -411,6 +414,7 @@ def _run_policy_batch(
     v2x_drop_rate: float,
     v2x_interval_s: float,
     v2x_paired_seeds: bool,
+    phase_collab_scope: str,
 ) -> list[dict]:
     request_base = {
         "intersection_ids": tuple(intersections),
@@ -428,6 +432,7 @@ def _run_policy_batch(
         "ai_frame_interval": ai_frame_interval,
         "pressure_prior_scale": pressure_prior_scale,
         "vrc_mode": vrc_mode,
+        "phase_collab_scope": phase_collab_scope,
         "vrc_ttl_s": vrc_ttl_s,
         "v2x_penetration": v2x_penetration,
         "v2x_capability_seed": v2x_capability_seed,
@@ -507,6 +512,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--step-length", type=float, default=0.05)
     parser.add_argument("--ai-frame-interval", type=float, default=1.0)
     parser.add_argument("--pressure-prior-scale", type=float, default=1.0)
+    parser.add_argument(
+        "--phase-collab-scope",
+        choices=("collab", "local"),
+        default="collab",
+        help="VRC collab scope: local = collab only via collab_bias (v3); "
+             "collab = legacy (context also feeds phase_actor_head).",
+    )
     parser.add_argument(
         "--vrc-mode", choices=("off", "ideal", "real", "nocollab"),
         default="off",
@@ -872,6 +884,7 @@ def main(argv: list[str] | None = None) -> int:
                 v2x_drop_rate=args.v2x_drop_rate,
                 v2x_interval_s=args.v2x_interval_s,
                 v2x_paired_seeds=args.v2x_paired_seeds,
+                phase_collab_scope=args.phase_collab_scope,
             )
             rollouts = [result["rollout"] for result in results]
             signatures = {
@@ -903,6 +916,9 @@ def main(argv: list[str] | None = None) -> int:
                 # these in _run_sumo_worker); otherwise evaluate_actions
                 # falls back to legacy Top-K and gathers -1 padding.
                 os.environ["COSLIGHT_VRC_MODE"] = args.vrc_mode
+                os.environ["COSLIGHT_PHASE_COLLAB_SCOPE"] = (
+                    args.phase_collab_scope
+                )
                 os.environ["COSLIGHT_VRC_TTL"] = str(args.vrc_ttl_s)
                 if args.vrc_mode == "nocollab":
                     os.environ["COSLIGHT_VRC_NOCOLLAB"] = "1"
@@ -940,6 +956,9 @@ def main(argv: list[str] | None = None) -> int:
                 controller.initialize(rollouts[0]["metadata"])
                 controller._model.pressure_prior_scale = (
                     args.pressure_prior_scale
+                )
+                controller._model.use_phase_collab_context = (
+                    args.phase_collab_scope == "collab"
                 )
                 if policy_state is None or warm_start_path is not None:
                     controller.install_parallel_initial_policy(

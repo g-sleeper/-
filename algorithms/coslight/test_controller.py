@@ -3202,3 +3202,126 @@ def test_joint_decision_interval_default_and_env(monkeypatch):
         pass
     else:
         raise AssertionError("non-positive interval must raise")
+
+
+
+
+def test_phase_collab_scope_local_restricts_collab_to_collab_bias():
+    """方案3 v1.2 §2.4：local scope 下协作上下文只能经 collab_bias 影响
+    logits；Full 与 NoCollab 的本地 logits 必须逐位一致。"""
+    model = coslight.CoSLightNetwork(
+        num_agents=2,
+        obs_dim=coslight.OBS_DIM,
+        act_dim=3,
+        top_k=1,
+    )
+    model.use_vrc_collaboration = True
+    model.use_local_actor_encoder = True
+    model.use_pressure_prior = True
+    model.eval()
+    observations = torch.randn((4, 2, coslight.OBS_DIM))
+    phase_features = torch.randn((4, 2, 3, coslight.PHASE_FEATURES))
+    phase_features[..., 6:] = 0.0
+    with torch.no_grad():
+        # 让各 head 具备确定性的非零权重：本地相位头与 collab_bias 都能
+        # 产生与上下文相关的信号，测试才能区分两种 scope。
+        model.actor_head[-1].weight.copy_(
+            torch.ones(model.act_dim, model.hidden)
+        )
+        model.actor_head[-1].bias.zero_()
+        model.phase_actor_head[-1].weight.copy_(torch.ones(1, model.hidden))
+        model.phase_actor_head[-1].bias.zero_()
+        model.collab_bias[0].weight.copy_(torch.eye(model.hidden))
+        model.collab_bias[0].bias.zero_()
+        bias_weight = torch.zeros(model.act_dim, model.hidden)
+        bias_weight[0, :] = 1.0
+        bias_weight[1, :] = -1.0
+        model.collab_bias[-1].weight.copy_(bias_weight)
+        model.collab_bias[-1].bias.zero_()
+
+        encoded = model.encode(observations)
+        collaborators = (
+            torch.arange(model.top_k)
+            .view(1, 1, model.top_k)
+            .expand(4, 2, model.top_k)
+        )
+        ctx = torch.full_like(encoded, 0.5)
+        ctx_zero = torch.zeros_like(ctx)
+        bias_delta = model.collab_bias(ctx) - model.collab_bias(ctx_zero)
+        assert bool((bias_delta.abs() > 0).any())
+
+        model.use_phase_collab_context = False
+        logits_full = model._actor_logits(
+            encoded, collaborators, phase_features, collaborator_context=ctx
+        )
+        logits_none = model._actor_logits(
+            encoded,
+            collaborators,
+            phase_features,
+            collaborator_context=ctx_zero,
+        )
+        torch.testing.assert_close(logits_full - logits_none, bias_delta)
+
+        # legacy scope 下本地相位头也吃到上下文，差值不再等于纯 collab_bias。
+        model.use_phase_collab_context = True
+        logits_full_legacy = model._actor_logits(
+            encoded, collaborators, phase_features, collaborator_context=ctx
+        )
+        logits_none_legacy = model._actor_logits(
+            encoded,
+            collaborators,
+            phase_features,
+            collaborator_context=ctx_zero,
+        )
+        legacy_delta = logits_full_legacy - logits_none_legacy
+        assert not torch.allclose(legacy_delta, bias_delta, atol=1e-6)
+
+
+def test_phase_collab_scope_default_is_legacy_collab():
+    """默认（旧 checkpoint 兼容）scope=collab：上下文也进入本地相位头。"""
+    model = coslight.CoSLightNetwork(
+        num_agents=2,
+        obs_dim=coslight.OBS_DIM,
+        act_dim=3,
+        top_k=1,
+    )
+    assert model.use_phase_collab_context is True
+
+
+def test_phase_collab_scope_env_override(monkeypatch):
+    """COSLIGHT_PHASE_COLLAB_SCOPE=local 覆盖为 local scope。"""
+    coslight.initialize(_metadata())
+    assert coslight._model.use_phase_collab_context is True
+    monkeypatch.setenv("COSLIGHT_PHASE_COLLAB_SCOPE", "local")
+    coslight._reset_runtime_state()
+    coslight.initialize(_metadata())
+    assert coslight._model.use_phase_collab_context is False
+    monkeypatch.setenv("COSLIGHT_PHASE_COLLAB_SCOPE", "collab")
+    coslight._reset_runtime_state()
+    coslight.initialize(_metadata())
+    assert coslight._model.use_phase_collab_context is True
+
+
+def test_phase_collab_scope_checkpoint_roundtrip(monkeypatch, tmp_path):
+    """checkpoint 记录 phase_collab_scope；重载后保持一致，旧 checkpoint
+    缺字段时默认 legacy collab。"""
+    coslight.initialize(_metadata())
+    coslight._model.use_phase_collab_context = False
+    checkpoint = tmp_path / "phase-collab-local.pt"
+    payload = coslight._checkpoint_payload()
+    assert payload["model_config"]["phase_collab_scope"] == "local"
+    torch.save(payload, checkpoint)
+
+    coslight._reset_runtime_state()
+    monkeypatch.setenv("COSLIGHT_MODE", "model")
+    monkeypatch.setenv("COSLIGHT_MODEL_PATH", str(checkpoint))
+    coslight.initialize(_metadata())
+    assert coslight._model.use_phase_collab_context is False
+
+    payload["model_config"].pop("phase_collab_scope")
+    legacy_checkpoint = tmp_path / "phase-collab-legacy.pt"
+    torch.save(payload, legacy_checkpoint)
+    coslight._reset_runtime_state()
+    monkeypatch.setenv("COSLIGHT_MODEL_PATH", str(legacy_checkpoint))
+    coslight.initialize(_metadata())
+    assert coslight._model.use_phase_collab_context is True

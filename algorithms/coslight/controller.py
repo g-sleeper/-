@@ -858,6 +858,13 @@ class CoSLightNetwork(nn.Module):
         # the selected Top-K messages. Old checkpoints toggle this off during
         # loading so their inference semantics remain reproducible.
         self.use_local_actor_encoder = True
+        # VRC structural scope (scheme3 v1.2 §1/§2.4): when "local", the
+        # collaboration context is consumed ONLY by collab_bias (z^collab) and
+        # never by the local phase-conditioned head, so Full and NoCollab
+        # share bit-identical local logits. Legacy checkpoints keep "collab"
+        # (context also feeds phase_actor_head) so historical results remain
+        # reproducible. Saved in model_config.phase_collab_scope.
+        self.use_phase_collab_context = True
         self.pressure_prior_scale = PRESSURE_PRIOR_SCALE
         self.hold_prior_bias = HOLD_PRIOR_BIAS
 
@@ -1277,7 +1284,11 @@ class CoSLightNetwork(nn.Module):
                 "collaborator context must be [batch, agents, hidden], got "
                 f"{tuple(collaborator_context.shape)}"
             )
-        actor_context = torch.cat((encoded, collaborator_context), dim=-1)
+        phase_context = collaborator_context
+        if not self.use_phase_collab_context:
+            # Frozen scheme3 semantics: collab enters ONLY via collab_bias.
+            phase_context = torch.zeros_like(collaborator_context)
+        actor_context = torch.cat((encoded, phase_context), dim=-1)
         logits = self.actor_head(actor_context)
         if phase_features is None:
             return logits
@@ -2426,6 +2437,12 @@ def initialize(payload: dict) -> dict:
     pressure_prior_scale_env = os.environ.get("COSLIGHT_PRESSURE_PRIOR_SCALE")
     if pressure_prior_scale_env is not None and _model is not None:
         _model.pressure_prior_scale = float(pressure_prior_scale_env)
+
+    phase_collab_scope_env = os.environ.get(
+        "COSLIGHT_PHASE_COLLAB_SCOPE", ""
+    ).strip().lower()
+    if phase_collab_scope_env in {"collab", "local"} and _model is not None:
+        _model.use_phase_collab_context = phase_collab_scope_env == "collab"
 
     _episode_trajectory = _new_trajectory()
     _pending_transition = None
@@ -5191,6 +5208,11 @@ def _checkpoint_payload() -> Dict[str, Any]:
             "top_k": _model.top_k,
             "hidden": _model.hidden,
             "message_feature_dim": MSG_FEATURE_DIM,
+            "phase_collab_scope": (
+                "collab"
+                if getattr(_model, "use_phase_collab_context", True)
+                else "local"
+            ),
         },
         "training_config": {
             "reward_mode": _reward_mode,
@@ -5333,6 +5355,10 @@ def _load_checkpoint(path: str | Path, load_optimizer: bool) -> None:
             # validates the requested value against the checkpoint on resume.
             _model.pressure_prior_scale = float(
                 training_config.get("pressure_prior_scale", PRESSURE_PRIOR_SCALE)
+            )
+            _model.use_phase_collab_context = (
+                str(model_config.get("phase_collab_scope", "collab")).lower()
+                == "collab"
             )
         # Semantic/prior validation applies to every checkpoint at or above
         # the V17 format (the version that introduced these checks); V18 only

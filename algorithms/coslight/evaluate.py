@@ -187,6 +187,9 @@ def _run_evaluation(request: Mapping[str, object]) -> dict:
     )
     os.environ["COSLIGHT_VEHICLE_GUIDANCE"] = str(request["vehicle_guidance"])
     os.environ["COSLIGHT_VRC_MODE"] = str(request["vrc_mode"])
+    os.environ["COSLIGHT_PHASE_COLLAB_SCOPE"] = str(
+        request.get("phase_collab_scope", "collab")
+    )
     vrc_probe_log = str(request.get("vrc_probe_log") or "")
     if vrc_probe_log:
         os.environ["COSLIGHT_VRC_PROBE_LOG"] = vrc_probe_log
@@ -494,6 +497,13 @@ def main(argv: list[str] | None = None) -> int:
         "--vrc-mode", choices=("off", "ideal", "real", "nocollab", "shuffle"),
         default="off",
     )
+    parser.add_argument(
+        "--phase-collab-scope",
+        choices=("collab", "local"),
+        default="collab",
+        help="VRC collab scope: local = collab only via collab_bias (v3); "
+             "collab = legacy (context also feeds phase_actor_head).",
+    )
     parser.add_argument("--vrc-probe-log", type=Path)
     parser.add_argument("--vrc-shuffle-seed", type=int, default=0)
     parser.add_argument("--v2x-penetration", type=float, default=1.0)
@@ -676,6 +686,7 @@ def main(argv: list[str] | None = None) -> int:
             "step_length": args.step_length,
             "ai_frame_interval": args.ai_frame_interval,
             "vrc_mode": args.vrc_mode,
+            "phase_collab_scope": args.phase_collab_scope,
             "vrc_probe_log": (
                 str(args.vrc_probe_log) if args.vrc_probe_log else ""
             ),
@@ -792,6 +803,7 @@ def main(argv: list[str] | None = None) -> int:
             "step_length": args.step_length,
             "ai_frame_interval_s": args.ai_frame_interval,
             "vrc_mode": args.vrc_mode,
+            "phase_collab_scope": args.phase_collab_scope,
             "vrc_probe_log": (
                 str(args.vrc_probe_log) if args.vrc_probe_log else None
             ),
