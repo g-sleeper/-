@@ -343,3 +343,25 @@ probe（`diagnosis_v3.json`，seeds 66501–66508）：
 - 测试：新增 gate 单元测试（init≈0.018 / off 时 identity / on 时
   aux 必填 / checkpoint 往返 / NoCollab 精确零 bias）；`pytest algorithms`
   全绿后才训练。
+
+## 11. Step B-v4 训练启动修复（决策 D-2026-08-07-09）
+
+- v4 训练 = v3 全部配置 + `--collab-gate on`，resume 自 v3 final.pt 兼容
+  init checkpoint。启动后连续三次在第一 batch 崩溃，均为 gate 接入遗漏：
+  1. `_probe_policy` 在 `use_collab_gate=True` 时未传 `collaborator_gate_aux`
+     → `ValueError`（commit c7d4a32 修复；新增
+     test_probe_policy_gate_on_requires_and_uses_aux）。
+  2. `_probe_topology_policy` 同类问题（commit 8dfd494 修复；同一测试扩展
+     覆盖 topology probe）。
+  3. 修复后 PPO 首次 `_actor_optimizer.step()` 报 Adam 状态形状不匹配
+     （exp_avg (64,136) vs grad (64,132)）：按 v3 参数索引搬运 optimizer
+     state 的 init checkpoint 在插入 gate 参数后索引错位，不能沿用。
+- 决定：init checkpoint 改为**全新 optimizer state**（model 权重仍为 v3
+  final + 新 gate 参数近零初始化），Adam 一阶/二阶矩清零。§10.3 warm-start
+  规则本就建议重置优化器状态，避免旧 prior 主导；此决定为版本化配置决策，
+  不触碰冻结门禁/种子/统计规程。
+- 产物：`step_b_v4/init.pt`（新，含空 Adam state）；旧错位版本保留为
+  `step_b_v4/init_v1_broken_opt.pt` 供审计。
+- 验证：load_state_dict 无 missing/unexpected；actor 组 [53,1] 与 critic
+  组加载后 forward/backward/step 均通过；`pytest algorithms` 813 passed。
+- 训练启动后 batch 级进展正常（BATCH2/3 OK，~110 s/batch，25 batch ≈ 46 min）。
