@@ -244,28 +244,40 @@ probe（`diagnosis_v3.json`，seeds 66501–66508）：
 - 测试：`test_controller.py` 新增 4 项（local 精确限制 / 默认 legacy /
   env 覆盖 / checkpoint 往返）；`pytest algorithms` **803 passed**。
 
-### 9.3 决策 D-2026-08-07-07：Step B-v3 采用 `COSLIGHT_JOINT_DECISION_INTERVAL=5.0`
+### 9.3 决策 D-2026-08-07-07：Step B-v3 采用 `COSLIGHT_JOINT_DECISION_INTERVAL=10.0`（有效决策节拍 10 s；2026-08-07 修订）
 
-- 证据（8 dev seeds，step_b_v2 checkpoint，评估）：
-  - NoCollab dt5-env：waiting 约 238–283 s、arrived 75–76，远优于 dt15
+- 初始提议为 `env=5.0`（意图对齐 senior 5 s 回调节拍）。训练启动后立即
+  暴露问题：**env=5.0 不可训练**——`ingest_parallel_rollouts` 要求每条
+  transition 时长与 `_joint_decision_interval()` 严格一致（atol 1e-3），
+  而实际决策点间隔约 10 s（SUMO 黄+全红过渡约 5 s + 最小绿灯 5 s；
+  dt5 评估 probe 实测决策点为 5,15,25,…,295，即 10 s 间隔），
+  5.0 ≠ 10.0 → `ValueError`。
+- 修订：**`env=10.0`**。此时实际决策点间隔 = 10 s（与 dt5 评估 probe 完全
+  一致），且 transition 时长 = 10.0 == `_joint_decision_interval()`，
+  通过 PPO horizon 校验。**训练与评估必须使用同一 env=10.0**，避免
+  训练/评估节拍不一致（分布偏移）。
+- 证据（8 dev seeds，step_b_v2 checkpoint，评估，有效节拍均 10 s）：
+  - NoCollab：waiting 约 238–283 s、arrived 75–76，远优于 dt15
     （waiting 约 410–464 s、arrived ~74）；
-  - Full dt5-env 仍差（waiting 约 1834–2286 s），但该 Full 是 legacy 结构
-    训练+推理（泄漏污染），**不能作为 local 结构的判据**；
-  - senior MaxPressure 锚点决策回调节拍 5 s。
-- 说明（诚实口径）：`env=5.0` 的实测决策点间隔约 **10 s**
-  （5,15,25,…,295；SUMO 黄+全红过渡约 5 s + 最小绿灯 5 s），比 dt15 的
-  15 s 真实节拍快 1/3，且与 senior 的 5 s 回调节拍同量级。预注册只冻结
-  step 0.1 / `ai_frame_interval_seconds=1.0`，未冻结决策间隔 → 本决策为
-  版本化配置决策，不触碰冻结门禁数值/种子/统计规程。
+  - Full（legacy 结构）仍差（waiting 约 1834–2286 s），但该 Full 是
+    legacy 训练+推理（泄漏污染），**不能作为 local 结构的判据**；
+  - senior MaxPressure 锚点回调节拍 5 s（实测有效节拍受 SUMO 过渡与
+    最小绿灯约束，与 VRC dt10 同量级）。
+- 说明（诚实口径）：预注册只冻结 step 0.1 / `ai_frame_interval_seconds=1.0`，
+  未冻结决策间隔 → 本决策为版本化配置决策，不触碰冻结门禁数值/种子/
+  统计规程。
 - Step B-v3 训练配置 = Step B-v2 全部配置 + `--phase-collab-scope local`
-  + env `COSLIGHT_JOINT_DECISION_INTERVAL=5.0`；输出
+  + env `COSLIGHT_JOINT_DECISION_INTERVAL=10.0`；输出
   `algorithms/coslight/runs/vrc/step_b_v3/final.pt`；warm start 同
   `stage1_local_v16_curriculum600_ppo1_ep12/final.pt`。
+- 命名约定：本迭代产物统一用 `_dt10` 后缀（有效节拍 10 s）；先前
+  `probe_*_dt5` 目录保留为历史证据（其有效节拍同样是 10 s）。
 
 ### 9.4 下一步
 
 1. 训练 Step B-v3（见 9.3），完成后三线 dev 评估（Full / NoCollab /
-   senior，dt5-env、`--phase-collab-scope local`、开 probe）。
+   senior，`COSLIGHT_JOINT_DECISION_INTERVAL=10.0`、`--phase-collab-scope
+   local`、开 probe；脚本 `algorithms/evaluation/run_vrc_dev_three_line.sh`）。
 2. 判主指标 M（Full vs senior、Full vs NoCollab）与二级门禁（燃油等）。
 3. 若 Full 仍 < NoCollab / senior，进入方案 3 v3 机制（协作 residual gate
    β(t)、Top-K churn 平滑、K=2/3 vs 5 dev 比较），不提前调 alpha。
