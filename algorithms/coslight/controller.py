@@ -4615,6 +4615,9 @@ def _probe_policy(
     valid_counts: torch.Tensor,
     action_masks: torch.Tensor,
     phase_features: torch.Tensor,
+    candidate_mask: Optional[torch.Tensor] = None,
+    message_age: Optional[torch.Tensor] = None,
+    message_delay: Optional[torch.Tensor] = None,
 ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, float]:
     if _model is None:
         raise RuntimeError("CoSLight probe requires an initialized model")
@@ -4641,12 +4644,31 @@ def _probe_policy(
                 _,
                 collaboration_logits,
             ) = _model.topology_attention(encoded)
+        collaborator_gate_aux = None
+        if _model.use_collab_gate:
+            if (
+                candidate_mask is None
+                or message_age is None
+                or message_delay is None
+            ):
+                raise ValueError(
+                    "collaborator_gate_aux inputs (candidate_mask, message_age, "
+                    "message_delay) are required when use_collab_gate=True"
+                )
+            collaborator_gate_aux = compute_collaborator_gate_aux(
+                collaborators,
+                message_age,
+                message_delay,
+                candidate_mask,
+                _model.num_agents,
+            )
         action_distribution = _masked_categorical(
             _model._actor_logits(
                 encoded,
                 collaborators,
                 phase_features,
                 collaborator_context=collaborator_context,
+                collaborator_gate_aux=collaborator_gate_aux,
                 valid_action_counts=valid_counts,
                 action_masks=action_masks,
             ),
@@ -4768,6 +4790,9 @@ def _ppo_update(episode_count: Optional[int] = None) -> None:
         valid_counts[:probe_count],
         action_masks[:probe_count],
         phase_features[:probe_count],
+        candidate_mask[:probe_count],
+        message_age[:probe_count],
+        message_delay[:probe_count],
     )
     topology_probe_actions, topology_probe_argmax = _probe_topology_policy(
         obs[:probe_count],
@@ -5048,6 +5073,9 @@ def _ppo_update(episode_count: Optional[int] = None) -> None:
         valid_counts[:probe_count],
         action_masks[:probe_count],
         phase_features[:probe_count],
+        candidate_mask[:probe_count],
+        message_age[:probe_count],
+        message_delay[:probe_count],
     )
     valid_phase_slots = (
         np.arange(batch["action_masks"].shape[-1])[None, None, :]

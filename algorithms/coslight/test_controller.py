@@ -3398,6 +3398,52 @@ def test_collab_gate_requires_aux():
         )
 
 
+def test_probe_policy_gate_on_requires_and_uses_aux():
+    """_probe_policy 在 use_collab_gate=True 时必须接收并传递 gate aux；
+    缺失时给出清晰报错，提供后返回与 gate 一致的 probe 结果。"""
+    coslight.initialize(_metadata())
+    coslight._model.use_collab_gate = True
+    time_steps, agents = 2, 2
+    action_dim = coslight._model.act_dim
+    obs = torch.randn(time_steps, agents, coslight.OBS_DIM)
+    valid_counts = torch.full(
+        (time_steps, agents), action_dim, dtype=torch.int64
+    )
+    action_masks = torch.ones(
+        time_steps, agents, action_dim, dtype=torch.bool
+    )
+    phase_features = torch.zeros(
+        time_steps, agents, action_dim, coslight.PHASE_FEATURES
+    )
+    candidate_mask = torch.zeros(
+        time_steps, agents, agents, dtype=torch.bool
+    )
+    candidate_mask[:, 0, 1] = True
+    candidate_mask[:, 1, 0] = True
+    message_age = torch.full(
+        (time_steps, agents, agents), 0.5, dtype=torch.float32
+    )
+    message_delay = torch.zeros(
+        time_steps, agents, agents, dtype=torch.float32
+    )
+    with pytest.raises(ValueError, match="collaborator_gate_aux"):
+        coslight._probe_policy(obs, valid_counts, action_masks, phase_features)
+    probs, collab_probs, argmax, bias_abs = coslight._probe_policy(
+        obs,
+        valid_counts,
+        action_masks,
+        phase_features,
+        candidate_mask,
+        message_age,
+        message_delay,
+    )
+    assert probs.shape == (time_steps, agents, action_dim)
+    assert collab_probs.shape == (time_steps, agents, agents)
+    assert argmax.shape == (time_steps, agents)
+    assert isinstance(bias_abs, float)
+    assert torch.isfinite(probs).all()
+
+
 def test_collab_gate_scales_bias():
     """gate on：默认 init 下 bias≈0.018×bias；强制 gate≈1 时恢复全量。"""
     model = coslight.CoSLightNetwork(
