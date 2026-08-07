@@ -365,3 +365,40 @@ probe（`diagnosis_v3.json`，seeds 66501–66508）：
 - 验证：load_state_dict 无 missing/unexpected；actor 组 [53,1] 与 critic
   组加载后 forward/backward/step 均通过；`pytest algorithms` 813 passed。
 - 训练启动后 batch 级进展正常（BATCH2/3 OK，~110 s/batch，25 batch ≈ 46 min）。
+
+## 12. Step B-v4 评估结果：gate 机制 FAIL + 归因（决策 D-2026-08-07-10）
+
+### 12.1 三线 dev 结果（8 dev seeds，dt10，local scope，gate on）
+
+- M（waiting/departed，pooled）：VRC Full **17.99** / NoCollab **16.67** /
+  senior MaxPressure **16.02**（v3：18.22 / 16.49 / 16.02）。
+- Full vs senior：**0/8**（中位比 1.111）；Full vs NoCollab：**0/8**
+  （中位比 1.074）；NoCollab vs senior：**0/8**（中位比 1.043）。
+- 主指标 H1 决定性 FAIL。gate 使 Full 从 v3 18.22 → 17.99（−2.5%），
+  但协作仍净有害（Full − NoCollab = +1.33s M）。
+- 证据：`raw_vrc_step_b_v4_{full,nocollab}_dt10.json`、
+  `diagnose_step_b_v4_dt10.json`、`gate_report_step_b_v4_dt10.json`、
+  `collab_scope_offline_v4_dt10.json`。
+
+### 12.2 probe / gate 诊断（8 seeds）
+
+- 新鲜度与结构保持正常：age mean 0.511、age>0.9 占比 4.2%、投递延迟
+  10/15 ms、candidate 17.65/19。
+- Full vs NoCollab argmax flip = **0.362**（v3 0.403；gate 仅降 4pp）。
+- 离线 gate 报告六项结构门禁全 pass；probe_topk_churn = **0.486**（仍高）。
+- 离线分解：collab_bias 原始 |Δ| mean = **5.64**（v3 为 0.35，放大 16×）；
+  legacy_leak 出现（gate on 时 local 恒等式不再成立，工具语义待更新）。
+
+### 12.3 归因：gate 无法约束协作，因为 collab_bias 无界
+
+- 直接测 gate 输出（v4 checkpoint × full probe，4758 个有效决策）：
+  β mean=0.072、median=0.063、p25/p75=0.043/0.086、**frac>0.5=0.0000**、
+  frac<0.1=0.846；β 与 age/coverage/candidate_frac 相关性 ≈ 0。
+- 有效协作幅值 = β × collab_bias ≈ 0.072 × 5.64 ≈ **0.41 logits**，
+  与 v3 的 0.35 同量级 → 模型把 β 压低、把 collab_bias 放大，等价恢复
+  原协作强度。学习型 gate 不能作为协作贡献的界，除非对 collab_bias
+  加正则/范数约束或改变输出尺度。
+- 结论：优先级 1 机制（residual gate）实现正确但**不能解决协作有害**。
+  根因仍是 Top-K churn（0.49）把近似随机子集映射成相位扰动；
+  下一步按 §8.4 优先级 2（Top-K 选择平滑/最短保持）与优先级 3
+  （K=2/3 dev 比较），并用 shuffle/ideal 消融区分"消息内容"与"机制"。
