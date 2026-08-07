@@ -336,8 +336,10 @@ probe（`diagnosis_v3.json`，seeds 66501–66508）：
 - 环境变量/CLI：`COSLIGHT_COLLAB_GATE=on|off`（controller 覆盖）；
   `parallel_train.py --collab-gate on|off`（默认 off）。
 - 训练/评估配置（Step B-v4）：全部同 Step B-v3 + `--collab-gate on` +
-  `COSLIGHT_JOINT_DECISION_INTERVAL=10.0`；warm start 同 v3
-  （`step_b_v3/final.pt`，含 local scope 与已训练 collab_bias）。
+  `COSLIGHT_JOINT_DECISION_INTERVAL=10.0`；**`--resume step_b_v3/final.pt`**
+  （`--warm-start` 只接受 format 16 的 V16 checkpoint；v3 是 format 18，
+  原生续训路径即 `--resume`，保留 v3 已训练 local 策略与 collab_bias，
+  gate 以 ≈0.018 起点叠加其上）。
 - 测试：新增 gate 单元测试（init≈0.018 / off 时 identity / on 时
   aux 必填 / checkpoint 往返 / NoCollab 精确零 bias）；`pytest algorithms`
   全绿后才训练。
