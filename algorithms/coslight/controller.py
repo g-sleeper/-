@@ -122,6 +122,24 @@ def _vrc_initialize(payload: dict) -> None:
         _model.use_learned_topk_collaboration = True
         _model.use_legacy_collaboration = False
         _model.use_local_actor_encoder = True
+        encoder_env = os.environ.get(
+            "COSLIGHT_VRC_COLLAB_ENCODER", ""
+        ).strip().lower()
+        if encoder_env in {"attention", "attention_pooling_v1"}:
+            _model.use_vrc_attention_pooling = True
+        elif encoder_env in {"mean", "mean_pooling_v1"}:
+            _model.use_vrc_attention_pooling = False
+        elif encoder_env == "":
+            # Unset in eval mode: the checkpoint's format decision (loaded
+            # before _vrc_initialize) wins, so a format-20 checkpoint keeps
+            # attention pooling and a format<=19 checkpoint keeps mean.
+            pass
+        else:
+            raise ValueError(
+                "COSLIGHT_VRC_COLLAB_ENCODER must be one of "
+                "'mean', 'attention', got "
+                f"{os.environ.get('COSLIGHT_VRC_COLLAB_ENCODER')!r}"
+            )
     episode_id = str(payload.get("episode_id") or "episode")
     _vrc_bridge.on_initialize(
         payload,
@@ -1360,7 +1378,20 @@ class CoSLightNetwork(nn.Module):
             selected = collaborators.clamp(min=0).long()  # [b,a,K]
             valid = collaborators != -1  # [b,a,K]
             sel_logits = torch.gather(attn_logits, 2, selected)
-            sel_logits = sel_logits.masked_fill(~valid, float("-inf"))
+            # Invalid slots use a large finite negative value, and rows with
+            # no valid collaborators fall back to a uniform distribution so
+            # softmax (and its gradient) stay finite; the torch.where below
+            # still zeroes the forward context and the gradient for empty
+            # rows.  Using -inf here makes softmax NaN for empty rows, which
+            # poisons the backward pass (0 * NaN = NaN) and NaN's every
+            # trainable actor parameter on the first PPO update.
+            sel_logits = torch.where(
+                valid, sel_logits, torch.full_like(sel_logits, -1e8)
+            )
+            row_empty = ~valid.any(dim=-1, keepdim=True)
+            sel_logits = torch.where(
+                row_empty, torch.zeros_like(sel_logits), sel_logits
+            )
             weights = torch.softmax(sel_logits, dim=-1)  # [b,a,K]
             sel_values = torch.gather(
                 values,

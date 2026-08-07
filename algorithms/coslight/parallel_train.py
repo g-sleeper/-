@@ -227,6 +227,9 @@ def _run_sumo_worker(request: Mapping[str, object]) -> dict:
     os.environ["COSLIGHT_COLLAB_GATE"] = str(
         request.get("collab_gate", "off")
     )
+    os.environ["COSLIGHT_VRC_COLLAB_ENCODER"] = str(
+        request.get("collab_encoder", "mean")
+    )
     if str(request["vrc_mode"]) == "nocollab":
         os.environ["COSLIGHT_VRC_NOCOLLAB"] = "1"
     else:
@@ -419,6 +422,7 @@ def _run_policy_batch(
     v2x_paired_seeds: bool,
     phase_collab_scope: str,
     collab_gate: str,
+    collab_encoder: str,
 ) -> list[dict]:
     request_base = {
         "intersection_ids": tuple(intersections),
@@ -438,6 +442,7 @@ def _run_policy_batch(
         "vrc_mode": vrc_mode,
         "phase_collab_scope": phase_collab_scope,
         "collab_gate": collab_gate,
+        "collab_encoder": collab_encoder,
         "vrc_ttl_s": vrc_ttl_s,
         "v2x_penetration": v2x_penetration,
         "v2x_capability_seed": v2x_capability_seed,
@@ -531,6 +536,14 @@ def main(argv: list[str] | None = None) -> int:
         help="VRC learned collaboration residual gate beta_i(t) (v3/v4): on = "
              "scale collab_bias by a near-zero-initialized learned gate; "
              "off = identity (historical behavior).",
+    )
+    parser.add_argument(
+        "--collab-encoder",
+        choices=("mean", "attention"),
+        default="mean",
+        help="VRC collab context encoder: mean = source-agnostic mean pooling "
+             "(V18/V19); attention = V20 target-aware attention pooling with "
+             "source identity embedding.",
     )
     parser.add_argument(
         "--vrc-mode", choices=("off", "ideal", "real", "nocollab"),
@@ -757,6 +770,15 @@ def main(argv: list[str] | None = None) -> int:
             parser.error("resume checkpoint intersection count does not match this run")
         if int(model_config.get("top_k", -1)) != min(args.top_k, len(intersections)):
             parser.error("resume checkpoint top-k does not match this run")
+        checkpoint_encoder = str(
+            model_config.get("collab_encoder", "mean_pooling_v1")
+        ).lower()
+        requested_encoder = "attention_pooling_v1" if args.collab_encoder == "attention" else "mean_pooling_v1"
+        if checkpoint_encoder != requested_encoder:
+            parser.error(
+                "resume checkpoint collab_encoder does not match this run: "
+                f"checkpoint={checkpoint_encoder!r}, requested={requested_encoder!r}"
+            )
         initial_policy_state = checkpoint["model_state_dict"]
         initial_value_stats = checkpoint.get("value_normalization")
         generation = int(
@@ -899,6 +921,7 @@ def main(argv: list[str] | None = None) -> int:
                 v2x_paired_seeds=args.v2x_paired_seeds,
                 phase_collab_scope=args.phase_collab_scope,
                 collab_gate=args.collab_gate,
+                collab_encoder=args.collab_encoder,
             )
             rollouts = [result["rollout"] for result in results]
             signatures = {
@@ -934,6 +957,7 @@ def main(argv: list[str] | None = None) -> int:
                     args.phase_collab_scope
                 )
                 os.environ["COSLIGHT_COLLAB_GATE"] = args.collab_gate
+                os.environ["COSLIGHT_VRC_COLLAB_ENCODER"] = args.collab_encoder
                 os.environ["COSLIGHT_VRC_TTL"] = str(args.vrc_ttl_s)
                 if args.vrc_mode == "nocollab":
                     os.environ["COSLIGHT_VRC_NOCOLLAB"] = "1"
@@ -977,6 +1001,9 @@ def main(argv: list[str] | None = None) -> int:
                 )
                 controller._model.use_collab_gate = (
                     args.collab_gate == "on"
+                )
+                controller._model.use_vrc_attention_pooling = (
+                    args.collab_encoder == "attention"
                 )
                 if policy_state is None or warm_start_path is not None:
                     controller.install_parallel_initial_policy(

@@ -2751,6 +2751,64 @@ def test_v20_attention_pooling_empty_selection_is_exact_zero():
     torch.testing.assert_close(ctx, torch.zeros_like(ctx), atol=1e-6, rtol=0)
 
 
+def test_v20_attention_pooling_empty_selection_gradients_finite():
+    """V20 attention 空候选行必须保持 softmax/梯度有限（NaN 回归测试）。
+
+    sel_logits 全 -inf 时 softmax=NaN；torch.where 只清零前向 context，
+    反向仍会得到 0*NaN=NaN 梯度并污染所有可训练 actor 参数（首轮 PPO
+    update 即全参数 NaN 的根因）。
+    """
+    net = coslight.CoSLightNetwork(
+        num_agents=3, obs_dim=8, act_dim=4, top_k=2, hidden=8
+    )
+    net.use_legacy_collaboration = False
+    net.use_learned_topk_collaboration = True
+    net.use_vrc_collaboration = True
+    net.use_pressure_prior = True
+    net.use_local_actor_encoder = True
+    net.use_phase_collab_context = False
+    net.use_collab_gate = True
+    net.use_vrc_attention_pooling = True
+    obs, mf, age, delay, _ = _v20_vrc_inputs()
+    mask = torch.ones(1, 3, 3, dtype=torch.bool)
+    mask[0, 0] = False  # agent 0 没有任何候选消息
+    encoded = net.encode(obs)
+    logits = net.vrc_collaboration_logits(encoded, mf, age, delay, mask)
+    coll, _, _ = net.select_collaborators(
+        logits, deterministic=True, candidate_mask=mask
+    )
+    assert bool((coll[0, 0] == -1).all())
+    ctx = net.selected_collaborator_context(encoded, coll, mf, age, delay)
+    torch.testing.assert_close(
+        ctx[0, 0], torch.zeros_like(ctx[0, 0]), atol=1e-6, rtol=0
+    )
+
+    valid_counts = torch.full((1, 3), 4, dtype=torch.long)
+    action_masks = torch.ones(1, 3, 4, dtype=torch.bool)
+    phase_features = torch.randn(1, 3, 4, coslight.PHASE_FEATURES)
+    actions = torch.zeros(1, 3, dtype=torch.long)
+    out = net.evaluate_actions(
+        obs,
+        actions,
+        valid_counts,
+        coll,
+        action_masks=action_masks,
+        phase_features=phase_features,
+        candidate_mask=mask,
+        message_features=mf,
+        message_age=age,
+        message_delay=delay,
+    )
+    loss = out.action_log_probs.mean() + 0.1 * out.collaborator_log_probs.mean()
+    loss.backward()
+    bad = [
+        (name, int(torch.isnan(parameter.grad).sum()))
+        for name, parameter in net.named_parameters()
+        if parameter.grad is not None and not torch.isfinite(parameter.grad).all()
+    ]
+    assert not bad, f"non-finite gradients: {bad}"
+
+
 def test_checkpoint_v20_roundtrip_enables_attention_pooling(monkeypatch, tmp_path):
     monkeypatch.setenv("COSLIGHT_MODE", "train")
     monkeypatch.setenv("COSLIGHT_TOP_K", "1")
@@ -2846,6 +2904,20 @@ def test_vrc_disabled_returns_empty_kwargs(monkeypatch):
     coslight.initialize(_metadata())
     coslight._vrc_enabled = False
     assert coslight._vrc_policy_kwargs(5.0) == {}
+
+
+def test_vrc_initialize_collab_encoder_env_attention(monkeypatch):
+    monkeypatch.setenv("COSLIGHT_VRC_MODE", "real")
+    monkeypatch.setenv("COSLIGHT_VRC_COLLAB_ENCODER", "attention")
+    coslight.initialize(_metadata())
+    assert coslight._model.use_vrc_attention_pooling is True
+
+
+def test_vrc_initialize_collab_encoder_env_mean(monkeypatch):
+    monkeypatch.setenv("COSLIGHT_VRC_MODE", "real")
+    monkeypatch.setenv("COSLIGHT_VRC_COLLAB_ENCODER", "mean")
+    coslight.initialize(_metadata())
+    assert coslight._model.use_vrc_attention_pooling is False
 
 
 def test_vrc_nocollab_policy_tensors_are_all_false(monkeypatch):
