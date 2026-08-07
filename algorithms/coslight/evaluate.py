@@ -190,6 +190,12 @@ def _run_evaluation(request: Mapping[str, object]) -> dict:
     os.environ["COSLIGHT_PHASE_COLLAB_SCOPE"] = str(
         request.get("phase_collab_scope", "collab")
     )
+    collab_gate = str(request.get("collab_gate") or "").strip().lower()
+    if collab_gate in {"on", "off"}:
+        os.environ["COSLIGHT_COLLAB_GATE"] = collab_gate
+    else:
+        # 未显式指定时由 checkpoint model_config 决定（gate 状态随 ckpt）。
+        os.environ.pop("COSLIGHT_COLLAB_GATE", None)
     vrc_probe_log = str(request.get("vrc_probe_log") or "")
     if vrc_probe_log:
         os.environ["COSLIGHT_VRC_PROBE_LOG"] = vrc_probe_log
@@ -503,6 +509,14 @@ def main(argv: list[str] | None = None) -> int:
         default="collab",
         help="VRC collab scope: local = collab only via collab_bias (v3); "
              "collab = legacy (context also feeds phase_actor_head).",
+    )
+    parser.add_argument(
+        "--collab-gate",
+        choices=("on", "off"),
+        default="",
+        help="VRC learned collaboration residual gate beta_i(t) (v3/v4); "
+             "on = scale collab_bias by near-zero-initialized learned gate; "
+             "off = identity; unset = checkpoint model_config decides.",
     )
     parser.add_argument("--vrc-probe-log", type=Path)
     parser.add_argument("--vrc-shuffle-seed", type=int, default=0)
