@@ -2692,6 +2692,100 @@ def test_vrc_nocollab_is_exact_zero_collab():
     assert torch.allclose(out_nocollab.actions, out_local.actions)
 
 
+def _v20_vrc_inputs(seed=7):
+    torch.manual_seed(seed)
+    obs = torch.randn(1, 3, 8)
+    msg_feat = torch.randn(1, 3, 3, coslight.MSG_FEATURE_DIM)
+    age = torch.rand(1, 3, 3)
+    delay = torch.rand(1, 3, 3)
+    mask = torch.ones(1, 3, 3, dtype=torch.bool)
+    return obs, msg_feat, age, delay, mask
+
+
+def test_v20_attention_pooling_breaks_shuffle_invariance():
+    """V20 目标感知注意力池化必须让消息来源置换改变 context；
+    V18/V19 mean 池化对该置换保持不变（v4 消融 0% 翻转的根因回归测试）。"""
+    net = coslight.CoSLightNetwork(num_agents=3, obs_dim=8, act_dim=4, top_k=2, hidden=8)
+    obs, mf, age, delay, mask = _v20_vrc_inputs()
+    encoded = net.encode(obs)
+
+    def compute(net, mf, age, delay):
+        logits = net.vrc_collaboration_logits(encoded, mf, age, delay, mask)
+        coll, _, _ = net.select_collaborators(
+            logits, deterministic=True, candidate_mask=mask
+        )
+        return net.selected_collaborator_context(encoded, coll, mf, age, delay)
+
+    # 把 target 0 的 source 0/1 消息内容互换（控制器 shuffle 的简化版）
+    mf_swap = mf.clone()
+    age_swap = age.clone()
+    delay_swap = delay.clone()
+    mf_swap[:, :, [0, 1], :] = mf[:, :, [1, 0], :]
+    age_swap[:, :, [0, 1]] = age[:, :, [1, 0]]
+    delay_swap[:, :, [0, 1]] = delay[:, :, [1, 0]]
+
+    # legacy mean pooling: 内容多重集合不变 -> context 不变（数值容差内）
+    ctx_mean = compute(net, mf, age, delay)
+    ctx_mean_swap = compute(net, mf_swap, age_swap, delay_swap)
+    torch.testing.assert_close(ctx_mean, ctx_mean_swap, atol=1e-5, rtol=1e-5)
+
+    # V20 attention pooling: 内容与来源身份绑定 -> context 必须改变
+    net.use_vrc_attention_pooling = True
+    ctx_attn = compute(net, mf, age, delay)
+    ctx_attn_swap = compute(net, mf_swap, age_swap, delay_swap)
+    assert not torch.allclose(ctx_attn, ctx_attn_swap, atol=1e-5, rtol=1e-5)
+
+
+def test_v20_attention_pooling_empty_selection_is_exact_zero():
+    net = coslight.CoSLightNetwork(num_agents=3, obs_dim=8, act_dim=4, top_k=2, hidden=8)
+    net.use_vrc_attention_pooling = True
+    obs, mf, age, delay, _ = _v20_vrc_inputs()
+    encoded = net.encode(obs)
+    mask_empty = torch.zeros(1, 3, 3, dtype=torch.bool)
+    logits = net.vrc_collaboration_logits(encoded, mf, age, delay, mask_empty)
+    coll, _, _ = net.select_collaborators(
+        logits, deterministic=True, candidate_mask=mask_empty
+    )
+    assert bool((coll == -1).all())
+    ctx = net.selected_collaborator_context(encoded, coll, mf, age, delay)
+    torch.testing.assert_close(ctx, torch.zeros_like(ctx), atol=1e-6, rtol=0)
+
+
+def test_checkpoint_v20_roundtrip_enables_attention_pooling(monkeypatch, tmp_path):
+    monkeypatch.setenv("COSLIGHT_MODE", "train")
+    monkeypatch.setenv("COSLIGHT_TOP_K", "1")
+    monkeypatch.setenv("COSLIGHT_CHECKPOINT_DIR", str(tmp_path / "ckpts"))
+    coslight.initialize(_metadata())
+    coslight._model.use_vrc_attention_pooling = True
+    checkpoint = tmp_path / "v20.pt"
+    coslight._save_checkpoint(checkpoint)
+    meta = coslight.load_checkpoint_metadata(checkpoint)
+    assert meta["format_version"] == coslight.CHECKPOINT_FORMAT_VERSION == 20
+    assert meta["model_config"]["collab_encoder"] == "attention_pooling_v1"
+    coslight._reset_runtime_state()
+    monkeypatch.setenv("COSLIGHT_RESUME_PATH", str(checkpoint))
+    coslight.initialize(_metadata())
+    assert coslight._model.use_vrc_attention_pooling is True
+
+
+def test_checkpoint_v19_load_keeps_mean_pooling(monkeypatch, tmp_path):
+    monkeypatch.setenv("COSLIGHT_MODE", "train")
+    monkeypatch.setenv("COSLIGHT_TOP_K", "1")
+    monkeypatch.setenv("COSLIGHT_CHECKPOINT_DIR", str(tmp_path / "ckpts"))
+    coslight.initialize(_metadata())
+    coslight._model.use_vrc_attention_pooling = True
+    checkpoint = tmp_path / "v19.pt"
+    coslight._save_checkpoint(checkpoint)
+    payload = torch.load(checkpoint, map_location="cpu", weights_only=True)
+    payload["format_version"] = 19
+    payload["model_config"]["collab_encoder"] = "mean_pooling_v1"
+    torch.save(payload, checkpoint)
+    coslight._reset_runtime_state()
+    monkeypatch.setenv("COSLIGHT_RESUME_PATH", str(checkpoint))
+    coslight.initialize(_metadata())
+    assert coslight._model.use_vrc_attention_pooling is False
+
+
 def test_checkpoint_v18_roundtrip_preserves_actual_pressure_scale(monkeypatch, tmp_path):
     monkeypatch.setenv("COSLIGHT_MODE", "train")
     monkeypatch.setenv("COSLIGHT_TOP_K", "1")

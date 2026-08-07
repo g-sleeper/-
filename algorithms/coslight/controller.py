@@ -330,6 +330,13 @@ NEW_VRC_PARAMS = NEW_COLLAB_BIAS_PARAMS | frozenset(
         "collab_gate.0.bias",
         "collab_gate.2.weight",
         "collab_gate.2.bias",
+        # V20 adds the source-identity embedding and attention value projection
+        # (target-aware attention pooling); V19-and-older warm-start sources
+        # predate them, so loads tolerate exactly this missing set and the
+        # freshly constructed modules stay in place.
+        "source_id_embed.weight",
+        "value_projection.weight",
+        "value_projection.bias",
     }
 )
 PHASE_FEATURE_SCHEMA = "movement_pressure_v3"
@@ -423,7 +430,7 @@ MAX_GRAD_NORM = 0.5
 HUBER_DELTA = 5.0
 REWARD_CLIP = 10.0
 # V19 adds the learned collaboration residual gate (beta_i(t), scheme3 v3).
-CHECKPOINT_FORMAT_VERSION = 19
+CHECKPOINT_FORMAT_VERSION = 20
 POLICY_OBJECTIVE = "independent_phase_and_collaborator_ratios_v1"
 POLICY_ARCHITECTURE = "movement_pressure_local_learned_topk_residual_v5"
 COLLABORATION_SCHEMA = "all_candidate_plackett_luce_topk_v2"
@@ -987,6 +994,17 @@ class CoSLightNetwork(nn.Module):
         nn.init.constant_(self.collab_gate[-1].bias, -4.0)
         torch.set_rng_state(_gate_rng_state)
         self.use_collab_gate = False
+        # V20 target-aware attention pooling: a per-source identity embedding
+        # plus an attention value projection let the selected Top-K messages
+        # aggregate with target-conditioned softmax weights (cross-attention)
+        # instead of a source-agnostic mean.  Constructed under a
+        # saved/restored RNG stream so model-construction RNG sequences (and
+        # v7 controlled A/B streams) remain bit-identical.
+        _encoder_rng_state = torch.get_rng_state()
+        self.source_id_embed = nn.Embedding(num_agents, hidden)
+        self.value_projection = nn.Linear(hidden, hidden)
+        torch.set_rng_state(_encoder_rng_state)
+        self.use_vrc_attention_pooling = False
         # v7/v8 inference uses the fixed-index actor head. New training uses
         # action-conditioned phase features plus a direct residual scorer.
         for parameter in self.actor_head.parameters():
@@ -1103,6 +1121,27 @@ class CoSLightNetwork(nn.Module):
         )
         return context, collaborators, entropy, masked_logits
 
+    def _vrc_message_repr(self, padded: torch.Tensor) -> torch.Tensor:
+        """Encode per-source VRC messages.
+
+        With V20 attention pooling, a learnable source-identity embedding is
+        added so the representation is no longer permutation-invariant with
+        respect to *which intersection sent which content* (the V18/V19 mean
+        pooling made full-content shuffles a no-op for the policy).  Legacy
+        (format < 20) aggregation keeps the exact ``msg_encoder(padded)``
+        representation for bit-identical reproducibility.
+        """
+        msg_repr = self.msg_encoder(padded)  # [b,a,a,hidden]
+        if self.use_vrc_attention_pooling:
+            batch, agents = int(padded.shape[0]), int(padded.shape[1])
+            source_ids = (
+                torch.arange(self.num_agents, device=padded.device)
+                .unsqueeze(0)
+                .expand(batch, agents)
+            )
+            msg_repr = msg_repr + self.source_id_embed(source_ids).unsqueeze(1)
+        return msg_repr
+
     def vrc_collaboration_logits(
         self,
         encoded: torch.Tensor,
@@ -1124,7 +1163,7 @@ class CoSLightNetwork(nn.Module):
             ),
             dim=-1,
         )  # [b,a,a,MSG_FEATURE_DIM+2]
-        msg_repr = self.msg_encoder(padded)  # [b,a,a,hidden]
+        msg_repr = self._vrc_message_repr(padded)  # [b,a,a,hidden]
         # Zero the padding rows explicitly: the encoder's first Linear layer has
         # a non-zero bias by default, so unselected rows must not leak bias.
         msg_repr = msg_repr * candidate_mask.unsqueeze(-1).to(msg_repr.dtype)
@@ -1305,9 +1344,37 @@ class CoSLightNetwork(nn.Module):
             ),
             dim=-1,
         )  # [b,a,a,MSG_FEATURE_DIM+2]
-        msg_repr = self.context_projection(
-            self.msg_encoder(padded)
-        )  # [b,a,a,hidden] with dim 1 = target, dim 2 = source
+        msg_repr = self._vrc_message_repr(padded)
+        if self.use_vrc_attention_pooling:
+            # V20 target-aware attention pooling: the selected Top-K messages
+            # are combined with softmax weights over the same target-
+            # conditioned scores used for selection, so the context is "the
+            # selected messages relevant to this agent" instead of a
+            # source-agnostic mean.
+            query = self.target_projection(encoded).unsqueeze(2)  # [b,a,1,h]
+            keys = self.source_projection(msg_repr)  # [b,a,a,h]
+            values = self.value_projection(msg_repr)  # [b,a,a,h]
+            attn_logits = (
+                (query * keys).sum(-1) / math.sqrt(float(self.hidden))
+            )  # [b,a,a]
+            selected = collaborators.clamp(min=0).long()  # [b,a,K]
+            valid = collaborators != -1  # [b,a,K]
+            sel_logits = torch.gather(attn_logits, 2, selected)
+            sel_logits = sel_logits.masked_fill(~valid, float("-inf"))
+            weights = torch.softmax(sel_logits, dim=-1)  # [b,a,K]
+            sel_values = torch.gather(
+                values,
+                2,
+                selected.unsqueeze(-1).expand(-1, -1, -1, hidden),
+            )  # [b,a,K,h]
+            context = (weights.unsqueeze(-1) * sel_values).sum(dim=2)
+            empty = ~valid.any(dim=-1)  # [b,a]
+            return torch.where(
+                empty.unsqueeze(-1), torch.zeros_like(context), context
+            )
+        # Legacy V18/V19 aggregation: source-agnostic mean over the selected
+        # message encodings (dim 1 = target, dim 2 = source).
+        msg_repr = self.context_projection(msg_repr)
         valid = (collaborators != -1).unsqueeze(-1).to(msg_repr.dtype)
         gathered = torch.gather(
             msg_repr,
@@ -1458,6 +1525,8 @@ class CoSLightNetwork(nn.Module):
             self.phase_actor_head,
             self.collab_bias,
             self.msg_encoder,
+            self.source_id_embed,
+            self.value_projection,
             self.collab_gate,
         ):
             parameters.extend(module.parameters())
@@ -2154,11 +2223,12 @@ def export_value_stats() -> Dict[str, float | int]:
 
 
 def _load_model_weights(state: Mapping[str, torch.Tensor]) -> None:
-    """Load model weights, tolerating only the V17 collab-gate parameters.
+    """Load model weights, tolerating exactly the V17+/V19/V20 parameter sets.
 
-    Older checkpoints (V16 warm-start source, deployed V16 inference files)
-    predate the action-dependent collaborator bias and do not contain its
-    parameters; any other missing or unexpected key is a real mismatch.
+    Older checkpoints (V16 warm-start source, deployed V16/V17/V19 inference
+    files) predate the action-dependent collaborator bias, the VRC message
+    encoder/gate, and the V20 attention-pooling modules and do not contain
+    those parameters; any other missing or unexpected key is a real mismatch.
     """
     if _model is None:
         raise RuntimeError("CoSLight model is not initialized")
@@ -5372,6 +5442,11 @@ def _checkpoint_payload() -> Dict[str, Any]:
                 if getattr(_model, "use_collab_gate", False)
                 else "off"
             ),
+            "collab_encoder": (
+                "attention_pooling_v1"
+                if getattr(_model, "use_vrc_attention_pooling", False)
+                else "mean_pooling_v1"
+            ),
         },
         "training_config": {
             "reward_mode": _reward_mode,
@@ -5522,6 +5597,10 @@ def _load_checkpoint(path: str | Path, load_optimizer: bool) -> None:
             _model.use_collab_gate = (
                 str(model_config.get("collab_gate", "off")).lower() == "on"
             )
+        if format_version >= 20:
+            # V20 target-aware attention pooling; V19-and-older checkpoints
+            # keep the exact source-agnostic mean aggregation.
+            _model.use_vrc_attention_pooling = True
         # Semantic/prior validation applies to every checkpoint at or above
         # the V17 format (the version that introduced these checks); V18 only
         # relaxes the pressure_prior_scale constant comparison below.

@@ -402,3 +402,68 @@ probe（`diagnosis_v3.json`，seeds 66501–66508）：
   根因仍是 Top-K churn（0.49）把近似随机子集映射成相位扰动；
   下一步按 §8.4 优先级 2（Top-K 选择平滑/最短保持）与优先级 3
   （K=2/3 dev 比较），并用 shuffle/ideal 消融区分"消息内容"与"机制"。
+
+## 13. Step B-v4 消融裁决 + Step B-v5 机制 spec（决策 D-2026-08-07-11）
+
+### 13.1 消融证据（v4 final.pt × 8 dev seeds，dt10，gate on，probe 开）
+
+- **shuffle-message 消融无效**：`--vrc-mode shuffle` 下 policy 输入
+  （message_features/age/delay/collaborators）确实改变（maxabs diff 348），
+  但 **Full vs shuffle 的 8 seeds × 600 决策动作翻转率 = 0.0000**；
+  M pooled 与 Full 逐位相同（17.993473715651135）。
+- **ideal-delivery 消融**：无延迟/无丢包（age=0）仅改变 6.4% 动作
+  （Full vs ideal flip = 0.0635），M pooled 17.956 ≈ Full 17.993。
+- 对照：Full vs NoCollab flip = 0.362（协作整体影响）。
+- 离线逐层验证（`vrc_offline_invariance.py`，v4 checkpoint）：
+  内容置换后 Top-K **选中索引改变**（如 full [7,9,4,6,2] vs sh
+  [15,9,7,2,4]），但 `selected_collaborator_context` 输出 **逐位相同**
+  （maxabs ≤ 5e-7）→ collab_bias / gate / bias×gate 全部不变。
+
+### 13.2 根因（已确认，非推测）
+
+1. `selected_collaborator_context` 对选中消息做 **mean pooling**，且
+   消息表示不携带**来源身份**（发送者 ID 被丢弃）→ context 对
+   "哪条内容来自哪个路口" 完全不变。
+2. Top-K 评分 = target·source(msg)，target 对候选 j 恒定 → 排序只决定
+   "选哪 K 条内容"，置换内容后选中的**内容多重集合**不变 → mean 不变。
+3. 因此协作信号退化为"我 delivered 集中 K 条最优消息的平均编码"这一
+   信息贫乏的 blob；churn（0.49）只是让该 blob 随时间随机变化，产生
+   36% 动作翻转与净伤害。**churn 平滑/K 比较（§8.4 优先级 2/3）无法
+   让协作变得有用**——它只能降低一个无信息信号的方差。
+
+### 13.3 Step B-v5 机制（版本化决策；不触碰冻结门禁/种子/统计规程）
+
+- 外层冻结结构不变：z = z^local + α·z^pressure + β_i(t)·z^collab；
+  z^collab = collab_bias(collab_ctx)[a]；候选集 = delivered set；
+  NoCollab 语义（C=∅ → 零 context/零 bias）不变。
+- **修改 collab_ctx 的内部表示**（原 spec 未冻结内部聚合方式）：
+  1. **来源身份嵌入** `source_id_embed`：每条消息编码后加上发送路口
+     的 learnable embedding（真实 V2X 消息携带 sender ID，属合法消息
+     内容），使 context 不再对内容↔来源置换不变；
+  2. **目标感知注意力池化**：用 target_projection(encoded) 作 query、
+     source_projection(msg_repr) 作 key、value_projection(msg_repr)
+     作 value，在**已选 Top-K 集合内**做 softmax 加权求和（权重与
+     选择分数同源），取代 mean pooling。
+- 新增参数：`source_id_embed.weight`、`value_projection.{weight,bias}`
+  （加入 NEW_VRC_PARAMS 容差集，V16–V19 warm-start 兼容）。
+- **checkpoint format 19 → 20**：`model_config.collab_encoder =
+  attention_pooling_v1`；format ≤19 的 checkpoint 加载后保持原 mean
+  pooling（旧产物可复现）。
+- **v5 init 规则**：权重基底 = v4 final.pt（保留 local/pressure/msg_
+  encoder/Top-K 学习）；**collab_bias 重新零初始化、collab_gate 重置为
+  近零 init（sigmoid(-4)）**，移除 v4 失败运行点（bias|Δ|=5.64 ↔
+  β≈0.07 的再归一化配对）；新模块随机初始化；**optimizer state 全新**
+  （同 v4 纪律）。产物 `step_b_v5/init.pt`（format 20，空 Adam state）。
+- 训练配置 = v4 全部配置（dt10 / local / real V2X / gate on / K=5 /
+  200 episodes / 8 workers），`--resume step_b_v5/init.pt`。
+- 测试：新增 4 项（shuffle 不变性对比、空选择零 context、v20
+  roundtrip、v19 保持 mean pooling）；`pytest algorithms` 817 passed。
+
+### 13.4 预期与判据
+
+- 若 v5 协作仍无正收益：验证 context 是否真的 target-aware 且
+  id 被使用（gate report / collab_scope 工具需适配 v20 语义）；
+  再按 §8.4 优先级 2/3 加 churn 平滑或 K 比较，仍不改 α/门禁。
+- 若 Full 在 dev 集三线（Full/NoCollab/senior）通过结构门禁且 M
+  改善方向正确，才进入预注册门禁流水线；**最终集 77501–77510 仍禁止
+  运行**。
