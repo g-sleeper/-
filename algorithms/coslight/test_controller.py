@@ -3442,6 +3442,21 @@ def test_probe_policy_gate_on_requires_and_uses_aux():
     assert argmax.shape == (time_steps, agents)
     assert isinstance(bias_abs, float)
     assert torch.isfinite(probs).all()
+    with pytest.raises(ValueError, match="collaborator_gate_aux"):
+        coslight._probe_topology_policy(
+            obs, valid_counts, action_masks, phase_features
+        )
+    topo_probs, topo_argmax = coslight._probe_topology_policy(
+        obs,
+        valid_counts,
+        action_masks,
+        phase_features,
+        candidate_mask,
+        message_age,
+        message_delay,
+    )
+    assert topo_probs.shape == (time_steps, agents, action_dim)
+    assert topo_argmax.shape == (time_steps, agents)
 
 
 def test_collab_gate_scales_bias():
