@@ -486,3 +486,46 @@ def test_recompute_logits_masks_illegal_slots(tmp_path):
         collaborators=torch.full((4, 2, 2), -1, dtype=torch.long),
     )
     assert metrics["illegal_action_rate"] == pytest.approx(0.0)
+
+
+def test_load_checkpoint_model_v19_collab_gate_roundtrip(tmp_path):
+    """V19 checkpoint 记录 collab_gate=on；离线加载后 gate 生效且
+    recompute_logits 与原始网络逐位一致（offline/online 可复现）。"""
+    net = _make_fake_network()
+    net.use_collab_gate = True
+    path = tmp_path / "fake-v19-gate.pt"
+    checkpoint = {
+        "format_version": 19,
+        "model_config": {
+            "num_agents": 2,
+            "obs_dim": 8,
+            "act_dim": 3,
+            "top_k": 2,
+            "hidden": net.hidden,
+            "collab_gate": "on",
+        },
+        "training_config": {
+            "pressure_prior_scale": 1.0,
+            "hold_prior_bias": 1e-6,
+        },
+        "neighbor_mask": net.neighbor_mask,
+        "model_state_dict": net.state_dict(),
+    }
+    torch.save(checkpoint, path)
+
+    loaded, _ = gate.load_checkpoint_model(path, top_k=2)
+    assert loaded.use_collab_gate is True
+
+    data = _fake_probe_data()
+    tensors = gate._probe_tensors(net, data)
+    before = gate.recompute_logits(
+        net, tensors["observations"], tensors["phase_features"],
+        tensors["candidate_mask"], tensors["message_features"],
+        tensors["message_age"], tensors["message_delay"], 1.0,
+    )["action_logits"]
+    after = gate.recompute_logits(
+        loaded, tensors["observations"], tensors["phase_features"],
+        tensors["candidate_mask"], tensors["message_features"],
+        tensors["message_age"], tensors["message_delay"], 1.0,
+    )["action_logits"]
+    assert torch.allclose(before, after, atol=1e-6)

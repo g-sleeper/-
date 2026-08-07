@@ -16,6 +16,9 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from algorithms.coslight.controller import (
+    compute_collaborator_gate_aux,
+)
 from algorithms.coslight.vrc_gate_report import (
     load_checkpoint_model,
     load_probe_npz,
@@ -46,8 +49,13 @@ def decompose(model, tensors: dict) -> dict:
 
     def logits(scope: bool, context: torch.Tensor, masked: bool) -> torch.Tensor:
         model.use_phase_collab_context = scope
+        gate_aux = compute_collaborator_gate_aux(
+            stored, tensors["message_age"], tensors["message_delay"],
+            tensors["candidate_mask"], model.num_agents,
+        )
         return model._actor_logits(
             encoded, stored, pf, collaborator_context=context,
+            collaborator_gate_aux=gate_aux,
             valid_action_counts=vc if masked else None,
             action_masks=am if masked else None,
         )

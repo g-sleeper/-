@@ -324,6 +324,12 @@ NEW_VRC_PARAMS = NEW_COLLAB_BIAS_PARAMS | frozenset(
     {
         "msg_encoder.0.weight",
         "msg_encoder.0.bias",
+        # V19 adds the learned collaboration residual gate (beta_i(t)); V18
+        # and older checkpoints predate it and load with use_collab_gate=False.
+        "collab_gate.0.weight",
+        "collab_gate.0.bias",
+        "collab_gate.2.weight",
+        "collab_gate.2.bias",
     }
 )
 PHASE_FEATURE_SCHEMA = "movement_pressure_v3"
@@ -336,6 +342,10 @@ DEFAULT_TOP_K = 5
 # intersection features + 6 derived connected-vehicle features (frozen by
 # Task 0.3; this must equal VRC_LOCAL_FEATURE_DIM + VRC_DERIVED_FEATURE_DIM).
 MSG_FEATURE_DIM = 14
+# V19 collaboration residual gate auxiliary features per agent:
+# [selected_age_mean, selected_delay_mean, selected_coverage, candidate_frac]
+# (age/delay are already TTL-normalized to [0, 1] by the V2X adapter).
+COLLAB_GATE_AUX_DIM = 4
 VRC_TTL_DEFAULT = 10.0
 # Protocol callbacks stay at 5 seconds so vehicle guidance remains responsive,
 # but signal PPO transitions use a fixed horizon.  This interval is longer than
@@ -359,6 +369,37 @@ def _joint_decision_interval() -> float:
         )
     return value
 
+
+def compute_collaborator_gate_aux(
+    collaborators: torch.Tensor,
+    message_age: torch.Tensor,
+    message_delay: torch.Tensor,
+    candidate_mask: torch.Tensor,
+    num_agents: int,
+) -> torch.Tensor:
+    """Per-agent gate aux features [b, a, COLLAB_GATE_AUX_DIM] (V19).
+
+    Features: selected-age mean, selected-delay mean, selected coverage
+    (filled Top-K slots / top_k), and candidate fraction (candidate
+    neighbors / (num_agents - 1)).  Rows with no selected collaborators get
+    zero age/delay means and zero coverage; the gate then has no quality
+    signal to open on.  All values are already in [0, 1] (age/delay are
+    TTL-normalized by the V2X adapter).
+    """
+    batch, agents, top_k = collaborators.shape
+    valid = collaborators != -1
+    idx = collaborators.clamp(min=0)
+    age_sel = torch.gather(message_age, 2, idx)
+    delay_sel = torch.gather(message_delay, 2, idx)
+    denom = valid.sum(dim=-1).clamp(min=1).to(message_age.dtype)
+    age_mean = (age_sel * valid).sum(dim=-1) / denom
+    delay_mean = (delay_sel * valid).sum(dim=-1) / denom
+    coverage = valid.sum(dim=-1) / max(int(top_k), 1)
+    candidate_frac = candidate_mask.sum(dim=-1) / max(int(num_agents) - 1, 1)
+    return torch.stack(
+        (age_mean, delay_mean, coverage, candidate_frac), dim=-1
+    ).to(message_age.dtype)
+
 # PPO.
 LR = 3e-4
 ACTOR_LR = LR
@@ -381,7 +422,8 @@ ACCUMULATE_EPISODES = 4
 MAX_GRAD_NORM = 0.5
 HUBER_DELTA = 5.0
 REWARD_CLIP = 10.0
-CHECKPOINT_FORMAT_VERSION = 18
+# V19 adds the learned collaboration residual gate (beta_i(t), scheme3 v3).
+CHECKPOINT_FORMAT_VERSION = 19
 POLICY_OBJECTIVE = "independent_phase_and_collaborator_ratios_v1"
 POLICY_ARCHITECTURE = "movement_pressure_local_learned_topk_residual_v5"
 COLLABORATION_SCHEMA = "all_candidate_plackett_luce_topk_v2"
@@ -929,6 +971,22 @@ class CoSLightNetwork(nn.Module):
             nn.Linear(MSG_FEATURE_DIM + 2, hidden),
             nn.ReLU(),
         )
+        # V19 learned collaboration residual gate beta_i(t) in [0, 1]
+        # (scheme3 v3): scales collab_bias per agent/decision.  Near-zero
+        # initialized (sigmoid(-4) ~= 0.018) so a warm start behaves like
+        # NoCollab until the gate learns to open.  Constructed with a
+        # saved/restored RNG stream so model-construction RNG sequences (and
+        # v7 controlled A/B streams) remain bit-identical.
+        _gate_rng_state = torch.get_rng_state()
+        self.collab_gate = nn.Sequential(
+            nn.Linear(hidden * 2 + COLLAB_GATE_AUX_DIM, hidden),
+            nn.ReLU(),
+            nn.Linear(hidden, 1),
+        )
+        nn.init.zeros_(self.collab_gate[-1].weight)
+        nn.init.constant_(self.collab_gate[-1].bias, -4.0)
+        torch.set_rng_state(_gate_rng_state)
+        self.use_collab_gate = False
         # v7/v8 inference uses the fixed-index actor head. New training uses
         # action-conditioned phase features plus a direct residual scorer.
         for parameter in self.actor_head.parameters():
@@ -1270,6 +1328,7 @@ class CoSLightNetwork(nn.Module):
         collaborators: torch.Tensor,
         phase_features: Optional[torch.Tensor] = None,
         collaborator_context: Optional[torch.Tensor] = None,
+        collaborator_gate_aux: Optional[torch.Tensor] = None,
         pressure_prior_weights: Optional[torch.Tensor] = None,
         valid_action_counts: Optional[torch.Tensor | Sequence[int] | int] = None,
         action_masks: Optional[torch.Tensor] = None,
@@ -1341,6 +1400,23 @@ class CoSLightNetwork(nn.Module):
         collaborator_bias = (
             self.collab_bias(collaborator_context) * valid_rows
         )
+        if self.use_collab_gate:
+            if collaborator_gate_aux is None:
+                raise ValueError(
+                    "collaborator_gate_aux is required when "
+                    "use_collab_gate=True (offline/online reproducibility)"
+                )
+            expected_aux = (batch, agents, COLLAB_GATE_AUX_DIM)
+            if tuple(collaborator_gate_aux.shape) != expected_aux:
+                raise ValueError(
+                    "collaborator_gate_aux must be "
+                    f"{expected_aux}, got {tuple(collaborator_gate_aux.shape)}"
+                )
+            gate_input = torch.cat(
+                (encoded, collaborator_context, collaborator_gate_aux), dim=-1
+            )
+            gate = torch.sigmoid(self.collab_gate(gate_input))
+            collaborator_bias = collaborator_bias * gate
         logits = (
             logits
             + pressure_prior
@@ -1382,6 +1458,7 @@ class CoSLightNetwork(nn.Module):
             self.phase_actor_head,
             self.collab_bias,
             self.msg_encoder,
+            self.collab_gate,
         ):
             parameters.extend(module.parameters())
         return tuple(parameters)
@@ -1410,6 +1487,7 @@ class CoSLightNetwork(nn.Module):
         message_delay: Optional[torch.Tensor] = None,
     ) -> PolicyOutput:
         encoded = self.encode(observations)
+        collaborator_gate_aux = None
         if self.use_legacy_collaboration:
             collaboration_logits = self.collaboration_logits(encoded)
             collaborators, collaborator_log_probs, collaborator_entropy = (
@@ -1482,6 +1560,13 @@ class CoSLightNetwork(nn.Module):
                 message_age,
                 message_delay,
             )
+            collaborator_gate_aux = compute_collaborator_gate_aux(
+                collaborators,
+                message_age,
+                message_delay,
+                candidate_mask,
+                self.num_agents,
+            )
         elif self.use_learned_topk_collaboration:
             collaboration_logits = self.learned_collaboration_logits(encoded)
             collaborators, collaborator_log_probs, collaborator_entropy = (
@@ -1505,6 +1590,7 @@ class CoSLightNetwork(nn.Module):
             collaborators,
             phase_features,
             collaborator_context=collaborator_context,
+            collaborator_gate_aux=collaborator_gate_aux,
             pressure_prior_weights=pressure_prior_weights,
             valid_action_counts=valid_action_counts,
             action_masks=action_masks,
@@ -1544,6 +1630,7 @@ class CoSLightNetwork(nn.Module):
         message_delay: Optional[torch.Tensor] = None,
     ) -> PolicyOutput:
         encoded = self.encode(observations)
+        collaborator_gate_aux = None
         if self.use_legacy_collaboration:
             collaboration_logits = self.collaboration_logits(encoded)
             collaborators, collaborator_log_probs, collaborator_entropy = (
@@ -1616,6 +1703,13 @@ class CoSLightNetwork(nn.Module):
                 message_age,
                 message_delay,
             )
+            collaborator_gate_aux = compute_collaborator_gate_aux(
+                collaborators,
+                message_age,
+                message_delay,
+                candidate_mask,
+                self.num_agents,
+            )
         elif self.use_learned_topk_collaboration:
             collaboration_logits = self.learned_collaboration_logits(encoded)
             collaborators, collaborator_log_probs, collaborator_entropy = (
@@ -1639,6 +1733,7 @@ class CoSLightNetwork(nn.Module):
             collaborators,
             phase_features,
             collaborator_context=collaborator_context,
+            collaborator_gate_aux=collaborator_gate_aux,
             pressure_prior_weights=pressure_prior_weights,
             valid_action_counts=valid_action_counts,
             action_masks=action_masks,
@@ -2443,6 +2538,12 @@ def initialize(payload: dict) -> dict:
     ).strip().lower()
     if phase_collab_scope_env in {"collab", "local"} and _model is not None:
         _model.use_phase_collab_context = phase_collab_scope_env == "collab"
+
+    collab_gate_env = os.environ.get(
+        "COSLIGHT_COLLAB_GATE", ""
+    ).strip().lower()
+    if collab_gate_env in {"on", "off"} and _model is not None:
+        _model.use_collab_gate = collab_gate_env == "on"
 
     _episode_trajectory = _new_trajectory()
     _pending_transition = None
@@ -5213,6 +5314,11 @@ def _checkpoint_payload() -> Dict[str, Any]:
                 if getattr(_model, "use_phase_collab_context", True)
                 else "local"
             ),
+            "collab_gate": (
+                "on"
+                if getattr(_model, "use_collab_gate", False)
+                else "off"
+            ),
         },
         "training_config": {
             "reward_mode": _reward_mode,
@@ -5359,6 +5465,9 @@ def _load_checkpoint(path: str | Path, load_optimizer: bool) -> None:
             _model.use_phase_collab_context = (
                 str(model_config.get("phase_collab_scope", "collab")).lower()
                 == "collab"
+            )
+            _model.use_collab_gate = (
+                str(model_config.get("collab_gate", "off")).lower() == "on"
             )
         # Semantic/prior validation applies to every checkpoint at or above
         # the V17 format (the version that introduced these checks); V18 only

@@ -281,3 +281,63 @@ probe（`diagnosis_v3.json`，seeds 66501–66508）：
 2. 判主指标 M（Full vs senior、Full vs NoCollab）与二级门禁（燃油等）。
 3. 若 Full 仍 < NoCollab / senior，进入方案 3 v3 机制（协作 residual gate
    β(t)、Top-K churn 平滑、K=2/3 vs 5 dev 比较），不提前调 alpha。
+
+## 10. Step B-v3 评估结果与方案 3 v3 机制技术 spec（决策 D-2026-08-07-08）
+
+### 10.1 Step B-v3 三线 dev 结果（8 dev seeds，dt10，local scope，probe 开）
+
+- M（waiting/departed，pooled）：VRC Full **18.22** / NoCollab **16.49** /
+  senior MaxPressure **16.02**。
+- Full vs senior：**0/8**（ratio 1.138）；Full vs NoCollab：**0/8**
+  （ratio 1.105）；NoCollab vs senior：**0/8**（ratio 1.029）。
+- 主指标 H1 决定性 FAIL → 按 §7.3 停在门禁处，进入方案 3 v3 机制。
+- 证据文件：`algorithms/evaluation/runs/vrc_m0_dev/raw_*_dt10.json`、
+  `probe_step_b_v3_*_dt10/`、`diagnose_step_b_v3_dt10.json`、
+  `collab_scope_offline_v3_dt10.json`。
+
+### 10.2 v3 probe 诊断结论（机制本身，不是陈旧消息）
+
+- 投递时序修复生效：决策时刻 fresh SPaT age mean=0.511（TTL 10 s →
+  约 5.1 s），age>0.9 占比 4.2%；投递延迟 mean/max=0.010/0.015 s。
+- 离线分解（`diagnose_vrc_collab_scope.py` × v3 checkpoint）：
+  - `delta_local == collab_bias(ctx)−collab_bias(0)` 逐元素成立
+    （max diff 0.0）→ local scope 结构修复可靠；
+  - pure collab_bias 同轨迹 argmax 翻转率 **25.4%**；跨轨迹
+    Full vs NoCollab 翻转率 **40.3%**；
+  - collab_bias pooled mean|Δ|=**0.350** logits。
+- **Top-K 选择 churn（eval，deterministic argmax）= 99.1%**：每 10 s
+  决策几乎必换协作集合；每个路口在 8 seeds×30 steps 内几乎遍历全部
+  19 个候选。→ 协作 context 近似随机子集，collab_bias 把随机 context
+  映射成随机相位扰动，翻转 25–40% 动作 → 净有害。
+- 结论：freshness 已修复、结构已修复，剩余问题在协作机制本身 →
+  按 §8.4 优先级 1 实现 **learned collaboration residual gate β_i(t)**。
+
+### 10.3 机制 spec：协作 residual gate β_i(t) ∈ [0,1]
+
+- 结构（与冻结主结构一致，仅新增 β 项）：
+
+  z_{i,a} = z^local_{i,a} + α·z^pressure_{i,a} + β_i(t)·z^collab_{i,a}
+
+  z^collab 仍只来自 `collab_bias(selected_ctx)`；β_i(t) 为 per-agent、
+  per-decision 标量，由 `collab_gate` MLP 输出经 sigmoid 得到。
+
+- gate 输入（协议 §8.4 "消息质量/新鲜度/需求相关性"）：
+  `cat(encoded_i, collaborator_context_i, aux_i)`，其中
+  `aux_i = [selected_age_mean, selected_delay_mean, selected_coverage,
+  candidate_frac]`（age/delay 已按 TTL 归一化到 [0,1]）。
+- 初始化：`collab_gate` 末层 weight=0、bias=-4.0 → β≈σ(−4)=0.018，
+  训练起点几乎等同 NoCollab（"先守住好本地策略，再按需放开协作"）。
+- 旧 checkpoint（format_version ≤ 18）加载后 `use_collab_gate=False`
+  → β≡1.0，行为与历史逐位一致；新 checkpoint 在 model_config 记录
+  `collab_gate: on|off`，format_version 升到 **19**。
+- `_actor_logits` 新增可选参数 `collaborator_gate_aux`；当
+  `use_collab_gate=True` 时缺省即抛错（防止离线重算与线上 rollout
+  静默不一致，维持 `recorded_match_rate=1.0` 的可复现约束）。
+- 环境变量/CLI：`COSLIGHT_COLLAB_GATE=on|off`（controller 覆盖）；
+  `parallel_train.py --collab-gate on|off`（默认 off）。
+- 训练/评估配置（Step B-v4）：全部同 Step B-v3 + `--collab-gate on` +
+  `COSLIGHT_JOINT_DECISION_INTERVAL=10.0`；warm start 同 v3
+  （`step_b_v3/final.pt`，含 local scope 与已训练 collab_bias）。
+- 测试：新增 gate 单元测试（init≈0.018 / off 时 identity / on 时
+  aux 必填 / checkpoint 往返 / NoCollab 精确零 bias）；`pytest algorithms`
+  全绿后才训练。

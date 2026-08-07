@@ -3325,3 +3325,226 @@ def test_phase_collab_scope_checkpoint_roundtrip(monkeypatch, tmp_path):
     monkeypatch.setenv("COSLIGHT_MODEL_PATH", str(legacy_checkpoint))
     coslight.initialize(_metadata())
     assert coslight._model.use_phase_collab_context is True
+
+def test_collab_gate_default_off_identity():
+    """V19 gate 默认 off（旧 checkpoint 兼容）：β≡1，行为与历史一致。"""
+    model = coslight.CoSLightNetwork(
+        num_agents=2,
+        obs_dim=coslight.OBS_DIM,
+        act_dim=3,
+        top_k=1,
+    )
+    assert model.use_collab_gate is False
+    assert hasattr(model, "collab_gate")
+    model.eval()
+    observations = torch.randn((2, 2, coslight.OBS_DIM))
+    phase_features = torch.randn((2, 2, 3, coslight.PHASE_FEATURES))
+    phase_features[..., 6:] = 0.0
+    with torch.no_grad():
+        model.collab_bias[0].weight.copy_(torch.eye(model.hidden))
+        model.collab_bias[0].bias.zero_()
+        bias_weight = torch.zeros(model.act_dim, model.hidden)
+        bias_weight[0, :] = 1.0
+        bias_weight[1, :] = -1.0
+        model.collab_bias[-1].weight.copy_(bias_weight)
+        model.collab_bias[-1].bias.zero_()
+        encoded = model.encode(observations)
+        collaborators = torch.zeros((2, 2, 1), dtype=torch.long)
+        ctx = torch.full_like(encoded, 0.5)
+        ctx_zero = torch.zeros_like(ctx)
+        bias_delta = model.collab_bias(ctx) - model.collab_bias(ctx_zero)
+        logits_full = model._actor_logits(
+            encoded, collaborators, phase_features, collaborator_context=ctx
+        )
+        logits_none = model._actor_logits(
+            encoded, collaborators, phase_features, collaborator_context=ctx_zero
+        )
+        torch.testing.assert_close(logits_full - logits_none, bias_delta)
+
+
+def test_collab_gate_init_near_zero():
+    """gate 末层 zero-init + bias=-4 → sigmoid≈0.018，协作被接近完全抑制。"""
+    model = coslight.CoSLightNetwork(
+        num_agents=2, obs_dim=8, act_dim=3, top_k=1, hidden=4
+    )
+    model.use_collab_gate = True
+    aux = torch.zeros((3, 2, coslight.COLLAB_GATE_AUX_DIM))
+    encoded = torch.zeros((3, 2, 4))
+    ctx = torch.zeros((3, 2, 4))
+    gate_input = torch.cat((encoded, ctx, aux), dim=-1)
+    with torch.no_grad():
+        gate = torch.sigmoid(model.collab_gate(gate_input))
+    assert gate.shape == (3, 2, 1)
+    assert torch.allclose(
+        gate, torch.full_like(gate, float(torch.sigmoid(torch.tensor(-4.0)))),
+        atol=1e-3,
+    )
+    assert float(gate.mean()) < 0.03
+
+
+def test_collab_gate_requires_aux():
+    """use_collab_gate=True 时缺 aux 必须报错（离线/在线一致性保护）。"""
+    model = coslight.CoSLightNetwork(
+        num_agents=2, obs_dim=8, act_dim=3, top_k=1, hidden=4
+    )
+    model.use_collab_gate = True
+    encoded = torch.zeros((1, 2, 4))
+    collaborators = torch.zeros((1, 2, 1), dtype=torch.long)
+    phase_features = torch.zeros((1, 2, 3, coslight.PHASE_FEATURES))
+    with pytest.raises(ValueError, match="collaborator_gate_aux"):
+        model._actor_logits(
+            encoded, collaborators, phase_features,
+            collaborator_context=torch.zeros((1, 2, 4)),
+        )
+
+
+def test_collab_gate_scales_bias():
+    """gate on：默认 init 下 bias≈0.018×bias；强制 gate≈1 时恢复全量。"""
+    model = coslight.CoSLightNetwork(
+        num_agents=2, obs_dim=8, act_dim=3, top_k=1, hidden=4
+    )
+    model.use_collab_gate = True
+    model.eval()
+    with torch.no_grad():
+        model.collab_bias[0].weight.copy_(torch.eye(model.hidden))
+        model.collab_bias[0].bias.zero_()
+        bias_weight = torch.zeros(model.act_dim, model.hidden)
+        bias_weight[0, :] = 1.0
+        bias_weight[1, :] = -1.0
+        model.collab_bias[-1].weight.copy_(bias_weight)
+        model.collab_bias[-1].bias.zero_()
+        encoded = torch.zeros((1, 2, model.hidden))
+        collaborators = torch.zeros((1, 2, 1), dtype=torch.long)
+        phase_features = torch.zeros((1, 2, 3, coslight.PHASE_FEATURES))
+        ctx = torch.full_like(encoded, 0.5)
+        ctx_zero = torch.zeros_like(ctx)
+        aux = torch.zeros((1, 2, coslight.COLLAB_GATE_AUX_DIM))
+        bias_delta = model.collab_bias(ctx) - model.collab_bias(ctx_zero)
+        assert float(bias_delta.abs().max()) > 0
+
+        logits_full = model._actor_logits(
+            encoded, collaborators, phase_features,
+            collaborator_context=ctx, collaborator_gate_aux=aux,
+        )
+        logits_none = model._actor_logits(
+            encoded, collaborators, phase_features,
+            collaborator_context=ctx_zero, collaborator_gate_aux=aux,
+        )
+        delta_gated = logits_full - logits_none
+        gate_init = float(torch.sigmoid(torch.tensor(-4.0)))
+        torch.testing.assert_close(
+            delta_gated, bias_delta * gate_init, atol=1e-4, rtol=0
+        )
+
+        # 强制 gate=0.5：末层 weight=0、bias=0 → sigmoid(0)=0.5 精确
+        model.collab_gate[-1].weight.zero_()
+        model.collab_gate[-1].bias.zero_()
+        logits_full1 = model._actor_logits(
+            encoded, collaborators, phase_features,
+            collaborator_context=ctx, collaborator_gate_aux=aux,
+        )
+        logits_none1 = model._actor_logits(
+            encoded, collaborators, phase_features,
+            collaborator_context=ctx_zero, collaborator_gate_aux=aux,
+        )
+        torch.testing.assert_close(
+            logits_full1 - logits_none1, bias_delta * 0.5, atol=1e-5, rtol=0
+        )
+
+
+def test_compute_collaborator_gate_aux_features():
+    """aux 特征：selected age/delay 均值、覆盖率、候选比例。"""
+    collaborators = torch.tensor([[[0, -1], [2, 0]]])  # (1,2,2)
+    message_age = torch.tensor([[[0.1, 0.5, 0.3], [0.9, 0.2, 0.7]]])  # (1,2,3)
+    message_delay = torch.tensor(
+        [[[0.01, 0.05, 0.04], [0.03, 0.02, 0.06]]]
+    )  # (1,2,3)
+    candidate_mask = torch.tensor(
+        [[[False, True, True], [True, False, True]]]
+    )  # (1,2,3), self excluded
+    aux = coslight.compute_collaborator_gate_aux(
+        collaborators, message_age, message_delay, candidate_mask, num_agents=3
+    )
+    assert aux.shape == (1, 2, coslight.COLLAB_GATE_AUX_DIM)
+    # agent0 selects source0 only -> age 0.1, delay 0.01, coverage 0.5, cand 2/2
+    torch.testing.assert_close(aux[0, 0, 0], torch.tensor(0.1))
+    torch.testing.assert_close(aux[0, 0, 1], torch.tensor(0.01))
+    torch.testing.assert_close(aux[0, 0, 2], torch.tensor(0.5))
+    torch.testing.assert_close(aux[0, 0, 3], torch.tensor(1.0))
+    # agent1 selects source2 (0.7) and source0 (0.9) -> age mean 0.8
+    torch.testing.assert_close(aux[0, 1, 0], torch.tensor(0.8))
+    torch.testing.assert_close(aux[0, 1, 1], torch.tensor(0.045))
+    torch.testing.assert_close(aux[0, 1, 2], torch.tensor(1.0))
+    torch.testing.assert_close(aux[0, 1, 3], torch.tensor(1.0))
+
+
+def test_collab_gate_nocollab_exact_zero_bias():
+    """gate on + NoCollab（空候选）：协作 bias 必须精确为零，动作与无
+    协作输入完全一致。"""
+    model = coslight.CoSLightNetwork(
+        num_agents=2,
+        obs_dim=coslight.OBS_DIM,
+        act_dim=3,
+        top_k=1,
+    )
+    model.use_vrc_collaboration = True
+    model.use_collab_gate = True
+    model.eval()
+    observations = torch.randn((1, 2, coslight.OBS_DIM))
+    msg_feat = torch.zeros(1, 2, 2, coslight.MSG_FEATURE_DIM)
+    age = torch.zeros(1, 2, 2)
+    delay = torch.zeros(1, 2, 2)
+    mask_empty = torch.zeros(1, 2, 2, dtype=torch.bool)
+    masks = torch.ones(1, 2, 3, dtype=torch.bool)
+    out_nocollab = model.act(
+        observations, [3, 3], deterministic=True, action_masks=masks,
+        phase_features=None, candidate_mask=mask_empty,
+        message_features=msg_feat, message_age=age, message_delay=delay,
+    )
+    out_none = model.act(
+        observations, [3, 3], deterministic=True, action_masks=masks,
+        phase_features=None,
+    )
+    torch.testing.assert_close(
+        out_nocollab.action_logits, out_none.action_logits, atol=1e-6, rtol=0
+    )
+    torch.testing.assert_close(out_nocollab.actions, out_none.actions)
+
+
+def test_collab_gate_env_override(monkeypatch):
+    """COSLIGHT_COLLAB_GATE=on/off 覆盖加载后的 gate 状态。"""
+    coslight.initialize(_metadata())
+    assert coslight._model.use_collab_gate is False
+    monkeypatch.setenv("COSLIGHT_COLLAB_GATE", "on")
+    coslight._reset_runtime_state()
+    coslight.initialize(_metadata())
+    assert coslight._model.use_collab_gate is True
+    monkeypatch.setenv("COSLIGHT_COLLAB_GATE", "off")
+    coslight._reset_runtime_state()
+    coslight.initialize(_metadata())
+    assert coslight._model.use_collab_gate is False
+
+
+def test_collab_gate_checkpoint_roundtrip(monkeypatch, tmp_path):
+    """checkpoint 记录 collab_gate；重载后保持一致，旧 checkpoint 缺字段
+    时默认 off（β≡1，历史行为）。"""
+    coslight.initialize(_metadata())
+    coslight._model.use_collab_gate = True
+    checkpoint = tmp_path / "collab-gate-on.pt"
+    payload = coslight._checkpoint_payload()
+    assert payload["model_config"]["collab_gate"] == "on"
+    torch.save(payload, checkpoint)
+
+    coslight._reset_runtime_state()
+    monkeypatch.setenv("COSLIGHT_MODE", "model")
+    monkeypatch.setenv("COSLIGHT_MODEL_PATH", str(checkpoint))
+    coslight.initialize(_metadata())
+    assert coslight._model.use_collab_gate is True
+
+    payload["model_config"].pop("collab_gate")
+    legacy_checkpoint = tmp_path / "collab-gate-off.pt"
+    torch.save(payload, legacy_checkpoint)
+    coslight._reset_runtime_state()
+    monkeypatch.setenv("COSLIGHT_MODEL_PATH", str(legacy_checkpoint))
+    coslight.initialize(_metadata())
+    assert coslight._model.use_collab_gate is False

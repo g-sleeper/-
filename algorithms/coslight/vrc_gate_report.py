@@ -81,7 +81,8 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from algorithms.coslight.controller import (  # noqa: E402
+from algorithms.coslight.controller import (
+    compute_collaborator_gate_aux,  # noqa: E402
     CHECKPOINT_FORMAT_VERSION,
     CoSLightNetwork,
     DEFAULT_TOP_K,
@@ -210,6 +211,9 @@ def load_checkpoint_model(
         model.hold_prior_bias = float(
             training_config.get("hold_prior_bias", HOLD_PRIOR_BIAS)
         )
+    model.use_collab_gate = (
+        str(model_config.get("collab_gate", "off")).lower() == "on"
+    )
     incompatible = model.load_state_dict(
         checkpoint["model_state_dict"], strict=False
     )
@@ -355,11 +359,16 @@ def recompute_logits(
         collaborator_context = model.selected_collaborator_context(
             encoded, collaborators, message_features, message_age, message_delay
         )
+        gate_aux = compute_collaborator_gate_aux(
+            collaborators, message_age, message_delay, candidate_mask,
+            model.num_agents,
+        )
         action_logits = model._actor_logits(
             encoded,
             collaborators,
             phase_features,
             collaborator_context=collaborator_context,
+            collaborator_gate_aux=gate_aux,
             valid_action_counts=valid_counts,
             action_masks=action_masks,
         )
